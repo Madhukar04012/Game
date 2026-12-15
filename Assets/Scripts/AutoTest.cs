@@ -108,7 +108,7 @@ public class AutoTest : MonoBehaviour
                 }
                 if (shot != null) { ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"{tier}_{shot}.png")); yield return null; yield return null; } // keep PNG saving out of the timing
             }
-            Log($"{tier} tour: {stops.Count} stops, avg {frames / time:0} FPS, worst frame {worst * 1000f:0} ms, max tiles {maxTiles}");
+            Log($"{tier} tour: {stops.Count} stops, avg {frames / time:0} FPS, worst frame {worst * 1000f:0} ms, max tiles {maxTiles}, traffic {w.Traffic.Count}");
         }
         // Looks: night, rain, fog in downtown on High
         tiers.SetManual(Tier.High);
@@ -145,7 +145,7 @@ public class AutoTest : MonoBehaviour
                 yield return null;
             }
             int mine = w.Car.Respawns - mine0;
-            Log(race.LastPlace == 0 ? $"AI race: did not finish in 200 s (path index {me.Index}/{p.Count})"
+            Log(race.LastPlace == 0 ? $"AI race: did not finish in 200 s (path index {me.Index}/{p.Count}, {race.Status.Replace("\n", " ")})"
                 : $"AI race: finished {race.LastPlace} of {RaceManager.Rivals + 1} in {race.LastTime:0.0} s; player respawns {mine}, rival respawns {CarController.TotalRespawns - r0 - mine}");
             Destroy(me);
         }

@@ -19,6 +19,7 @@ public class World : MonoBehaviour
     public TileStreamer Streamer { get; private set; }
     public DayNight DayNight { get; private set; }
     public Weather Weather { get; private set; }
+    public Traffic Traffic { get; private set; }
 
     void Awake()
     {
@@ -104,8 +105,14 @@ public class World : MonoBehaviour
         vol.isGlobal = true;
         vol.sharedProfile = Resources.Load<UnityEngine.Rendering.VolumeProfile>("PostProfile");
 
+        Traffic = new GameObject("Traffic").AddComponent<Traffic>();
+        Traffic.path = Level.HighwayPath;
+        Traffic.player = Car.transform;
+        CarChanged += c => Traffic.player = c.transform;
+
         tiers.Changed = t =>
         {
+            Traffic.SetCount(t switch { Tier.Lite => 3, Tier.Low => 5, Tier.Mid => 8, _ => 12 });
             Streamer.Configure(t == Tier.High ? 3 : t == Tier.Mid ? 2 : 1, TierManager.DecorShare[(int)t]);
             Weather.SetBudget(t);
             Weather.SetFogBase(tiers.FogStart, tiers.FogEnd);

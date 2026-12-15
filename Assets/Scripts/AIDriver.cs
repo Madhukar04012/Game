@@ -10,10 +10,12 @@ public class AIDriver : MonoBehaviour
     public float lane;            // metres right of the path centre
     public float skill = 1f;      // ~0.9 .. 1.05
     public CarController rival;   // the player, for rubber-banding (null = none)
+    public float maxSpeed = 999f; // m/s cap (traffic cruises)
+    public bool cautious;         // traffic: brake for any car ahead
 
-    public int Index { get; private set; }
+    public int Index { get; set; } // set when spawning mid-route
     float stuck;
-    public bool Finished => Index >= path.Count - 2;
+    public bool Finished => Index >= path.Count - 1 || Progress > path.Count - 1.9f; // just past the finish gate (sample Count - 2)
     public float Progress => Progress01(path, Index, car.transform.position);
 
     void FixedUpdate()
@@ -22,12 +24,12 @@ public class AIDriver : MonoBehaviour
         Vector3 p = car.transform.position;
         int before = Index;
         Index = Advance(path, Index, p);
-        if (Index != before) // respawn on the road here, facing along it
+        if (Index != before && Index < path.Count - 1) // respawn on the road here, facing along it
         {
             Vector3 d = path[Index + 1] - path[Index];
             car.SetRespawn(path[Index] + Vector3.Cross(Vector3.up, d.normalized) * lane, Quaternion.LookRotation(new Vector3(d.x, 0f, d.z)));
         }
-        stuck = car.Speed < 2f ? stuck + Time.fixedDeltaTime : 0f;
+        stuck = car.Speed < 2f && car.throttleInput > 0f ? stuck + Time.fixedDeltaTime : 0f;
         if (stuck > 4f) { stuck = 0f; car.Respawn(); }
 
         float v = car.Speed;
@@ -49,7 +51,12 @@ public class AIDriver : MonoBehaviour
             car.nitroInput = gap < -4f && bend < 20f;
         }
 
-        car.throttleInput = v < vTarget ? 1f : 0f;
+        vTarget = Mathf.Min(vTarget, maxSpeed);
+        if (cautious && Physics.SphereCast(p + Vector3.up * 0.7f + car.transform.forward * 2.6f, 1f, car.transform.forward, out RaycastHit h, 4f + v * 1.3f, ~0, QueryTriggerInteraction.Ignore)
+            && h.rigidbody && h.rigidbody != car.GetComponent<Rigidbody>())
+            vTarget = Mathf.Min(vTarget, h.distance < 5f ? 0f : h.rigidbody.linearVelocity.magnitude * 0.8f);
+
+        car.throttleInput = v < vTarget ? (cautious ? 0.6f : 1f) : 0f;
         car.brakeInput = v > vTarget + 3f ? Mathf.Clamp01((v - vTarget) / 8f) : 0f;
         car.handbrake = false;
     }
