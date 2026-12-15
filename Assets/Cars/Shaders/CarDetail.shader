@@ -60,7 +60,7 @@ Shader "ApexCoast/CarDetail"
             }
             half4 frag(V i) : SV_Target
             {
-                float3 w = i.w.xyz, n = normalize(i.n.xyz), view = GetCameraPositionWS() - w; float far = length(view); view /= far; half open = i.n.w, metal = i.col.a, smooth = i.surf.x; half3 col = i.col.rgb; int pat = (int)(i.surf.y + 0.5);
+                float3 w = i.w.xyz, n = normalize(i.n.xyz), view = GetCameraPositionWS() - w; float far = length(view); view /= far; half open = i.n.w, metal = i.col.a, smooth = i.surf.x; half3 col = i.col.rgb; int pat = (int)(i.surf.y + 0.5); half3 inner = 0; half core = 1;
                 #ifndef APEX_PLAIN
                 if (pat == 1) { half t = SAMPLE_TEXTURE2D(_Pattern, sampler_Pattern, i.uv * 22).r; col *= 0.25 + 2.3 * t; }
                 else if (pat == 2) { half hole = SAMPLE_TEXTURE2D(_Pattern, sampler_Pattern, i.uv * 11).g; col = lerp(col * 5, 0, hole); open *= 1 - hole * 0.95; smooth *= 1 - hole; metal *= 1 - hole; }
@@ -75,11 +75,18 @@ Shader "ApexCoast/CarDetail"
                     bool tread = abs(i.uv.y) > 1.5; float2 q = tread ? float2(i.uv.x * 3, (i.uv.y - 2) * 0.5) : float2(i.uv.x * 2, 0.5 + saturate(abs(i.uv.y)) * 0.5); half4 t = SAMPLE_TEXTURE2D(_Tyre, sampler_Tyre, q);
                     half v = tread ? t.r : t.g; col *= tread ? lerp(0.25, 1.15, v) : 0.55 + 0.9 * v; smooth = tread ? 0.12 * v : 0.22 + 0.25 * v; open *= tread ? 0.4 + 0.6 * v : 1;
                 }
+                float3 px = ddx(w), py = ddy(w); float2 ux = ddx(i.uv), uy = ddy(i.uv);
+                if (pat == 6) // lamp lens: prisms 2 cm behind clear plastic, shifted by the view so they sit inside the lamp
+                {
+                    float det = ux.x * uy.y - ux.y * uy.x; det = abs(det) < 1e-12 ? 1e-12 : det; float3 t = normalize((px * uy.y - py * ux.y) / det + 1e-5), b = normalize((py * ux.x - px * uy.x) / det + 1e-5), r = refract(-view, n, 0.67); r *= 0.02 / max(-dot(r, n), 0.2);
+                    float2 q = frac((i.uv + float2(dot(r, t), dot(r, b))) / 0.026) - 0.5; half fine = saturate(1.5 - 1.5 * length(abs(ux) + abs(uy)) / 0.026); float3 m = normalize(n - (t * q.x + b * q.y) * 1.8 * fine);
+                    inner = col * 1.5 * CarEnv(reflect(-view, m), w, 0.3, open, GetNormalizedScreenSpaceUV(i.pos)); core = lerp(1, 0.5 + 1.3 * saturate(1 - 5 * dot(q, q)), fine); col *= 0.45;
+                }
                 #endif
                 smooth = max(smooth, _ApexWet * 0.75 * open); half rough = 1 - smooth, nv = saturate(dot(n, view)); half3 f0 = lerp(0.04, col, metal), fres = f0 + (max(smooth, f0) - f0) * CarFresnel(nv);
                 CarLit l = CarLights(w, n, n, view, max(rough, 0.12), max(rough, 0.12), open); half3 c = col * (1 - metal) * l.diffuse + fres * (l.sharp + CarEnv(reflect(-view, n), w, rough, open, GetNormalizedScreenSpaceUV(i.pos)));
-                half facing = 0.35 + 0.65 * nv, cells = 0.82 + 0.18 * step(0.12, frac(i.uv.x * 85)) * step(0.12, frac(i.uv.y * 85));                                                    // lamps: brighter head-on, with faint LED cells
-                c += i.glow.rgb * lerp(1, facing * cells, i.glow.a);
+                half facing = 0.35 + 0.65 * nv;                                                    // lamps: brighter head-on and in the middle of each prism
+                c += inner + i.glow.rgb * lerp(1, facing * core, i.glow.a);
                 return half4(ApexHaze(c, i.w.w, w), 1);
             }
             ENDHLSL

@@ -72,7 +72,7 @@ def build(b):
         for z in (.838, .932): b.add(*blade([b.at(y, z)+[-.022, 0, 0] for y in np.linspace(-.475, .475, (9, 5, 3)[q])], .014, .0085), 'metal', both=False)
         p = np.array([b.at(0, .885)[0]-.018, 0, .885]); R = basis((1, 0, 0)); text(b, 'TAIGA', .062, p, R, 'chrome', .012); b.recess('lower', (-1, 0, 0), .07, 'plastic', 'mesh'); b.recess('fog', (-1, 0, 0), .035, 'plastic', 'gloss')
         for y in (.685,): p = b.at(y, .545)+[-.030, 0, 0]; b.add(*place(lathe([(0, .010), (.020, .008), (.030, 0), (.030, 0), (.036, .004), (.040, -.01)], n), p, basis((1, 0, 0))), 'white', 'low')
-        for y in (.545,): b.add(*tube([(2.30, y-.028, .430), (2.385, y-.026, .425), (2.402, y, .423), (2.385, y+.026, .425), (2.30, y+.028, .430)], .009, (7, 5, 4)[q]), 'red')                                                                  # recovery loops
+        for y in (.545,): b.add(*tube([(2.30, y-.028, .430), (2.385, y-.026, .425), (2.402, y, .423), (2.385, y+.026, .425), (2.30, y+.028, .430)], .009, (7, 5, 4)[q]), 'accent')                                                                  # recovery loops
     # skid plates front and rear, side steps, rack
     b.solid(box((2.19, 0, .385), (.20, .36, .012), .008, rot('y', -32)), (1.98, 0, .24), (2.40, .40, .53), .012, 160, 'silver', half=True); b.solid(box((-2.20, 0, .375), (.16, .34, .012), .008, rot('y', 32)), (-2.38, 0, .25), (-2.02, .38, .50), .012, 120, 'silver', half=True)
     b.solid(box((0, .895, .345), (.80, .052, .020), .014), (-.84, .82, .31), (.84, .97, .38), .014, 110, 'plastic')

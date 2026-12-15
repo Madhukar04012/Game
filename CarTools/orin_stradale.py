@@ -90,7 +90,7 @@ def build(b):
     for i in range((6, 6, 4, 0)[q]):
         n = (6, 6, 4, 1)[q]; x = -.885-.64*i/(n-1); w = .345-.050*i/(n-1); p = [hit(b.f, (x, y, 2.5), (0, 0, -1), 2.4)+[0, 0, -.006] for y in np.linspace(-w, w, (9, 5, 3)[q])]; b.add(*blade(p, .036, .004, up=(-.42, 0, .90)), 'carbon', both=False)
     if q < 2:
-        for y in (-.14, .14): b.solid(box((-1.2, y, .835), (.26, .055, .03), .012), (-1.50, y-.08, .78), (-.90, y+.08, .88), .016, 110, 'red', both=False)
+        for y in (-.14, .14): b.solid(box((-1.2, y, .835), (.26, .055, .03), .012), (-1.50, y-.08, .78), (-.90, y+.08, .88), .016, 110, 'accent', both=False)
     splitter(b, tub, 1.62, .022, .108); blades(b, tub, -.91, .91, .014, .112)
     # low wing on two pylons (the catalogue gives this car a small wing)
     wing = lambda P: rmax(rmax(np.abs(P[:, 2]-1.010-.030*step(.72, .86, P[:, 1])*-1-.16*(-2.30-P[:, 0])-.0)-.010*step(-2.46, -2.30, P[:, 0])-.0035, np.abs(P[:, 0]+2.315)-.105, .006), P[:, 1]-.84, .02)
@@ -105,7 +105,7 @@ def build(b):
         b.recess('plate', (1, 0, 0), .020, 'gloss', 'gloss'); p = b.at(0, .455, 'rear')+[.014, 0, 0]; R = basis(b.n_at(b.at(0, .455, 'rear'))*[1, 0, 1]); b.add(*quad(p, R, .245, .050), 'plate', both=False); text(b, 'APX 702', .060, p+R[2]*.002, R, 'ink', .001)
         b.recess('diff', (1, 0, .12), .20, 'carbon', 'carbon')
         for y in (.09, .27, .45): b.solid(box((-2.10, y, .222), (.18, .0055, .080), .003, rot('y', 15)), (-2.36, y-.02, .06), (-1.90, y+.02, .35), .008, 70, 'carbon')
-        b.add(*blade([b.at(y, .378, 'rear')+b.n_at(b.at(y, .378, 'rear'))*.003 for y in np.linspace(.62, .80, 9)], .005, .011), 'red'); b.add(*tube([np.array([hit(b.f, (-3.3, y, .872), (1, 0, 0))[0]-.003, y, .872]) for y in np.linspace(-.20, .20, 13)], .0075, 6), 'red', 'brake', both=False)
+        lens(b, [b.at(y, .378, 'rear')+b.n_at(b.at(y, .378, 'rear'))*.003 for y in np.linspace(.62, .80, 9)], .005, .011); lens(b, [np.array([hit(b.f, (-3.3, y, .872), (1, 0, 0))[0]-.003, y, .872]) for y in np.linspace(-.20, .20, 13)], .0065, .0075, 'brake', both=False)
         for z, s, sz in ((.548, 'ORIN', .040),): p = b.at(0, z, 'rear'); text(b, s, sz, p, basis(b.n_at(p)), 'chrome')
         # mirrors on slim arms, flush handle, wiper, fuel cap
         mir = lambda P: smin(rmax(ell(P, (.585, 1.000, .935), (.090, .105, .055)), (P[:, 0]-.585)*-1-.045+.15*(P[:, 1]-1.0), .006), capsule((.66, .78, .850), (.61, .945, .920), .011)(P), .025); b.solid(mir, (.46, .74, .80), (.75, 1.12, 1.01), .0075, 600, 'carbon'); V = np.array([[.538+.15*(y-1.0), y, z] for y, z in oval(1.0, .935, .090, .043, 18)]); V = np.concatenate([[V.mean(0)], V]); i = np.arange(1, 19); F = np.stack([0*i, i, i % 18+1], 1); n = np.array([-1, .15, 0])/1.011; b.add(V, orient(V, F, n), np.tile(n, (19, 1)), 'mirror')

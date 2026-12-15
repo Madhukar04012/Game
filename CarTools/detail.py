@@ -5,7 +5,7 @@ import bl
 FIN = {'paint': ((.35, .01, .015), .4, .9, 0), 'gloss': ((.008, .008, .009), 0, .92, 0), 'plastic': ((.022, .022, .024), 0, .38, 3), 'carbon': ((.03, .03, .033), .2, .88, 1), 'chrome': ((.75, .76, .78), 1, .93, 0), 'metal': ((.16, .165, .175), 1, .62, 0), 'steel': ((.42, .42, .43), 1, .66, 4),
        'gap': ((.002, .002, .002), 0, .1, 0), 'mesh': ((.012, .012, .013), .3, .5, 2), 'rubber': ((.012, .012, .012), 0, .3, 0), 'leather': ((.050, .049, .050), 0, .42, 3), 'accent': ((.23, .012, .016), 0, .42, 3), 'cloth': ((.085, .084, .086), 0, .12, 3), 'plate': ((.62, .62, .58), 0, .5, 0), 'ink': ((.02, .02, .025), 0, .4, 0),
        'caliper': ((.45, .012, .012), .1, .75, 0), 'rim': ((.10, .105, .115), 1, .74, 0), 'rimfar': ((.07, .07, .075), .6, .5, 0), 'rimlip': ((.55, .56, .58), 1, .86, 0), 'tyre': ((.014, .014, .015), 0, .28, 5), 'silver': ((.30, .31, .33), 1, .75, 0), 'mirror': ((.8, .82, .85), 1, .98, 0), 'screen': ((.02, .05, .08), 0, .9, 0), 'under': ((.010, .010, .010), 0, .2, 0),
-       'white': ((.75, .78, .82), .0, .9, 0), 'red': ((.20, .004, .006), 0, .92, 0), 'amber': ((.45, .12, .01), 0, .9, 0), 'rglass': ((.012, .016, .020), 0, .97, 0), 'glass': ((.012, .016, .020), 0, .97, 0), 'cover': ((.6, .62, .65), 0, .97, 0), 'smoke': ((.03, .006, .008), 0, .97, 0)}
+       'white': ((.75, .78, .82), .0, .9, 6), 'red': ((.20, .004, .006), 0, .92, 6), 'amber': ((.45, .12, .01), 0, .9, 6), 'rglass': ((.012, .016, .020), 0, .97, 0), 'glass': ((.012, .016, .020), 0, .97, 0), 'cover': ((.6, .62, .65), 0, .97, 0), 'smoke': ((.03, .006, .008), 0, .97, 0), 'tan': ((.20, .088, .038), 0, .42, 3), 'flame': ((.42, .10, .012), 0, .42, 3)}
 LAMP = dict(none=0, drl=1, low=2, high=3, tail=4, brake=5, reverse=6, ind=7, dash=9)      # 7 = left indicator, 8 = right (set when mirrored)
 
 class Build:
@@ -150,6 +150,7 @@ CAP = (73500, 34300, 14700, 3900, 780)                       # whole-car triangl
 def fit(parts, lod, wheels):
     """Hold the budget: thin the least noticed large parts until the car fits."""
     soft = {'cloth': 3, 'leather': 3, 'carbon': 1, 'plastic': 1, 'metal': 2, 'steel': 2, 'rimlip': 1} if lod < 4 else {'plastic': 1, 'gloss': 1, 'paint': 1, 'under': 3, 'carbon': 1}
+    if lod < 2: del soft['carbon']                             # fins and wings show broken shading when thinned
     for _ in range(4):
         over = sum(len(p['F']) for p in parts)+wheels-CAP[lod]
         if over <= 0: break
@@ -161,7 +162,7 @@ def fit(parts, lod, wheels):
 def interior(b, seat_x=-.36, floor=.20, seat_y=.37, belt=.90, style='sport', roof=1.2, dash_x=.46, back=-.95, rear_seats=False, width=.74):
     """Modular cabin: tub, seats, dash, wheel, console. Left-hand drive, because the game drives on the right."""
     if b.lod > 1: return
-    ac = dict(sport='accent', super='cloth', offroad='leather')[style]; q = 1 if b.lod == 0 else .4; W = width
+    ac = dict(sport='leather', super='flame', offroad='cloth')[style]; hide = dict(sport='tan', super='leather', offroad='tan')[style]; tone = dict(super='flame').get(style, 'tan'); q = 1 if b.lod == 0 else .4; W = width
     xf = dash_x+.45
     while xf > dash_x+.05 and min(hit(b.f, (xf, y, 2.5), (0, 0, -1), 2.4)[2] for y in (0, .4, W)) < belt+.02: xf -= .03                                   # stop the cabin box where the bonnet drops below it
     c = np.array([[back, 0, floor], [xf, 0, floor], [xf, W, floor], [back, W, floor], [back, 0, belt], [xf, 0, belt], [xf, W, belt], [back, W, belt]], float)
@@ -175,7 +176,7 @@ def interior(b, seat_x=-.36, floor=.20, seat_y=.37, belt=.90, style='sport', roo
         cu = rmax(rmax(np.abs(x-.02)-.27, ay-.235, .05), np.abs(z-.10-.10*x-.065*step(.11, .22, ay))-.065, .04)
         xb = x+.25+(z-.15)*rake; wd = .235-.05*step(.35, .62, z)-.02*step(.2, .0, z); bk = rmax(rmax(np.abs(xb-.075*step(.10, .21, ay)*step(.62, .40, z))-.055, ay-wd, .045), np.abs(z-.40)-.28, .06)
         hd = rmax(rmax(np.abs(x+.385)-.048, ay-.125, .04), np.abs(z-.735)-.085, .05); nk = rmax(rmax(np.abs(x+.385)-.02, ay-.06, .02), np.abs(z-.66)-.06, .02); return smin(smin(smin(cu, bk, .05), nk, .03), hd, .03)
-    h = .015; b.solid(seat, (seat_x-.52, seat_y-.27, floor), (seat_x+.34, seat_y+.27, floor+1.0), h, 1500*q/b.q if b.lod else 1500, 'leather')
+    h = .015; b.solid(seat, (seat_x-.52, seat_y-.27, floor), (seat_x+.34, seat_y+.27, floor+1.0), h, 1500*q/b.q if b.lod else 1500, hide)
     for k in (-1, 1): b.solid(box((seat_x-.275, seat_y+k*.085, floor+.48), (.012, .03, .20), .010, rot('y', -16.7)), (seat_x-.45, seat_y-.16, floor+.2), (seat_x-.12, seat_y+.16, floor+.75), .009, 60, ac)
     def dash(P):
         x, y, z = P[:, 0]-dash_x, np.abs(P[:, 1]), P[:, 2]-belt; t = -.005-.06*step(-.02, -.22, x)+.045*bell(P[:, 1], seat_y, .17)*bell(x, -.10, .10); return rmax(rmax(rmax(y-W+.005, z-t, .03), -.24-x-.10*step(-.05, -.22, z), .03), np.maximum(x-.40, -.30-z-.35*np.maximum(x+.1, 0)), .03)
@@ -188,10 +189,11 @@ def interior(b, seat_x=-.36, floor=.20, seat_y=.37, belt=.90, style='sport', roo
     b.solid(union(box((0, 0, 0), (.022, .055, .045), .018), box((.004, 0, .0), (.008, .170, .015), .006), box((.004, 0, -.08), (.008, .017, .085), .006), k=.02), (-.03, -.18, -.175), (.03, .18, .06), .008, 300, 'plastic', both=False); p = b.parts[-1]; p['V'], p['N'] = p['V']@T+cen, p['N']@T
     b.add(*tube([cen, cen+np.array([.30, 0, -.06])], .03, 8), 'plastic', both=False)
     for k in (-.07, .03): b.solid(box((dash_x+.02, seat_y+k, floor+.17), (.008, .03, .05), .005, rot('y', 30)), (dash_x-.04, seat_y+k-.04, floor+.1), (dash_x+.08, seat_y+k+.04, floor+.25), .008, 40, 'metal', both=False)
-    b.solid(box((dash_x-.22, W-.05, belt-.33), (.40, .045, .035), .02), (dash_x-.66, W-.11, belt-.40), (dash_x+.2, W+.01, belt-.27), .015, 90, ac); b.solid(box((dash_x-.02, W-.03, belt-.16), (.045, .02, .010), .006), (dash_x-.08, W-.06, belt-.18), (dash_x+.04, W, belt-.14), .006, 40, 'chrome')
-    s = seat_x-.46; b.add(*tube([(s, seat_y+.12, floor+.78), (s+.10, seat_y+.115, floor+.72), (s+.28, seat_y+.02, floor+.42), (s+.36, seat_y-.17, floor+.26)], .011, 4), ac)   # belts
+    b.solid(box((dash_x-.22, W-.05, belt-.33), (.40, .045, .035), .02), (dash_x-.66, W-.11, belt-.40), (dash_x+.2, W+.01, belt-.27), .015, 90, tone); b.solid(box((dash_x-.02, W-.03, belt-.16), (.045, .02, .010), .006), (dash_x-.08, W-.06, belt-.18), (dash_x+.04, W, belt-.14), .006, 40, 'chrome')
+    s = seat_x-.46; b.add(*tube([(s, seat_y+.12, floor+.78), (s+.10, seat_y+.115, floor+.72), (s+.28, seat_y+.02, floor+.42), (s+.36, seat_y-.17, floor+.26)], .011, 4), 'flame' if style == 'super' else 'accent')   # belts
+    b.add(*blade([(dash_x-.243, y, belt-.050) for y in np.linspace(-W+.07, W-.07, 5)], .004, .006), 'silver', both=False)   # dash trim line
     if rear_seats:
-        f = lambda P: seat(P*[1, 1, 1], seat_x-.90); b.solid(f, (seat_x-1.42, seat_y-.27, floor), (seat_x-.56, seat_y+.27, floor+1.0), .018, 900, 'leather')
+        f = lambda P: seat(P*[1, 1, 1], seat_x-.90); b.solid(f, (seat_x-1.42, seat_y-.27, floor), (seat_x-.56, seat_y+.27, floor+1.0), .018, 900, hide)
 def rbox3(c, s, r, deg): return box(c, s, r, rot('y', deg))
 def rings(r): V, F, N = lathe([(0, .004), (r*.3, .004), (r*.3, .012), (r*.45, .012), (r*.45, 0), (r*.85, 0), (r*.85, .008), (r, .008), (r, -.01)], 14); R = np.array([[0, 0, 1], [-1, 0, 0], [0, 1, 0.]]); return V@R, F if np.linalg.det(R) > 0 else F[:, ::-1], N@R
 
@@ -235,6 +237,10 @@ def blade(path, a, b, up=(0, 0, 1)):
     for i in range(n-1): A = i*8+np.arange(8); B = i*8+(np.arange(8)+1) % 8; F += [np.stack([A, B, B+8], 1), np.stack([A, B+8, A+8], 1)]
     for i, s in ((0, -1), (n-1, 1)): b0 = len(V); V = np.concatenate([V, V[i*8:i*8+8]]); N = np.concatenate([N, np.tile(T[i]*s, (8, 1))]); j = np.arange(1, 7); F.append(np.stack([0*j, j, j+1], 1)+b0)
     F = np.concatenate(F); a_ = (np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]])*N[F].mean(1)).sum(1); F[a_ < 0] = F[a_ < 0][:, ::-1]; return V, F, N
+def lens(b, path, a, h, lamp='none', both=True):
+    """Red strip in a black surround, so it stands out from red and orange paint."""
+    P = np.array(path, float); e = P.copy(); e[0] += (P[0]-P[1])/np.linalg.norm(P[0]-P[1])*.007; e[-1] += (P[-1]-P[-2])/np.linalg.norm(P[-1]-P[-2])*.007
+    b.add(*blade(e+[.0025, 0, 0], a, h+.006), 'gloss', both=both); b.add(*blade(P, a, h), 'red', lamp, both=both)
 def lamp_block(b, y0, y1, z0, z1, back, proud, slant, n):
     """Slanted light block that follows the curve of the tail, standing proud of the recessed panel."""
     ys = np.linspace(0, 1, n+1); P = [];

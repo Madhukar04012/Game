@@ -1,7 +1,7 @@
 // Written by CarTools/export.py from the FIN table in detail.py. Do not edit by hand.
 #ifndef CAR_FINISH
 #define CAR_FINISH
-#define FIN_COUNT 31
+#define FIN_COUNT 33
 static const half4 FinColor[FIN_COUNT] = { // linear colour, metal
     half4(0.35, 0.01, 0.015, 0.4), // 0 paint
     half4(0.008, 0.008, 0.009, 0), // 1 gloss
@@ -34,6 +34,8 @@ static const half4 FinColor[FIN_COUNT] = { // linear colour, metal
     half4(0.012, 0.016, 0.02, 0), // 28 glass
     half4(0.6, 0.62, 0.65, 0), // 29 cover
     half4(0.03, 0.006, 0.008, 0), // 30 smoke
+    half4(0.2, 0.088, 0.038, 0), // 31 tan
+    half4(0.42, 0.1, 0.012, 0), // 32 flame
 };
 static const half2 FinSurf[FIN_COUNT] = { // smoothness, pattern
     half2(0.9, 0),
@@ -60,13 +62,15 @@ static const half2 FinSurf[FIN_COUNT] = { // smoothness, pattern
     half2(0.98, 0),
     half2(0.9, 0),
     half2(0.2, 0),
-    half2(0.9, 0),
-    half2(0.92, 0),
-    half2(0.9, 0),
+    half2(0.9, 6),
+    half2(0.92, 6),
+    half2(0.9, 6),
     half2(0.97, 0),
     half2(0.97, 0),
     half2(0.97, 0),
     half2(0.97, 0),
+    half2(0.42, 3),
+    half2(0.42, 3),
 };
 #define FIN_CALIPER 15
 #define FIN_COVER 29

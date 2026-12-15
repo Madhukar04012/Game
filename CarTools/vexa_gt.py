@@ -106,8 +106,8 @@ def build(b):
         b.recess('diff', (1, 0, .10), .16, 'carbon', 'carbon')
         for y in (0, .16, .32): b.solid(box((-2.15, y, .205), (.15, .0055, .080), .003, rot('y', 14)), (-2.34, y-.02, .08), (-1.96, y+.02, .33), .008, 60, 'carbon', both=y > 0)
         for y in (.455, .565): b.add(*place(lathe([(.0, -.15), (.037, -.15), (.037, -.15), (.039, -.006), (.041, 0), (.0445, 0), (.047, -.006), (.047, -.15)], (28, 14, 8)[q]), np.array([-2.318, y, .262]), basis((-1, 0, .03))), 'rimlip'); b.add(*disc_((-2.285, y, .262), (-1, 0, 0), .037, 14), 'gap')
-        b.add(*blade([b.at(y, .405, 'rear')+b.n_at(b.at(y, .405, 'rear'))*.003 for y in np.linspace(.56, .74, 9)], .005, .013), 'red')
-        b.add(*tube([np.array([hit(b.f, (-3.3, y, .917), (1, 0, 0))[0]-.003, y, .917]) for y in np.linspace(-.22, .22, 13)], .0075, 6), 'red', 'brake', both=False)                                                # high brake light in the deck edge
+        lens(b, [b.at(y, .405, 'rear')+b.n_at(b.at(y, .405, 'rear'))*.003 for y in np.linspace(.56, .74, 9)], .005, .013)
+        lens(b, [np.array([hit(b.f, (-3.3, y, .917), (1, 0, 0))[0]-.003, y, .917]) for y in np.linspace(-.22, .22, 13)], .0065, .0075, 'brake', both=False)                                                # high brake light in the deck edge
         p = b.at(0, .655, 'rear'); R = basis(b.n_at(p)); text(b, 'VEXA GT', .052, p, R, 'chrome')
         # mirrors, handles, wipers, antenna fin, cap badge
         mir = lambda P: smin(rmax(ell(P, (.335, .985, .985), (.095, .115, .068)), (P[:, 0]-.335)*-1-.048+.15*(P[:, 1]-.985), .006), capsule((.38, .80, .925), (.36, .93, .965), .013)(P), .03); b.solid(mir, (.2, .76, .88), (.47, 1.12, 1.07), .0075, 620, 'paint'); V = np.array([[.285+.15*(y-.985), y, z] for y, z in oval(.985, .985, .100, .055, 18)]); V = np.concatenate([[V.mean(0)], V]); i = np.arange(1, 19); F = np.stack([0*i, i, i % 18+1], 1); n = np.array([-1, .15, 0])/1.011; b.add(V, orient(V, F, n), np.tile(n, (19, 1)), 'mirror')
