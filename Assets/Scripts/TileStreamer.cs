@@ -16,7 +16,8 @@ public class TileStreamer : MonoBehaviour
     readonly Dictionary<Vector2Int, GameObject> loaded = new();
     readonly List<Vector2Int> wanted = new();
     Material[] buildingMats;
-    Material roofMat, trunkMat, leafMat, lampMat, houseMat, roofRed, windowMat;
+    Material roofMat, trunkMat, leafMat, lampMat, houseMat, roofRed, pavement, paint;
+    public Material[] Facades => buildingMats; // lit windows at night (DayNight)
 
     public int LoadedCount => loaded.Count;
 
@@ -26,16 +27,53 @@ public class TileStreamer : MonoBehaviour
     {
         buildingMats = new[]
         {
-            mat(new Color(0.93f, 0.88f, 0.8f)), mat(new Color(0.75f, 0.85f, 0.9f)), mat(new Color(0.95f, 0.75f, 0.65f)),
-            mat(new Color(0.8f, 0.8f, 0.82f)), mat(new Color(0.7f, 0.82f, 0.72f)),
+            Facade(new Color(0.93f, 0.88f, 0.8f), 1), Facade(new Color(0.75f, 0.85f, 0.9f), 2), Facade(new Color(0.95f, 0.75f, 0.65f), 3),
+            Facade(new Color(0.8f, 0.8f, 0.82f), 4), Facade(new Color(0.7f, 0.82f, 0.72f), 5),
         };
+        pavement = mat(new Color(0.58f, 0.57f, 0.55f));
+        paint = mat(new Color(0.95f, 0.95f, 0.9f));
         roofMat = mat(new Color(0.35f, 0.36f, 0.4f));
-        windowMat = glow;
         trunkMat = mat(new Color(0.45f, 0.33f, 0.22f));
         leafMat = mat(new Color(0.22f, 0.52f, 0.25f));
         lampMat = mat(new Color(0.25f, 0.25f, 0.27f));
         houseMat = mat(new Color(0.97f, 0.95f, 0.9f));
         roofRed = mat(new Color(0.7f, 0.3f, 0.22f));
+    }
+
+    // Wall with an 8 x 8 grid of windows; a random half of them light up at night through the emission map.
+    Material Facade(Color wall, int seed)
+    {
+        const int cells = 8, px = 16, n = cells * px;
+        var rng = new System.Random(seed);
+        Color32[] day = new Color32[n * n], night = new Color32[n * n];
+        for (int cy = 0; cy < cells; cy++)
+            for (int cx = 0; cx < cells; cx++)
+            {
+                byte shade = (byte)rng.Next(45, 85);
+                bool lit = rng.NextDouble() < 0.45;
+                Color32 light = rng.NextDouble() < 0.75 ? new Color32(255, 200, 120, 255) : new Color32(170, 210, 255, 255);
+                for (int y = 0; y < px; y++)
+                    for (int x = 0; x < px; x++)
+                    {
+                        bool window = x >= 3 && x <= 12 && y >= 4 && y <= 12;
+                        int i = (cy * px + y) * n + cx * px + x;
+                        day[i] = window ? new Color32(shade, (byte)(shade + 25), (byte)(shade + 50), 255) : new Color32(255, 255, 255, 255);
+                        night[i] = window && lit ? light : new Color32(0, 0, 0, 255);
+                    }
+            }
+        var m = new Material(glow);
+        m.SetColor("_BaseColor", wall);
+        m.SetTexture("_BaseMap", Tex(day, n));
+        m.SetTexture("_EmissionMap", Tex(night, n));
+        return m;
+    }
+
+    static Texture2D Tex(Color32[] data, int n)
+    {
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, true) { anisoLevel = 4 };
+        t.SetPixels32(data);
+        t.Apply(true, true);
+        return t;
     }
 
     // Called on tier change: new settings, rebuild everything around the car right away.
@@ -121,6 +159,14 @@ public class TileStreamer : MonoBehaviour
         float distToCentre = Vector2.Distance(new Vector2(c.x, c.z), new Vector2(500f, 550f));
         float tall = Mathf.Clamp01(1f - distToCentre / 650f); // taller towards downtown
 
+        float side = Level.Block - Level.Street;
+        mb.Box(c + Vector3.down * 0.04f, new Vector3(side, 0.2f, side), Quaternion.identity, pavement, true, Surfaces.Asphalt);
+        for (float s = -side * 0.5f + 8f; s < side * 0.5f; s += 12f) // centre dashes on the two streets this block owns
+        {
+            mb.Box(c + new Vector3(-Level.Block * 0.5f, 0.025f, s), new Vector3(0.25f, 0.02f, 4f), Quaternion.identity, paint);
+            mb.Box(c + new Vector3(s, 0.025f, -Level.Block * 0.5f), new Vector3(4f, 0.02f, 0.25f), Quaternion.identity, paint);
+        }
+
         // 2x2 lots per block
         float lot = inner / 2f;
         for (int i = 0; i < 2; i++)
@@ -131,11 +177,7 @@ public class TileStreamer : MonoBehaviour
                 float w = Rand(rng, lot * 0.7f, lot * 0.92f), d = Rand(rng, lot * 0.7f, lot * 0.92f);
                 float h = Rand(rng, 10f, 22f) + tall * Rand(rng, 20f, 80f);
                 Material m = buildingMats[rng.Next(buildingMats.Length)];
-                mb.Box(lc + Vector3.up * h * 0.5f, new Vector3(w, h, d), Quaternion.identity, m, true);
-                // Window bands on the street faces (cheap stripes instead of textures)
-                if (density > 0.5f)
-                    for (float y = 4f; y < h - 2f; y += 4f)
-                        mb.Box(lc + new Vector3(0f, y, 0f), new Vector3(w + 0.1f, 1.3f, d + 0.1f), Quaternion.identity, windowMat);
+                mb.Box(lc + Vector3.up * h * 0.5f, new Vector3(w, h, d), Quaternion.identity, m, true, null, true);
                 if (density > 0.8f) // rooftop units
                     mb.Box(lc + new Vector3(Rand(rng, -w * 0.25f, w * 0.25f), h + 1.2f, Rand(rng, -d * 0.25f, d * 0.25f)), new Vector3(5f, 2.4f, 4f), Quaternion.identity, roofMat);
             }

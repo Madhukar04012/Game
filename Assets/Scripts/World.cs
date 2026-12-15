@@ -100,7 +100,9 @@ public class World : MonoBehaviour
         tiers.cam = cam;
         tiers.sun = sun;
         DayNight = gameObject.AddComponent<DayNight>();
-        DayNight.sun = sun; DayNight.cam = cam; DayNight.glow = glow;
+        DayNight.sun = sun; DayNight.cam = cam; DayNight.glow = glow; DayNight.facades = Streamer.Facades;
+        AddHeadlight(Car);
+        CarChanged += AddHeadlight;
         Weather = gameObject.AddComponent<Weather>();
         Weather.cam = cam; Weather.dayNight = DayNight; Weather.rainMat = Resources.Load<Material>("RainMat");
 
@@ -119,6 +121,7 @@ public class World : MonoBehaviour
             Traffic.SetCount(t switch { Tier.Lite => 3, Tier.Low => 5, Tier.Mid => 8, _ => 12 });
             Streamer.Configure(t == Tier.High ? 3 : t == Tier.Mid ? 2 : 1, TierManager.DecorShare[(int)t]);
             Weather.SetBudget(t);
+            DayNight.headlights = t > Tier.Lite;
             Weather.SetFogBase(tiers.FogStart, tiers.FogEnd);
         };
         tiers.Init();
@@ -164,6 +167,20 @@ public class World : MonoBehaviour
         race.car = Car;
         chase.car = Car;
         CarChanged?.Invoke(Car);
+    }
+
+    void AddHeadlight(CarController c)
+    {
+        var l = new GameObject("Headlight").AddComponent<Light>();
+        l.transform.SetParent(c.transform, false);
+        l.transform.localPosition = new Vector3(0f, 0.9f, c.spec.frontAxle + 0.9f);
+        l.transform.localRotation = Quaternion.Euler(6f, 0f, 0f);
+        l.type = LightType.Spot;
+        l.range = 60f; l.spotAngle = 75f; l.innerSpotAngle = 30f;
+        l.color = new Color(1f, 0.95f, 0.85f);
+        l.shadows = LightShadows.None;
+        l.enabled = false;
+        DayNight.headlight = l;
     }
 
     public CarController SpawnRival(CarSpec s, Vector3 pos, Quaternion rot)

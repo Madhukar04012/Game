@@ -6,6 +6,9 @@ public class DayNight : MonoBehaviour
 {
     public Light sun;
     public Camera cam;
+    public Material[] facades;         // buildings: windows lit through their emission map
+    public Light headlight;            // player car (a new one per car)
+    public bool headlights = true;     // off on Lite
     public Material glow;              // emissive material used for windows, lamp heads, headlights
     public float dayLengthSec = 1200f;
     [Range(0, 1)] public float time = 0.62f; // 0 midnight, 0.25 sunrise, 0.5 noon, 0.75 sunset
@@ -37,6 +40,9 @@ public class DayNight : MonoBehaviour
         RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.16f, 0.18f, 0.28f), new Color(0.55f, 0.6f, 0.6f), day) * WeatherDim;
         RenderSettings.ambientGroundColor = Color.Lerp(new Color(0.1f, 0.1f, 0.14f), new Color(0.3f, 0.3f, 0.25f), day);
 
+        float night = Mathf.Clamp01(Darkness * 1.4f - 0.2f);
+        foreach (var f in facades) f.SetColor("_EmissionColor", Color.white * night);
+        if (headlight) { headlight.enabled = headlights && night > 0.05f; headlight.intensity = 60f * night; }
         if (glow) glow.SetColor("_EmissionColor", GlowColor * Mathf.Lerp(0f, 1.5f, Mathf.Clamp01(Darkness * 1.4f - 0.2f)));
     }
 }

@@ -8,6 +8,7 @@ public class MeshBuilder
 {
     readonly List<Vector3> verts = new();
     readonly List<Vector3> normals = new();
+    readonly List<Vector2> uvs = new();
     readonly Dictionary<Material, List<int>> tris = new();
     readonly List<(Vector3 c, Vector3 s, Quaternion r, PhysicsMaterial m)> colliders = new();
 
@@ -15,7 +16,7 @@ public class MeshBuilder
 
     public int BoxCount { get; private set; }
 
-    public void Box(Vector3 center, Vector3 size, Quaternion rot, Material mat, bool collider = false, PhysicsMaterial surface = null)
+    public void Box(Vector3 center, Vector3 size, Quaternion rot, Material mat, bool collider = false, PhysicsMaterial surface = null, bool windows = false)
     {
         BoxCount++;
         if (!tris.TryGetValue(mat, out var t)) tris[mat] = t = new List<int>();
@@ -32,6 +33,10 @@ public class MeshBuilder
                 Vector3 local = Vector3.Scale(n + u * su + v * sv, h);
                 verts.Add(center + rot * local);
                 normals.Add(rot * n);
+                // Facades: whole window cells (about 3.5 x 4 m, texture holds 8 x 8). Everything else samples the wall corner.
+                uvs.Add(windows && n.y == 0f
+                    ? new Vector2((sv + 1f) * 0.5f * Mathf.Max(1, Mathf.Round(Mathf.Abs(Vector3.Dot(v, size)) / 3.5f)), (su + 1f) * 0.5f * Mathf.Max(1, Mathf.Round(size.y / 4f))) / 8f
+                    : Vector2.zero);
             }
             t.Add(b); t.Add(b + 1); t.Add(b + 2); // clockwise seen from outside = front face in Unity
             t.Add(b); t.Add(b + 2); t.Add(b + 3);
@@ -50,6 +55,7 @@ public class MeshBuilder
         var mesh = new Mesh { name = name, indexFormat = verts.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
         mesh.SetVertices(verts);
         mesh.SetNormals(normals);
+        mesh.SetUVs(0, uvs);
         mesh.subMeshCount = tris.Count;
         var mats = new Material[tris.Count];
         int i = 0;
