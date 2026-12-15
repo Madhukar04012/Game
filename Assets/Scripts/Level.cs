@@ -19,6 +19,11 @@ public static class Level
     public static readonly Bounds DriftArea = new(new Vector3(200f, 0f, -80f), new Vector3(80f, 8f, 80f));
     public static readonly Rect HQ = new(460f, -150f, 80f, 40f);
 
+    // Danger jump: ramp on the harbour plaza heading +x. Speed trap: gantry at this highway sample.
+    public static readonly Vector3 RampBase = new(620f, 0f, -85f);
+    public const float RampLength = 15f;
+    public const int TrapIndex = 133;
+
     // Coral Highway control points (y = height: the bridge across the bay)
     public static readonly Vector3[] Highway =
     {
@@ -110,6 +115,16 @@ public static class Level
         }
         TrailPath = SampleSpline(Trail, 10);
         Strip(roads, TrailPath, 10f, dirt, Surfaces.Dirt, -0.095f);
+
+        Quaternion rampRot = Quaternion.Euler(-11f, 90f, 0f);
+        roads.Box(RampBase + rampRot * new Vector3(0f, -0.25f, RampLength * 0.5f), new Vector3(8f, 0.5f, RampLength), rampRot, orange, true, Surfaces.Asphalt);
+
+        Vector3 tp = HighwayPath[TrapIndex];
+        Quaternion tr = Quaternion.LookRotation(HighwayPath[TrapIndex + 1] - tp);
+        Material blue = mat(new Color(0.1f, 0.4f, 1f));
+        roads.Box(tp + tr * new Vector3(-9.6f, 3f, 0f), new Vector3(0.5f, 6f, 0.5f), tr, blue);
+        roads.Box(tp + tr * new Vector3(9.6f, 3f, 0f), new Vector3(0.5f, 6f, 0.5f), tr, blue);
+        roads.Box(tp + tr * new Vector3(0f, 6f, 0f), new Vector3(19.7f, 0.6f, 0.6f), tr, blue);
         roads.Build("Roads", root, false);
 
         // Crew HQ (Tide Runners garage)

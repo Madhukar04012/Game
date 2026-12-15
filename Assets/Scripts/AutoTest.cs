@@ -22,6 +22,7 @@ public class AutoTest : MonoBehaviour
     {
         Directory.CreateDirectory(outDir);
         gameObject.AddComponent<FrameProbe>();
+        RaceManager.SaveRecords = false;
         TierManager.Pinned = true; // test load must not lower the player's saved quality
         { var a0 = System.Environment.GetCommandLineArgs();
           if (System.Array.IndexOf(a0, "-nodaynight") >= 0) World.I.DayNight.enabled = false;
@@ -128,6 +129,26 @@ public class AutoTest : MonoBehaviour
         yield return null;
 
     race:
+        // Skill events: hit the ramp, then the speed trap, at 35 m/s
+        {
+            Vector3 trap = Level.HighwayPath[Level.TrapIndex - 3], to = Level.HighwayPath[Level.TrapIndex] - trap;
+            foreach (var (name, pos, dir) in new[] { ("jump", Level.RampBase - Vector3.right * 60f, Vector3.right), ("trap", trap, to.normalized) })
+            {
+                w.Car.SetRespawn(pos, Quaternion.LookRotation(dir));
+                w.Car.Respawn();
+                yield return new WaitForSeconds(0.7f);
+                w.Car.GetComponent<Rigidbody>().linearVelocity = dir * 35f;
+                float t0 = Time.time; bool shot = false;
+                while (Time.time - t0 < 5f)
+                {
+                    Drive(w.Car, 0f, 1f, false);
+                    if (!shot && (name == "jump" ? w.Car.transform.position.x > Level.RampBase.x + 22f : w.Events.LastTrap > 0f)) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(outDir, name + ".png")); }
+                    yield return null;
+                }
+            }
+            Log($"Events: jump {w.Events.LastJump:0} m, speed trap {w.Events.LastTrap:0} km/h{(w.Events.LastJump < 8f || w.Events.LastTrap < 60f ? "  FAILED" : "")}, upright {w.Car.transform.up.y:0.00}");
+        }
+
         // AI race: the player car is driven by the same AI through the sprint against 3 rivals
         {
             var race = w.Race; var p = race.path;

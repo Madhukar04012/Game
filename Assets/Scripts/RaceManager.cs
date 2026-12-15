@@ -52,19 +52,29 @@ public class RaceManager : MonoBehaviour
     float flashTime;
 
     public const float DriftDuration = 60f;
+    public static bool SaveRecords = true; // off in the autotest, so its runs don't become the player's bests
+
+    // Stores value if it beats the saved best (higher wins, or lower for times). True when it is a record.
+    public static bool SaveBest(string key, float value, bool lowerWins = false)
+    {
+        float best = PlayerPrefs.GetFloat(key, 0f);
+        if (best > 0f && (lowerWins ? value >= best : value <= best)) return false;
+        if (SaveRecords) PlayerPrefs.SetFloat(key, value);
+        return true;
+    }
 
     public string Status => mode switch
     {
         Mode.Sprint => $"SPRINT  {Fmt(raceTime)}   POS {Place()}/{rivals.Count + 1}   CP {next}/{checkpoints.Length - 1}" + (bestTime > 0 ? $"\nBest {Fmt(bestTime)}" : ""),
         Mode.Drift => $"DRIFT  {driftScore:0}" + (comboPoints > 0 ? $"  +{comboPoints:0} x{comboMult}" : "") + $"\n{driftLeft:0}s left   Best {bestDrift:0}",
-        _ => "Green gate = SPRINT   Orange zone = DRIFT",
+        _ => "Green gate = SPRINT   Orange zone = DRIFT\nHarbour ramp = JUMP   Blue gantry = SPEED TRAP",
     };
 
     public string Flash => flashTime > 0f ? flash : "";
 
     void Start()
     {
-        bestTime = PlayerPrefs.GetFloat("bestSprint", 0f);
+        bestTime = PlayerPrefs.GetFloat("bestSprint2", 0f) /* 2: the route changed with the big map */;
         bestDrift = PlayerPrefs.GetFloat("bestDrift", 0f);
         RefreshGates();
     }
@@ -85,8 +95,8 @@ public class RaceManager : MonoBehaviour
             car.SetRespawn(g.position, g.rotation);
             if (i == checkpoints.Length - 1)
             {
-                bool record = bestTime <= 0f || raceTime < bestTime;
-                if (record) { bestTime = raceTime; PlayerPrefs.SetFloat("bestSprint", bestTime); }
+                bool record = SaveBest("bestSprint2", raceTime, true);
+                if (record) bestTime = raceTime;
                 int place = finishedRivals + 1;
                 Show($"FINISH {Ordinal(place)}  {Fmt(raceTime)}" + (record ? "\nNEW BEST!" : ""));
                 LastPlace = place; LastTime = raceTime;
@@ -115,8 +125,8 @@ public class RaceManager : MonoBehaviour
         if (mode != Mode.Drift) return;
         BankCombo();
         mode = Mode.Free;
-        bool record = driftScore > bestDrift;
-        if (record) { bestDrift = driftScore; PlayerPrefs.SetFloat("bestDrift", bestDrift); }
+        bool record = driftScore > 0f && SaveBest("bestDrift", driftScore);
+        if (record) bestDrift = driftScore;
         Show($"DRIFT SCORE {driftScore:0}" + (record ? "\nNEW BEST!" : ""));
     }
 
@@ -218,7 +228,7 @@ public class RaceManager : MonoBehaviour
 
     static string Ordinal(int n) => n + (n == 1 ? "st" : n == 2 ? "nd" : n == 3 ? "rd" : "th");
 
-    void Show(string msg) { flash = msg; flashTime = 2.5f; }
+    public void Show(string msg) { flash = msg; flashTime = 2.5f; }
 
     static string Fmt(float t) => $"{(int)(t / 60f)}:{t % 60f:00.00}";
 }

@@ -20,6 +20,7 @@ public class World : MonoBehaviour
     public DayNight DayNight { get; private set; }
     public Weather Weather { get; private set; }
     public Traffic Traffic { get; private set; }
+    public SkillEvents Events { get; private set; }
 
     void Awake()
     {
@@ -67,6 +68,9 @@ public class World : MonoBehaviour
         zc.isTrigger = true;
         zc.size = new Vector3(Level.DriftArea.size.x - 2f, 6f, Level.DriftArea.size.z - 2f);
         zone.AddComponent<DriftZone>().race = race;
+
+        Events = race.gameObject.AddComponent<SkillEvents>();
+        Events.race = race;
 
         // Camera, car, streamed scenery, quality tiers, HUD
         I = this;
