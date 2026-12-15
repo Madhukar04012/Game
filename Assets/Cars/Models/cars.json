@@ -1,0 +1,6968 @@
+{
+  "_note": "All lengths in metres, measured from the front bumper (x) and the ground (y). Fictional cars, original designs.",
+  "cars": [
+    {
+      "id": "KairoHatch",
+      "name": "Kairo Hatch",
+      "class": "D Street",
+      "body": "Hatch",
+      "paint": "#2BB3A3",
+      "tagline": "Cheap, light, forgiving. The car every Tide Runner starts in.",
+      "length": 3.95,
+      "width": 1.75,
+      "height": 1.44,
+      "wheelbase": 2.5,
+      "frontWheelX": 0.8,
+      "track": 1.52,
+      "wheelRadius": 0.31,
+      "tyreWidth": 0.195,
+      "clearance": 0.14,
+      "beltline": 0.95,
+      "roofWidth": 1.26,
+      "noseRadius": 0.38,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0,
+          0.45
+        ],
+        [
+          0.04,
+          0.62
+        ],
+        [
+          0.25,
+          0.72
+        ],
+        [
+          0.85,
+          0.85
+        ],
+        [
+          1.3,
+          0.93
+        ],
+        [
+          2.05,
+          1.43
+        ],
+        [
+          2.4,
+          1.44
+        ],
+        [
+          3.3,
+          1.41
+        ],
+        [
+          3.78,
+          1.3
+        ],
+        [
+          3.91,
+          0.98
+        ],
+        [
+          3.95,
+          0.5
+        ]
+      ],
+      "massKg": 1080,
+      "powerKw": 110,
+      "torqueNm": 200,
+      "engine": "1.4 L turbo inline-4, front, transverse",
+      "drivetrain": "FWD",
+      "frontWeight": 0.62,
+      "gearbox": "6-speed manual",
+      "zeroTo100": 8.4,
+      "topSpeedKmh": 195,
+      "tyres": "195/55 R16 all-round",
+      "handling": "Grips hard and turns in sharply. Pushes wide (understeer) if you go in too fast. Lift-off in a corner swings the tail a little, which helps beginners rotate the car. Drifts only with the handbrake.",
+      "game": {
+        "mass": 1080,
+        "halfTrack": 0.76,
+        "frontAxle": 1.25,
+        "rearAxle": -1.25,
+        "driveForce": 6200,
+        "topSpeed": 54,
+        "rearDriveShare": 0.0,
+        "frontGrip": 1.2,
+        "rearGrip": 1.1,
+        "wheelRadius": 0.31,
+        "springK": 32000,
+        "damper": 3600
+      },
+      "front": {
+        "lamps": [
+          0.66,
+          0.1,
+          0.3,
+          0.08
+        ],
+        "grille": [
+          0.4,
+          0.12,
+          0.7
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.98,
+          0.22,
+          0.12,
+          0.03
+        ],
+        "grille": [
+          0.3,
+          0.08,
+          1.1
+        ]
+      }
+    },
+    {
+      "id": "VexaCoupe",
+      "name": "Vexa Coupe",
+      "class": "C Sport",
+      "body": "Coupe",
+      "paint": "#E2402F",
+      "tagline": "Front engine, rear drive, short tail. The balanced drifter.",
+      "length": 4.35,
+      "width": 1.82,
+      "height": 1.3,
+      "wheelbase": 2.58,
+      "frontWheelX": 0.88,
+      "track": 1.57,
+      "wheelRadius": 0.33,
+      "tyreWidth": 0.245,
+      "clearance": 0.12,
+      "beltline": 0.82,
+      "roofWidth": 1.24,
+      "noseRadius": 0.42,
+      "tailRadius": 0.3,
+      "profile": [
+        [
+          0,
+          0.38
+        ],
+        [
+          0.07,
+          0.57
+        ],
+        [
+          0.4,
+          0.66
+        ],
+        [
+          1.2,
+          0.78
+        ],
+        [
+          1.65,
+          0.82
+        ],
+        [
+          2.25,
+          1.28
+        ],
+        [
+          2.85,
+          1.3
+        ],
+        [
+          3.7,
+          1.0
+        ],
+        [
+          4.18,
+          0.96
+        ],
+        [
+          4.31,
+          0.92
+        ],
+        [
+          4.35,
+          0.45
+        ]
+      ],
+      "massKg": 1290,
+      "powerKw": 240,
+      "torqueNm": 420,
+      "engine": "2.0 L turbo inline-4, front-mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.52,
+      "gearbox": "6-speed manual, limited-slip diff",
+      "zeroTo100": 5.2,
+      "topSpeedKmh": 255,
+      "tyres": "245/40 R18 performance",
+      "handling": "Neutral and playful. Turns in cleanly, and throttle steers the rear. Easy to hold long drifts. Gets nervous over bumps at very high speed.",
+      "game": {
+        "mass": 1290,
+        "halfTrack": 0.785,
+        "frontAxle": 1.29,
+        "rearAxle": -1.29,
+        "driveForce": 8800,
+        "topSpeed": 70,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.15,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.33,
+        "springK": 40000,
+        "damper": 4400
+      },
+      "front": {
+        "lamps": [
+          0.6,
+          0.06,
+          0.4,
+          0.1
+        ],
+        "grille": [
+          0.3,
+          0.14,
+          0.95
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.86,
+          0.06,
+          1.82,
+          0
+        ],
+        "grille": [
+          0.28,
+          0.1,
+          0.9
+        ]
+      }
+    },
+    {
+      "id": "Bronte69",
+      "name": "Bronte 69",
+      "class": "B Muscle",
+      "body": "Muscle",
+      "paint": "#F2A81D",
+      "tagline": "Long hood, big V8, fastback tail. Loud and a bit wild.",
+      "length": 4.95,
+      "width": 1.9,
+      "height": 1.33,
+      "wheelbase": 2.8,
+      "frontWheelX": 0.95,
+      "track": 1.56,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.255,
+      "clearance": 0.13,
+      "beltline": 0.9,
+      "roofWidth": 1.36,
+      "noseRadius": 0.2,
+      "tailRadius": 0.16,
+      "profile": [
+        [
+          0,
+          0.5
+        ],
+        [
+          0.03,
+          0.8
+        ],
+        [
+          0.3,
+          0.85
+        ],
+        [
+          1.75,
+          0.91
+        ],
+        [
+          2.25,
+          1.3
+        ],
+        [
+          2.85,
+          1.33
+        ],
+        [
+          4.25,
+          0.99
+        ],
+        [
+          4.85,
+          0.98
+        ],
+        [
+          4.92,
+          0.93
+        ],
+        [
+          4.95,
+          0.55
+        ]
+      ],
+      "massKg": 1560,
+      "powerKw": 300,
+      "torqueNm": 600,
+      "engine": "6.4 L naturally aspirated V8, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.56,
+      "gearbox": "4-speed manual, open diff",
+      "zeroTo100": 5.0,
+      "topSpeedKmh": 245,
+      "tyres": "255/60 R15 bias-look radials",
+      "handling": "Huge torque, soft springs, heavy nose. Fast in a straight line, slow to change direction. Too much throttle out of a corner lights up the rear tyres. Brakes fade if you lean on them.",
+      "game": {
+        "mass": 1560,
+        "halfTrack": 0.78,
+        "frontAxle": 1.4,
+        "rearAxle": -1.4,
+        "driveForce": 11500,
+        "topSpeed": 68,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.05,
+        "rearGrip": 0.9,
+        "wheelRadius": 0.34,
+        "springK": 30000,
+        "damper": 3200
+      },
+      "front": {
+        "grille": [
+          0.62,
+          0.2,
+          1.6
+        ],
+        "lamps": [
+          0.62,
+          0.14,
+          0.16,
+          0.14
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.8,
+          0.11,
+          0.58,
+          0.1
+        ],
+        "grille": [
+          0.4,
+          0.08,
+          1.7
+        ]
+      }
+    },
+    {
+      "id": "MiroCompact",
+      "name": "Miro Compact",
+      "class": "D Street",
+      "body": "Hatch",
+      "paint": "#6FA8DC",
+      "tagline": "A sensible five-door with a big smile of a grille.",
+      "length": 4.05,
+      "width": 1.74,
+      "height": 1.48,
+      "wheelbase": 2.56,
+      "frontWheelX": 0.819,
+      "track": 1.501,
+      "wheelRadius": 0.3,
+      "tyreWidth": 0.189,
+      "clearance": 0.14,
+      "beltline": 0.977,
+      "roofWidth": 1.253,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.45
+        ],
+        [
+          0.041,
+          0.624
+        ],
+        [
+          0.243,
+          0.725
+        ],
+        [
+          0.891,
+          0.856
+        ],
+        [
+          1.337,
+          0.943
+        ],
+        [
+          2.195,
+          1.48
+        ],
+        [
+          3.451,
+          1.45
+        ],
+        [
+          3.977,
+          1.332
+        ],
+        [
+          4.01,
+          0.999
+        ],
+        [
+          4.05,
+          0.514
+        ]
+      ],
+      "massKg": 1110,
+      "powerKw": 75,
+      "torqueNm": 140,
+      "engine": "1.2 L inline-3, front",
+      "drivetrain": "FWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 12.0,
+      "topSpeedKmh": 145,
+      "tyres": "185 mm wide, 24 in overall",
+      "handling": "A sensible five-door with a big smile of a grille. Soft and safe, it leans a lot but never bites.",
+      "front": {
+        "lamps": [
+          0.643,
+          0.104,
+          0.452,
+          0.052
+        ],
+        "grille": [
+          0.488,
+          0.237,
+          1.218
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.888,
+          0.118,
+          0.47,
+          0.087
+        ],
+        "grille": [
+          0.37,
+          0.104,
+          0.957
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1110,
+        "halfTrack": 0.75,
+        "frontAxle": 1.28,
+        "rearAxle": -1.28,
+        "driveForce": 5000,
+        "topSpeed": 40.3,
+        "rearDriveShare": 0.0,
+        "frontGrip": 1.15,
+        "rearGrip": 1.08,
+        "wheelRadius": 0.3,
+        "springK": 33300,
+        "damper": 3600
+      }
+    },
+    {
+      "id": "PellaCity",
+      "name": "Pella City",
+      "class": "D Street",
+      "body": "Van",
+      "paint": "#F7C6D0",
+      "tagline": "A tall little box with round eyes.",
+      "length": 3.7,
+      "width": 1.68,
+      "height": 1.62,
+      "wheelbase": 2.42,
+      "frontWheelX": 0.41,
+      "track": 1.442,
+      "wheelRadius": 0.3,
+      "tyreWidth": 0.188,
+      "clearance": 0.14,
+      "beltline": 0.94,
+      "roofWidth": 1.512,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.597
+        ],
+        [
+          0.037,
+          0.786
+        ],
+        [
+          0.259,
+          0.88
+        ],
+        [
+          0.481,
+          1.037
+        ],
+        [
+          0.836,
+          1.62
+        ],
+        [
+          3.537,
+          1.604
+        ],
+        [
+          3.611,
+          1.523
+        ],
+        [
+          3.7,
+          0.747
+        ]
+      ],
+      "massKg": 980,
+      "powerKw": 70,
+      "torqueNm": 130,
+      "engine": "1.0 L inline-3, front",
+      "drivetrain": "FWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 11.4,
+      "topSpeedKmh": 120,
+      "tyres": "185 mm wide, 24 in overall",
+      "handling": "A tall little box with round eyes. Tips onto two wheels if you flick it hard, which is half the fun.",
+      "front": {
+        "lamps": [
+          0.769,
+          0.162,
+          0.151,
+          0.118
+        ],
+        "grille": [
+          0.68,
+          0.194,
+          0.706
+        ]
+      },
+      "rear": {
+        "lamps": [
+          1.069,
+          0.259,
+          0.118,
+          0.034
+        ],
+        "grille": [
+          0.356,
+          0.097,
+          1.008
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 980,
+        "halfTrack": 0.721,
+        "frontAxle": 1.21,
+        "rearAxle": -1.21,
+        "driveForce": 4800,
+        "topSpeed": 33.3,
+        "rearDriveShare": 0.0,
+        "frontGrip": 1.15,
+        "rearGrip": 1.08,
+        "wheelRadius": 0.3,
+        "springK": 29400,
+        "damper": 3100
+      }
+    },
+    {
+      "id": "SatoKeiR",
+      "name": "Sato Kei R",
+      "class": "D Street",
+      "body": "Mid",
+      "paint": "#F4E04D",
+      "tagline": "A tiny mid-engine roadster coupe.",
+      "length": 3.39,
+      "width": 1.47,
+      "height": 1.18,
+      "wheelbase": 2.37,
+      "frontWheelX": 0.428,
+      "track": 1.237,
+      "wheelRadius": 0.3,
+      "tyreWidth": 0.183,
+      "clearance": 0.14,
+      "beltline": 0.732,
+      "roofWidth": 0.853,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.276
+        ],
+        [
+          0.102,
+          0.482
+        ],
+        [
+          0.746,
+          0.643
+        ],
+        [
+          1.119,
+          0.758
+        ],
+        [
+          1.661,
+          1.18
+        ],
+        [
+          2.102,
+          1.18
+        ],
+        [
+          2.712,
+          0.951
+        ],
+        [
+          3.288,
+          0.927
+        ],
+        [
+          3.356,
+          0.879
+        ],
+        [
+          3.39,
+          0.452
+        ]
+      ],
+      "massKg": 820,
+      "powerKw": 47,
+      "torqueNm": 90,
+      "engine": "0.66 L turbo inline-3, mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 14.0,
+      "topSpeedKmh": 155,
+      "tyres": "180 mm wide, 24 in overall",
+      "handling": "A tiny mid-engine roadster coupe. Slow on paper but it carries huge speed through corners and spins easily on lift-off.",
+      "front": {
+        "lamps": [
+          0.422,
+          0.059,
+          0.309,
+          0.073
+        ],
+        "grille": [
+          0.283,
+          0.13,
+          0.735
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.732,
+          0.094,
+          0.118,
+          0.147
+        ],
+        "grille": [
+          0.283,
+          0.094,
+          1.176
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 820,
+        "halfTrack": 0.619,
+        "frontAxle": 1.185,
+        "rearAxle": -1.185,
+        "driveForce": 4200,
+        "topSpeed": 43.1,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.15,
+        "rearGrip": 1.08,
+        "wheelRadius": 0.3,
+        "springK": 24600,
+        "damper": 2600
+      },
+      "glassEnd": 2.272
+    },
+    {
+      "id": "LumoWagon",
+      "name": "Lumo Wagon",
+      "class": "D Street",
+      "body": "Wagon",
+      "paint": "#3E7D5A",
+      "tagline": "A long-roof family estate.",
+      "length": 4.45,
+      "width": 1.79,
+      "height": 1.47,
+      "wheelbase": 2.64,
+      "frontWheelX": 0.905,
+      "track": 1.548,
+      "wheelRadius": 0.3,
+      "tyreWidth": 0.192,
+      "clearance": 0.14,
+      "beltline": 0.941,
+      "roofWidth": 1.325,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.473
+        ],
+        [
+          0.045,
+          0.68
+        ],
+        [
+          0.312,
+          0.784
+        ],
+        [
+          1.068,
+          0.887
+        ],
+        [
+          1.469,
+          0.976
+        ],
+        [
+          2.243,
+          1.455
+        ],
+        [
+          2.821,
+          1.47
+        ],
+        [
+          4.29,
+          1.426
+        ],
+        [
+          4.405,
+          1.231
+        ],
+        [
+          4.45,
+          0.544
+        ]
+      ],
+      "massKg": 1250,
+      "powerKw": 95,
+      "torqueNm": 180,
+      "engine": "1.5 L turbo inline-4, front",
+      "drivetrain": "FWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 10.8,
+      "topSpeedKmh": 160,
+      "tyres": "190 mm wide, 24 in overall",
+      "handling": "A long-roof family estate. Stable and calm, great for long highway runs and beginner speed traps.",
+      "front": {
+        "lamps": [
+          0.691,
+          0.073,
+          0.376,
+          0.09
+        ],
+        "grille": [
+          0.353,
+          0.162,
+          0.895
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.97,
+          0.235,
+          0.125,
+          0.036
+        ],
+        "grille": [
+          0.323,
+          0.088,
+          1.074
+        ]
+      },
+      "wing": null,
+      "rack": true,
+      "game": {
+        "mass": 1250,
+        "halfTrack": 0.774,
+        "frontAxle": 1.32,
+        "rearAxle": -1.32,
+        "driveForce": 5500,
+        "topSpeed": 44.4,
+        "rearDriveShare": 0.0,
+        "frontGrip": 1.15,
+        "rearGrip": 1.08,
+        "wheelRadius": 0.3,
+        "springK": 37500,
+        "damper": 4000
+      }
+    },
+    {
+      "id": "DacraSaloon",
+      "name": "Dacra Saloon",
+      "class": "D Street",
+      "body": "Notch",
+      "paint": "#B8BCC2",
+      "tagline": "The island taxi.",
+      "length": 4.4,
+      "width": 1.75,
+      "height": 1.46,
+      "wheelbase": 2.6,
+      "frontWheelX": 0.864,
+      "track": 1.509,
+      "wheelRadius": 0.3,
+      "tyreWidth": 0.191,
+      "clearance": 0.14,
+      "beltline": 0.92,
+      "roofWidth": 1.295,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.475
+        ],
+        [
+          0.044,
+          0.719
+        ],
+        [
+          0.352,
+          0.834
+        ],
+        [
+          1.232,
+          0.949
+        ],
+        [
+          1.672,
+          1.007
+        ],
+        [
+          2.253,
+          1.46
+        ],
+        [
+          3.089,
+          1.46
+        ],
+        [
+          3.564,
+          1.052
+        ],
+        [
+          4.268,
+          1.023
+        ],
+        [
+          4.4,
+          0.519
+        ]
+      ],
+      "massKg": 1180,
+      "powerKw": 90,
+      "torqueNm": 170,
+      "engine": "1.6 L inline-4, front",
+      "drivetrain": "FWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 10.8,
+      "topSpeedKmh": 165,
+      "tyres": "190 mm wide, 24 in overall",
+      "handling": "The island taxi. Boxy, cheap and tough, with a soft ride that soaks up curbs.",
+      "front": {
+        "lamps": [
+          0.701,
+          0.102,
+          0.35,
+          0.105
+        ],
+        "grille": [
+          0.672,
+          0.175,
+          1.4
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.876,
+          0.117,
+          0.473,
+          0.088
+        ],
+        "grille": [
+          0.365,
+          0.102,
+          0.963
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1180,
+        "halfTrack": 0.754,
+        "frontAxle": 1.3,
+        "rearAxle": -1.3,
+        "driveForce": 5300,
+        "topSpeed": 45.8,
+        "rearDriveShare": 0.0,
+        "frontGrip": 1.15,
+        "rearGrip": 1.08,
+        "wheelRadius": 0.3,
+        "springK": 35400,
+        "damper": 3800
+      }
+    },
+    {
+      "id": "FennRoadster",
+      "name": "Fenn Roadster",
+      "class": "D Street",
+      "body": "Roadster",
+      "paint": "#2D6E8E",
+      "tagline": "A light open two-seater.",
+      "length": 3.95,
+      "width": 1.7,
+      "height": 1.23,
+      "wheelbase": 2.31,
+      "frontWheelX": 0.82,
+      "track": 1.457,
+      "wheelRadius": 0.3,
+      "tyreWidth": 0.193,
+      "clearance": 0.14,
+      "beltline": 0.861,
+      "roofWidth": 1.054,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.421
+        ],
+        [
+          0.079,
+          0.643
+        ],
+        [
+          0.395,
+          0.742
+        ],
+        [
+          1.501,
+          0.866
+        ],
+        [
+          1.817,
+          0.903
+        ],
+        [
+          2.034,
+          1.23
+        ],
+        [
+          2.291,
+          0.987
+        ],
+        [
+          3.713,
+          0.962
+        ],
+        [
+          3.911,
+          0.888
+        ],
+        [
+          3.95,
+          0.469
+        ]
+      ],
+      "massKg": 990,
+      "powerKw": 100,
+      "torqueNm": 190,
+      "engine": "1.8 L inline-4, front-mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 8.5,
+      "topSpeedKmh": 170,
+      "tyres": "190 mm wide, 24 in overall",
+      "handling": "A light open two-seater. The cheapest real drift car in the game: gentle, slow and easy to hold sideways.",
+      "front": {
+        "lamps": [
+          0.551,
+          0.123,
+          0.153,
+          0.119
+        ],
+        "grille": [
+          0.517,
+          0.148,
+          0.714
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.763,
+          0.098,
+          0.136,
+          0.17
+        ],
+        "grille": [
+          0.295,
+          0.098,
+          1.36
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 990,
+        "halfTrack": 0.729,
+        "frontAxle": 1.155,
+        "rearAxle": -1.155,
+        "driveForce": 5600,
+        "topSpeed": 47.2,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.15,
+        "rearGrip": 1.08,
+        "wheelRadius": 0.3,
+        "springK": 29700,
+        "damper": 3200
+      }
+    },
+    {
+      "id": "KairoHatchRS",
+      "name": "Kairo Hatch RS",
+      "class": "D Street",
+      "body": "Hatch",
+      "paint": "#1E8C7E",
+      "tagline": "The hot Kairo with wider arches and a big roof wing.",
+      "length": 4.02,
+      "width": 1.8,
+      "height": 1.42,
+      "wheelbase": 2.51,
+      "frontWheelX": 0.83,
+      "track": 1.543,
+      "wheelRadius": 0.3,
+      "tyreWidth": 0.207,
+      "clearance": 0.14,
+      "beltline": 0.937,
+      "roofWidth": 1.296,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.452
+        ],
+        [
+          0.04,
+          0.626
+        ],
+        [
+          0.241,
+          0.728
+        ],
+        [
+          0.884,
+          0.86
+        ],
+        [
+          1.327,
+          0.947
+        ],
+        [
+          2.139,
+          1.42
+        ],
+        [
+          3.385,
+          1.392
+        ],
+        [
+          3.907,
+          1.278
+        ],
+        [
+          3.98,
+          0.991
+        ],
+        [
+          4.02,
+          0.51
+        ]
+      ],
+      "massKg": 1170,
+      "powerKw": 180,
+      "torqueNm": 340,
+      "engine": "2.0 L turbo inline-4, front, transverse",
+      "drivetrain": "FWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 6.0,
+      "topSpeedKmh": 195,
+      "tyres": "205 mm wide, 24 in overall",
+      "handling": "The hot Kairo with wider arches and a big roof wing. Fast but it fights the steering when you floor it out of corners.",
+      "front": {
+        "lamps": [
+          0.666,
+          0.064,
+          2.16,
+          0.0
+        ],
+        "grille": [
+          0.369,
+          0.17,
+          1.116
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.937,
+          0.071,
+          2.16,
+          0.0
+        ],
+        "grille": [
+          0.341,
+          0.114,
+          0.9
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1170,
+        "halfTrack": 0.771,
+        "frontAxle": 1.255,
+        "rearAxle": -1.255,
+        "driveForce": 7700,
+        "topSpeed": 54.2,
+        "rearDriveShare": 0.0,
+        "frontGrip": 1.15,
+        "rearGrip": 1.08,
+        "wheelRadius": 0.3,
+        "springK": 35100,
+        "damper": 3700
+      }
+    },
+    {
+      "id": "SelkaRS",
+      "name": "Selka RS",
+      "class": "C Sport",
+      "body": "Notch",
+      "paint": "#1F2A44",
+      "tagline": "A quiet four-door that hides a rally engine.",
+      "length": 4.65,
+      "width": 1.84,
+      "height": 1.41,
+      "wheelbase": 2.78,
+      "frontWheelX": 0.898,
+      "track": 1.574,
+      "wheelRadius": 0.32,
+      "tyreWidth": 0.216,
+      "clearance": 0.12,
+      "beltline": 0.888,
+      "roofWidth": 1.362,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.476
+        ],
+        [
+          0.047,
+          0.721
+        ],
+        [
+          0.372,
+          0.837
+        ],
+        [
+          1.302,
+          0.952
+        ],
+        [
+          1.767,
+          1.01
+        ],
+        [
+          2.302,
+          1.41
+        ],
+        [
+          3.185,
+          1.41
+        ],
+        [
+          3.767,
+          1.021
+        ],
+        [
+          4.511,
+          0.993
+        ],
+        [
+          4.65,
+          0.504
+        ]
+      ],
+      "massKg": 1520,
+      "powerKw": 230,
+      "torqueNm": 440,
+      "engine": "2.5 L turbo inline-5, front",
+      "drivetrain": "AWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 6.1,
+      "topSpeedKmh": 225,
+      "tyres": "215 mm wide, 25 in overall",
+      "handling": "A quiet four-door that hides a rally engine. Grips everywhere, in rain too, but feels heavy in tight turns.",
+      "front": {
+        "lamps": [
+          0.663,
+          0.07,
+          0.386,
+          0.092
+        ],
+        "grille": [
+          0.338,
+          0.155,
+          0.92
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.928,
+          0.07,
+          2.208,
+          0.0
+        ],
+        "grille": [
+          0.338,
+          0.113,
+          0.92
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1520,
+        "halfTrack": 0.787,
+        "frontAxle": 1.39,
+        "rearAxle": -1.39,
+        "driveForce": 9000,
+        "topSpeed": 62.5,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.15,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.32,
+        "springK": 45600,
+        "damper": 4900
+      }
+    },
+    {
+      "id": "Tora2000",
+      "name": "Tora 2000",
+      "class": "C Sport",
+      "body": "Coupe",
+      "paint": "#E8E8E8",
+      "tagline": "A 1990s tuner coupe with pop-up lamps.",
+      "length": 4.32,
+      "width": 1.7,
+      "height": 1.29,
+      "wheelbase": 2.48,
+      "frontWheelX": 0.92,
+      "track": 1.437,
+      "wheelRadius": 0.32,
+      "tyreWidth": 0.213,
+      "clearance": 0.12,
+      "beltline": 0.813,
+      "roofWidth": 1.156,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.367
+        ],
+        [
+          0.086,
+          0.556
+        ],
+        [
+          0.389,
+          0.645
+        ],
+        [
+          1.21,
+          0.759
+        ],
+        [
+          1.642,
+          0.796
+        ],
+        [
+          2.35,
+          1.264
+        ],
+        [
+          2.955,
+          1.29
+        ],
+        [
+          3.672,
+          1.019
+        ],
+        [
+          4.147,
+          0.979
+        ],
+        [
+          4.277,
+          0.94
+        ],
+        [
+          4.32,
+          0.463
+        ]
+      ],
+      "massKg": 1250,
+      "powerKw": 210,
+      "torqueNm": 400,
+      "engine": "2.0 L twin-turbo rotary, front-mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 5.6,
+      "topSpeedKmh": 245,
+      "tyres": "210 mm wide, 25 in overall",
+      "handling": "A 1990s tuner coupe with pop-up lamps. Light and twitchy, it loves to drift and hates to stop.",
+      "front": {
+        "lamps": [
+          0.494,
+          0.065,
+          0.357,
+          0.085
+        ],
+        "grille": [
+          0.31,
+          0.142,
+          0.85
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.8,
+          0.103,
+          0.136,
+          0.17
+        ],
+        "grille": [
+          0.31,
+          0.103,
+          1.36
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1250,
+        "halfTrack": 0.719,
+        "frontAxle": 1.24,
+        "rearAxle": -1.24,
+        "driveForce": 8500,
+        "topSpeed": 68.1,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.15,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.32,
+        "springK": 37500,
+        "damper": 4000
+      }
+    },
+    {
+      "id": "HikariGTS",
+      "name": "Hikari GT-S",
+      "class": "C Sport",
+      "body": "Notch",
+      "paint": "#3B5BA5",
+      "tagline": "A boxy twin-turbo coupe with four round tail lamps.",
+      "length": 4.6,
+      "width": 1.79,
+      "height": 1.34,
+      "wheelbase": 2.67,
+      "frontWheelX": 0.926,
+      "track": 1.518,
+      "wheelRadius": 0.32,
+      "tyreWidth": 0.222,
+      "clearance": 0.12,
+      "beltline": 0.844,
+      "roofWidth": 1.325,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.442
+        ],
+        [
+          0.046,
+          0.67
+        ],
+        [
+          0.368,
+          0.777
+        ],
+        [
+          1.288,
+          0.884
+        ],
+        [
+          1.748,
+          0.938
+        ],
+        [
+          2.571,
+          1.34
+        ],
+        [
+          3.445,
+          1.34
+        ],
+        [
+          3.726,
+          1.0
+        ],
+        [
+          4.462,
+          0.972
+        ],
+        [
+          4.6,
+          0.493
+        ]
+      ],
+      "massKg": 1540,
+      "powerKw": 260,
+      "torqueNm": 490,
+      "engine": "2.6 L twin-turbo inline-6, front",
+      "drivetrain": "AWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 5.6,
+      "topSpeedKmh": 235,
+      "tyres": "220 mm wide, 25 in overall",
+      "handling": "A boxy twin-turbo coupe with four round tail lamps. Lag, then a big shove, and the AWD pulls it straight out of every corner.",
+      "front": {
+        "lamps": [
+          0.643,
+          0.134,
+          0.161,
+          0.125
+        ],
+        "grille": [
+          0.563,
+          0.161,
+          0.752
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.831,
+          0.107,
+          0.143,
+          0.179
+        ],
+        "grille": [
+          0.322,
+          0.107,
+          1.432
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1540,
+        "halfTrack": 0.759,
+        "frontAxle": 1.335,
+        "rearAxle": -1.335,
+        "driveForce": 9800,
+        "topSpeed": 65.3,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.15,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.32,
+        "springK": 46200,
+        "damper": 4900
+      }
+    },
+    {
+      "id": "MarloSpider",
+      "name": "Marlo Spider",
+      "class": "C Sport",
+      "body": "Roadster",
+      "paint": "#B22234",
+      "tagline": "A soft-top cruiser with a sweet V6.",
+      "length": 4.2,
+      "width": 1.81,
+      "height": 1.25,
+      "wheelbase": 2.45,
+      "frontWheelX": 0.875,
+      "track": 1.549,
+      "wheelRadius": 0.32,
+      "tyreWidth": 0.211,
+      "clearance": 0.12,
+      "beltline": 0.875,
+      "roofWidth": 1.122,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.422
+        ],
+        [
+          0.084,
+          0.645
+        ],
+        [
+          0.42,
+          0.744
+        ],
+        [
+          1.596,
+          0.868
+        ],
+        [
+          1.932,
+          0.905
+        ],
+        [
+          2.369,
+          1.25
+        ],
+        [
+          2.436,
+          1.022
+        ],
+        [
+          3.948,
+          0.996
+        ],
+        [
+          4.158,
+          0.92
+        ],
+        [
+          4.2,
+          0.485
+        ]
+      ],
+      "massKg": 1300,
+      "powerKw": 200,
+      "torqueNm": 380,
+      "engine": "2.9 L V6, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 6.0,
+      "topSpeedKmh": 215,
+      "tyres": "210 mm wide, 25 in overall",
+      "handling": "A soft-top cruiser with a sweet V6. Comfortable, sounds great, and rotates nicely on the throttle.",
+      "front": {
+        "lamps": [
+          0.54,
+          0.15,
+          0.235,
+          0.072
+        ],
+        "grille": [
+          0.375,
+          0.175,
+          0.815
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.875,
+          0.044,
+          0.543,
+          0.072
+        ],
+        "grille": [
+          0.275,
+          0.125,
+          1.267
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1300,
+        "halfTrack": 0.774,
+        "frontAxle": 1.225,
+        "rearAxle": -1.225,
+        "driveForce": 8200,
+        "topSpeed": 59.7,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.15,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.32,
+        "springK": 39000,
+        "damper": 4200
+      }
+    },
+    {
+      "id": "SelkaSportWagon",
+      "name": "Selka Sport Wagon",
+      "class": "C Sport",
+      "body": "Wagon",
+      "paint": "#5B6770",
+      "tagline": "The fast estate.",
+      "length": 4.75,
+      "width": 1.86,
+      "height": 1.44,
+      "wheelbase": 2.8,
+      "frontWheelX": 0.975,
+      "track": 1.59,
+      "wheelRadius": 0.32,
+      "tyreWidth": 0.22,
+      "clearance": 0.12,
+      "beltline": 0.922,
+      "roofWidth": 1.376,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.469
+        ],
+        [
+          0.048,
+          0.674
+        ],
+        [
+          0.333,
+          0.776
+        ],
+        [
+          1.14,
+          0.879
+        ],
+        [
+          1.568,
+          0.967
+        ],
+        [
+          2.413,
+          1.426
+        ],
+        [
+          3.03,
+          1.44
+        ],
+        [
+          4.598,
+          1.397
+        ],
+        [
+          4.702,
+          1.273
+        ],
+        [
+          4.75,
+          0.563
+        ]
+      ],
+      "massKg": 1650,
+      "powerKw": 250,
+      "torqueNm": 480,
+      "engine": "2.5 L turbo inline-5, front",
+      "drivetrain": "AWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 6.1,
+      "topSpeedKmh": 220,
+      "tyres": "220 mm wide, 25 in overall",
+      "handling": "The fast estate. Carries its weight well and never loses grip, but brakes early: it is heavy.",
+      "front": {
+        "lamps": [
+          0.677,
+          0.072,
+          0.391,
+          0.093
+        ],
+        "grille": [
+          0.346,
+          0.158,
+          0.93
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.95,
+          0.072,
+          2.232,
+          0.0
+        ],
+        "grille": [
+          0.346,
+          0.115,
+          0.93
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1650,
+        "halfTrack": 0.795,
+        "frontAxle": 1.4,
+        "rearAxle": -1.4,
+        "driveForce": 9500,
+        "topSpeed": 61.1,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.15,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.32,
+        "springK": 49500,
+        "damper": 5300
+      }
+    },
+    {
+      "id": "RionTurbo",
+      "name": "Rion Turbo",
+      "class": "C Sport",
+      "body": "Notch",
+      "paint": "#0E4DA4",
+      "tagline": "A rally-bred saloon with a hood scoop.",
+      "length": 4.45,
+      "width": 1.77,
+      "height": 1.45,
+      "wheelbase": 2.63,
+      "frontWheelX": 0.874,
+      "track": 1.503,
+      "wheelRadius": 0.32,
+      "tyreWidth": 0.217,
+      "clearance": 0.12,
+      "beltline": 0.913,
+      "roofWidth": 1.31,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.49
+        ],
+        [
+          0.045,
+          0.742
+        ],
+        [
+          0.356,
+          0.86
+        ],
+        [
+          1.246,
+          0.979
+        ],
+        [
+          1.691,
+          1.038
+        ],
+        [
+          2.216,
+          1.45
+        ],
+        [
+          3.062,
+          1.45
+        ],
+        [
+          3.605,
+          1.073
+        ],
+        [
+          4.317,
+          1.044
+        ],
+        [
+          4.45,
+          0.529
+        ]
+      ],
+      "massKg": 1400,
+      "powerKw": 235,
+      "torqueNm": 450,
+      "engine": "2.0 L turbo flat-4, front",
+      "drivetrain": "AWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 5.6,
+      "topSpeedKmh": 230,
+      "tyres": "215 mm wide, 25 in overall",
+      "handling": "A rally-bred saloon with a hood scoop. Brilliant on dirt and wet roads, slightly dull on dry tarmac.",
+      "front": {
+        "lamps": [
+          0.725,
+          0.102,
+          0.46,
+          0.053
+        ],
+        "grille": [
+          0.478,
+          0.232,
+          1.239
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.87,
+          0.116,
+          0.478,
+          0.089
+        ],
+        "grille": [
+          0.362,
+          0.102,
+          0.974
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1400,
+        "halfTrack": 0.751,
+        "frontAxle": 1.315,
+        "rearAxle": -1.315,
+        "driveForce": 9100,
+        "topSpeed": 63.9,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.15,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.32,
+        "springK": 42000,
+        "damper": 4500
+      }
+    },
+    {
+      "id": "KestrelRoadster",
+      "name": "Kestrel Roadster",
+      "class": "C Sport",
+      "body": "Roadster",
+      "paint": "#8DC63F",
+      "tagline": "A bare track toy with no roof and no doors to speak of.",
+      "length": 3.9,
+      "width": 1.8,
+      "height": 1.12,
+      "wheelbase": 2.4,
+      "frontWheelX": 0.75,
+      "track": 1.541,
+      "wheelRadius": 0.32,
+      "tyreWidth": 0.209,
+      "clearance": 0.12,
+      "beltline": 0.784,
+      "roofWidth": 1.116,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.372
+        ],
+        [
+          0.078,
+          0.57
+        ],
+        [
+          0.39,
+          0.657
+        ],
+        [
+          1.482,
+          0.767
+        ],
+        [
+          1.794,
+          0.8
+        ],
+        [
+          2.223,
+          1.12
+        ],
+        [
+          2.262,
+          0.884
+        ],
+        [
+          3.666,
+          0.862
+        ],
+        [
+          3.861,
+          0.796
+        ],
+        [
+          3.9,
+          0.42
+        ]
+      ],
+      "massKg": 900,
+      "powerKw": 190,
+      "torqueNm": 360,
+      "engine": "2.0 L supercharged inline-4, mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 4.7,
+      "topSpeedKmh": 210,
+      "tyres": "205 mm wide, 25 in overall",
+      "handling": "A bare track toy with no roof and no doors to speak of. Corners like a go-kart and punishes clumsy steering.",
+      "front": {
+        "lamps": [
+          0.484,
+          0.112,
+          0.162,
+          0.126
+        ],
+        "grille": [
+          0.47,
+          0.134,
+          0.756
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.694,
+          0.09,
+          0.144,
+          0.18
+        ],
+        "grille": [
+          0.269,
+          0.09,
+          1.44
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 900,
+        "halfTrack": 0.77,
+        "frontAxle": 1.2,
+        "rearAxle": -1.2,
+        "driveForce": 7900,
+        "topSpeed": 58.3,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.15,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.32,
+        "springK": 27000,
+        "damper": 2900
+      }
+    },
+    {
+      "id": "RidgebackV8",
+      "name": "Ridgeback V8",
+      "class": "B Muscle",
+      "body": "Notch",
+      "paint": "#1B5E3B",
+      "tagline": "A long notchback hardtop with a full-width tail lamp.",
+      "length": 5.05,
+      "width": 1.88,
+      "height": 1.36,
+      "wheelbase": 2.84,
+      "frontWheelX": 1.061,
+      "track": 1.605,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.225,
+      "clearance": 0.13,
+      "beltline": 0.857,
+      "roofWidth": 1.391,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.444
+        ],
+        [
+          0.05,
+          0.673
+        ],
+        [
+          0.404,
+          0.781
+        ],
+        [
+          1.414,
+          0.889
+        ],
+        [
+          1.919,
+          0.942
+        ],
+        [
+          2.606,
+          1.36
+        ],
+        [
+          3.565,
+          1.36
+        ],
+        [
+          4.091,
+          1.01
+        ],
+        [
+          4.898,
+          0.982
+        ],
+        [
+          5.05,
+          0.498
+        ]
+      ],
+      "massKg": 1600,
+      "powerKw": 280,
+      "torqueNm": 530,
+      "engine": "6.6 L V8, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 5.4,
+      "topSpeedKmh": 240,
+      "tyres": "225 mm wide, 27 in overall",
+      "handling": "A long notchback hardtop with a full-width tail lamp. Smoother than the Bronte, still very happy to smoke the tyres.",
+      "front": {
+        "lamps": [
+          0.596,
+          0.095,
+          0.376,
+          0.113
+        ],
+        "grille": [
+          0.561,
+          0.163,
+          1.504
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.898,
+          0.068,
+          2.256,
+          0.0
+        ],
+        "grille": [
+          0.326,
+          0.109,
+          0.94
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1600,
+        "halfTrack": 0.802,
+        "frontAxle": 1.42,
+        "rearAxle": -1.42,
+        "driveForce": 10300,
+        "topSpeed": 66.7,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.05,
+        "rearGrip": 0.9,
+        "wheelRadius": 0.34,
+        "springK": 48000,
+        "damper": 5100
+      }
+    },
+    {
+      "id": "Galeon455",
+      "name": "Galeon 455",
+      "class": "B Muscle",
+      "body": "Fastback",
+      "paint": "#5E2A84",
+      "tagline": "The biggest engine on the islands.",
+      "length": 5.15,
+      "width": 1.92,
+      "height": 1.32,
+      "wheelbase": 2.92,
+      "frontWheelX": 1.004,
+      "track": 1.637,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.233,
+      "clearance": 0.13,
+      "beltline": 0.898,
+      "roofWidth": 1.382,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.499
+        ],
+        [
+          0.052,
+          0.788
+        ],
+        [
+          0.309,
+          0.841
+        ],
+        [
+          1.802,
+          0.893
+        ],
+        [
+          2.518,
+          1.294
+        ],
+        [
+          3.188,
+          1.32
+        ],
+        [
+          4.429,
+          0.952
+        ],
+        [
+          5.047,
+          0.94
+        ],
+        [
+          5.099,
+          0.901
+        ],
+        [
+          5.15,
+          0.528
+        ]
+      ],
+      "massKg": 1700,
+      "powerKw": 320,
+      "torqueNm": 610,
+      "engine": "7.4 L big-block V8, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 5.1,
+      "topSpeedKmh": 265,
+      "tyres": "230 mm wide, 27 in overall",
+      "handling": "The biggest engine on the islands. Massive torque, massive weight. Plan your braking a long way ahead.",
+      "front": {
+        "lamps": [
+          0.66,
+          0.092,
+          0.499,
+          0.058
+        ],
+        "grille": [
+          0.436,
+          0.211,
+          1.344
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.887,
+          0.046,
+          0.576,
+          0.077
+        ],
+        "grille": [
+          0.29,
+          0.132,
+          1.344
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1700,
+        "halfTrack": 0.819,
+        "frontAxle": 1.46,
+        "rearAxle": -1.46,
+        "driveForce": 11300,
+        "topSpeed": 73.6,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.05,
+        "rearGrip": 0.9,
+        "wheelRadius": 0.34,
+        "springK": 51000,
+        "damper": 5400
+      }
+    },
+    {
+      "id": "HarrowSS",
+      "name": "Harrow SS",
+      "class": "B Muscle",
+      "body": "Coupe",
+      "paint": "#E35D3A",
+      "tagline": "A shorter pony car with twin stripes.",
+      "length": 4.72,
+      "width": 1.85,
+      "height": 1.3,
+      "wheelbase": 2.74,
+      "frontWheelX": 0.99,
+      "track": 1.578,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.222,
+      "clearance": 0.13,
+      "beltline": 0.819,
+      "roofWidth": 1.258,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.375
+        ],
+        [
+          0.094,
+          0.57
+        ],
+        [
+          0.425,
+          0.66
+        ],
+        [
+          1.322,
+          0.777
+        ],
+        [
+          1.794,
+          0.816
+        ],
+        [
+          2.36,
+          1.274
+        ],
+        [
+          3.021,
+          1.3
+        ],
+        [
+          4.012,
+          1.002
+        ],
+        [
+          4.531,
+          0.963
+        ],
+        [
+          4.673,
+          0.924
+        ],
+        [
+          4.72,
+          0.455
+        ]
+      ],
+      "massKg": 1480,
+      "powerKw": 260,
+      "torqueNm": 490,
+      "engine": "5.7 L V8, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 5.4,
+      "topSpeedKmh": 260,
+      "tyres": "220 mm wide, 27 in overall",
+      "handling": "A shorter pony car with twin stripes. The most agile muscle car and the best one for drift zones.",
+      "front": {
+        "lamps": [
+          0.475,
+          0.13,
+          0.167,
+          0.13
+        ],
+        "grille": [
+          0.462,
+          0.156,
+          0.777
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.78,
+          0.104,
+          0.5,
+          0.093
+        ],
+        "grille": [
+          0.325,
+          0.091,
+          1.018
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1480,
+        "halfTrack": 0.789,
+        "frontAxle": 1.37,
+        "rearAxle": -1.37,
+        "driveForce": 9800,
+        "topSpeed": 72.2,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.05,
+        "rearGrip": 0.9,
+        "wheelRadius": 0.34,
+        "springK": 44400,
+        "damper": 4700
+      }
+    },
+    {
+      "id": "RidgebackHauler",
+      "name": "Ridgeback Hauler",
+      "class": "B Muscle",
+      "body": "Pickup",
+      "paint": "#111111",
+      "tagline": "A lowered street pickup with a V8.",
+      "length": 5.2,
+      "width": 1.95,
+      "height": 1.45,
+      "wheelbase": 3.05,
+      "frontWheelX": 0.968,
+      "track": 1.673,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.227,
+      "clearance": 0.13,
+      "beltline": 0.928,
+      "roofWidth": 1.56,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.59
+        ],
+        [
+          0.052,
+          0.796
+        ],
+        [
+          0.312,
+          0.914
+        ],
+        [
+          1.352,
+          0.988
+        ],
+        [
+          1.768,
+          1.032
+        ],
+        [
+          2.387,
+          1.435
+        ],
+        [
+          3.271,
+          1.45
+        ],
+        [
+          3.297,
+          0.962
+        ],
+        [
+          5.096,
+          0.962
+        ],
+        [
+          5.2,
+          0.641
+        ]
+      ],
+      "massKg": 1750,
+      "powerKw": 290,
+      "torqueNm": 550,
+      "engine": "6.6 L V8, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 5.7,
+      "topSpeedKmh": 210,
+      "tyres": "225 mm wide, 27 in overall",
+      "handling": "A lowered street pickup with a V8. The light rear end steps out on every throttle stab.",
+      "front": {
+        "lamps": [
+          0.696,
+          0.102,
+          0.39,
+          0.117
+        ],
+        "grille": [
+          0.667,
+          0.174,
+          1.56
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.896,
+          0.072,
+          2.34,
+          0.0
+        ],
+        "grille": [
+          0.348,
+          0.116,
+          0.975
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1750,
+        "halfTrack": 0.837,
+        "frontAxle": 1.525,
+        "rearAxle": -1.525,
+        "driveForce": 10500,
+        "topSpeed": 58.3,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.05,
+        "rearGrip": 0.9,
+        "wheelRadius": 0.34,
+        "springK": 52500,
+        "damper": 5600
+      }
+    },
+    {
+      "id": "Bronte24",
+      "name": "Bronte 24",
+      "class": "B Muscle",
+      "body": "Fastback",
+      "paint": "#C9A227",
+      "tagline": "The modern take on the Bronte 69.",
+      "length": 5.0,
+      "width": 1.93,
+      "height": 1.35,
+      "wheelbase": 2.9,
+      "frontWheelX": 0.945,
+      "track": 1.611,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.269,
+      "clearance": 0.13,
+      "beltline": 0.918,
+      "roofWidth": 1.39,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.502
+        ],
+        [
+          0.05,
+          0.793
+        ],
+        [
+          0.3,
+          0.846
+        ],
+        [
+          1.75,
+          0.899
+        ],
+        [
+          2.265,
+          1.323
+        ],
+        [
+          2.915,
+          1.35
+        ],
+        [
+          4.3,
+          0.99
+        ],
+        [
+          4.9,
+          0.977
+        ],
+        [
+          4.95,
+          0.936
+        ],
+        [
+          5.0,
+          0.549
+        ]
+      ],
+      "massKg": 1850,
+      "powerKw": 520,
+      "torqueNm": 990,
+      "engine": "6.2 L supercharged V8, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 3.9,
+      "topSpeedKmh": 315,
+      "tyres": "265 mm wide, 27 in overall",
+      "handling": "The modern take on the Bronte 69. Huge power with modern brakes and tyres, but it still wants to go sideways.",
+      "front": {
+        "lamps": [
+          0.634,
+          0.068,
+          0.405,
+          0.097
+        ],
+        "grille": [
+          0.324,
+          0.149,
+          0.965
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.891,
+          0.068,
+          2.316,
+          0.0
+        ],
+        "grille": [
+          0.324,
+          0.108,
+          0.965
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1850,
+        "halfTrack": 0.805,
+        "frontAxle": 1.45,
+        "rearAxle": -1.45,
+        "driveForce": 16500,
+        "topSpeed": 87.5,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.05,
+        "rearGrip": 0.9,
+        "wheelRadius": 0.34,
+        "springK": 55500,
+        "damper": 5900
+      }
+    },
+    {
+      "id": "VantorHellfire",
+      "name": "Vantor Hellfire",
+      "class": "B Muscle",
+      "body": "Notch",
+      "paint": "#7A0D0D",
+      "tagline": "A widebody four-door with a supercharger whine.",
+      "length": 5.1,
+      "width": 2.0,
+      "height": 1.4,
+      "wheelbase": 3.05,
+      "frontWheelX": 0.984,
+      "track": 1.667,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.283,
+      "clearance": 0.13,
+      "beltline": 0.882,
+      "roofWidth": 1.48,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.457
+        ],
+        [
+          0.051,
+          0.692
+        ],
+        [
+          0.408,
+          0.803
+        ],
+        [
+          1.428,
+          0.914
+        ],
+        [
+          1.938,
+          0.969
+        ],
+        [
+          2.718,
+          1.4
+        ],
+        [
+          3.687,
+          1.4
+        ],
+        [
+          4.131,
+          1.005
+        ],
+        [
+          4.947,
+          0.977
+        ],
+        [
+          5.1,
+          0.495
+        ]
+      ],
+      "massKg": 2000,
+      "powerKw": 600,
+      "torqueNm": 1140,
+      "engine": "6.4 L supercharged V8, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 3.7,
+      "topSpeedKmh": 310,
+      "tyres": "280 mm wide, 27 in overall",
+      "handling": "A widebody four-door with a supercharger whine. Brutal in a straight line, a handful everywhere else.",
+      "front": {
+        "lamps": [
+          0.7,
+          0.098,
+          0.52,
+          0.06
+        ],
+        "grille": [
+          0.462,
+          0.224,
+          1.4
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.912,
+          0.07,
+          2.4,
+          0.0
+        ],
+        "grille": [
+          0.336,
+          0.112,
+          1.0
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 2000,
+        "halfTrack": 0.834,
+        "frontAxle": 1.525,
+        "rearAxle": -1.525,
+        "driveForce": 18600,
+        "topSpeed": 86.1,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.05,
+        "rearGrip": 0.9,
+        "wheelRadius": 0.34,
+        "springK": 60000,
+        "damper": 6400
+      }
+    },
+    {
+      "id": "GaleonCruiser",
+      "name": "Galeon Cruiser",
+      "class": "B Muscle",
+      "body": "Notch",
+      "paint": "#2F4858",
+      "tagline": "A long 1970s four-door land yacht.",
+      "length": 5.4,
+      "width": 1.98,
+      "height": 1.4,
+      "wheelbase": 3.05,
+      "frontWheelX": 1.128,
+      "track": 1.706,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.224,
+      "clearance": 0.13,
+      "beltline": 0.882,
+      "roofWidth": 1.465,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.45
+        ],
+        [
+          0.054,
+          0.682
+        ],
+        [
+          0.432,
+          0.791
+        ],
+        [
+          1.512,
+          0.9
+        ],
+        [
+          2.052,
+          0.955
+        ],
+        [
+          2.878,
+          1.4
+        ],
+        [
+          3.904,
+          1.4
+        ],
+        [
+          4.374,
+          1.014
+        ],
+        [
+          5.238,
+          0.986
+        ],
+        [
+          5.4,
+          0.5
+        ]
+      ],
+      "massKg": 1900,
+      "powerKw": 270,
+      "torqueNm": 510,
+      "engine": "6.6 L V8, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 6.4,
+      "topSpeedKmh": 240,
+      "tyres": "220 mm wide, 27 in overall",
+      "handling": "A long 1970s four-door land yacht. Floats over bumps, wallows in corners, and makes a great getaway car.",
+      "front": {
+        "lamps": [
+          0.672,
+          0.098,
+          0.396,
+          0.119
+        ],
+        "grille": [
+          0.644,
+          0.168,
+          1.584
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.931,
+          0.049,
+          0.594,
+          0.079
+        ],
+        "grille": [
+          0.308,
+          0.14,
+          1.386
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1900,
+        "halfTrack": 0.853,
+        "frontAxle": 1.525,
+        "rearAxle": -1.525,
+        "driveForce": 10000,
+        "topSpeed": 66.7,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.05,
+        "rearGrip": 0.9,
+        "wheelRadius": 0.34,
+        "springK": 57000,
+        "damper": 6100
+      }
+    },
+    {
+      "id": "KairoRally4",
+      "name": "Kairo Rally 4",
+      "class": "B Off-road",
+      "body": "Hatch",
+      "paint": "#FFFFFF",
+      "tagline": "A rally Kairo with roof vent and mud flaps.",
+      "length": 4.1,
+      "width": 1.82,
+      "height": 1.46,
+      "wheelbase": 2.55,
+      "frontWheelX": 0.852,
+      "track": 1.555,
+      "wheelRadius": 0.33,
+      "tyreWidth": 0.215,
+      "clearance": 0.2,
+      "beltline": 0.964,
+      "roofWidth": 1.31,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.447
+        ],
+        [
+          0.041,
+          0.62
+        ],
+        [
+          0.246,
+          0.721
+        ],
+        [
+          0.902,
+          0.851
+        ],
+        [
+          1.353,
+          0.938
+        ],
+        [
+          2.075,
+          1.46
+        ],
+        [
+          3.346,
+          1.431
+        ],
+        [
+          3.879,
+          1.314
+        ],
+        [
+          4.059,
+          1.009
+        ],
+        [
+          4.1,
+          0.519
+        ]
+      ],
+      "massKg": 1230,
+      "powerKw": 220,
+      "torqueNm": 420,
+      "engine": "1.6 L turbo inline-4, front",
+      "drivetrain": "AWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 5.3,
+      "topSpeedKmh": 210,
+      "tyres": "215 mm wide, 26 in overall",
+      "handling": "A rally Kairo with roof vent and mud flaps. Light and sharp on gravel, and it can jump without breaking.",
+      "front": {
+        "lamps": [
+          0.64,
+          0.102,
+          0.364,
+          0.109
+        ],
+        "grille": [
+          0.603,
+          0.175,
+          1.456
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.876,
+          0.117,
+          0.491,
+          0.091
+        ],
+        "grille": [
+          0.365,
+          0.102,
+          1.001
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1230,
+        "halfTrack": 0.777,
+        "frontAxle": 1.275,
+        "rearAxle": -1.275,
+        "driveForce": 8700,
+        "topSpeed": 58.3,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.05,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.33,
+        "springK": 36900,
+        "damper": 3900
+      }
+    },
+    {
+      "id": "TaigaTrekker",
+      "name": "Taiga Trekker",
+      "class": "B Off-road",
+      "body": "Suv",
+      "paint": "#6B7F4F",
+      "tagline": "A boxy 4x4 with a roof rack.",
+      "length": 4.8,
+      "width": 1.92,
+      "height": 1.85,
+      "wheelbase": 2.85,
+      "frontWheelX": 0.936,
+      "track": 1.659,
+      "wheelRadius": 0.38,
+      "tyreWidth": 0.211,
+      "clearance": 0.26,
+      "beltline": 1.147,
+      "roofWidth": 1.536,
+      "noseRadius": 0.12,
+      "tailRadius": 0.1,
+      "profile": [
+        [
+          0.0,
+          0.685
+        ],
+        [
+          0.048,
+          0.937
+        ],
+        [
+          0.288,
+          1.081
+        ],
+        [
+          1.152,
+          1.171
+        ],
+        [
+          1.536,
+          1.225
+        ],
+        [
+          1.978,
+          1.832
+        ],
+        [
+          2.362,
+          1.85
+        ],
+        [
+          4.57,
+          1.832
+        ],
+        [
+          4.714,
+          1.665
+        ],
+        [
+          4.8,
+          0.779
+        ]
+      ],
+      "massKg": 2200,
+      "powerKw": 200,
+      "torqueNm": 380,
+      "engine": "4.0 L V6, front",
+      "drivetrain": "4WD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 9.3,
+      "topSpeedKmh": 185,
+      "tyres": "210 mm wide, 30 in overall",
+      "handling": "A boxy 4x4 with a roof rack. Slow, tall and tippy on tarmac, but it climbs anything.",
+      "front": {
+        "lamps": [
+          0.888,
+          0.185,
+          0.173,
+          0.134
+        ],
+        "grille": [
+          0.777,
+          0.222,
+          0.806
+        ]
+      },
+      "rear": {
+        "lamps": [
+          1.221,
+          0.296,
+          0.134,
+          0.038
+        ],
+        "grille": [
+          0.407,
+          0.111,
+          1.152
+        ]
+      },
+      "wing": null,
+      "rack": true,
+      "game": {
+        "mass": 2200,
+        "halfTrack": 0.83,
+        "frontAxle": 1.425,
+        "rearAxle": -1.425,
+        "driveForce": 8200,
+        "topSpeed": 51.4,
+        "rearDriveShare": 0.5,
+        "frontGrip": 1.05,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.38,
+        "springK": 66000,
+        "damper": 7000
+      }
+    },
+    {
+      "id": "RidgebackDuneRunner",
+      "name": "Ridgeback Dune Runner",
+      "class": "B Off-road",
+      "body": "Pickup",
+      "paint": "#2B2B2B",
+      "tagline": "A desert race pickup with long-travel suspension.",
+      "length": 5.5,
+      "width": 2.15,
+      "height": 1.98,
+      "wheelbase": 3.45,
+      "frontWheelX": 0.922,
+      "track": 1.866,
+      "wheelRadius": 0.44,
+      "tyreWidth": 0.234,
+      "clearance": 0.32,
+      "beltline": 1.267,
+      "roofWidth": 1.72,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.799
+        ],
+        [
+          0.055,
+          1.079
+        ],
+        [
+          0.33,
+          1.239
+        ],
+        [
+          1.43,
+          1.339
+        ],
+        [
+          1.87,
+          1.398
+        ],
+        [
+          2.579,
+          1.96
+        ],
+        [
+          3.514,
+          1.98
+        ],
+        [
+          3.542,
+          1.268
+        ],
+        [
+          5.39,
+          1.268
+        ],
+        [
+          5.5,
+          0.845
+        ]
+      ],
+      "massKg": 2600,
+      "powerKw": 330,
+      "torqueNm": 630,
+      "engine": "3.5 L twin-turbo V6, front",
+      "drivetrain": "4WD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 7.0,
+      "topSpeedKmh": 220,
+      "tyres": "230 mm wide, 35 in overall",
+      "handling": "A desert race pickup with long-travel suspension. Flies over dunes and lands softly.",
+      "front": {
+        "lamps": [
+          0.99,
+          0.089,
+          2.58,
+          0.0
+        ],
+        "grille": [
+          0.515,
+          0.238,
+          1.333
+        ]
+      },
+      "rear": {
+        "lamps": [
+          1.159,
+          0.158,
+          0.581,
+          0.107
+        ],
+        "grille": [
+          0.495,
+          0.139,
+          1.183
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 2600,
+        "halfTrack": 0.933,
+        "frontAxle": 1.725,
+        "rearAxle": -1.725,
+        "driveForce": 11600,
+        "topSpeed": 61.1,
+        "rearDriveShare": 0.5,
+        "frontGrip": 1.05,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.44,
+        "springK": 78000,
+        "damper": 8300
+      }
+    },
+    {
+      "id": "Basalt4x4",
+      "name": "Basalt 4x4",
+      "class": "B Off-road",
+      "body": "Suv",
+      "paint": "#C2B280",
+      "tagline": "A short, square off-roader with a spare wheel on the back.",
+      "length": 4.1,
+      "width": 1.8,
+      "height": 1.82,
+      "wheelbase": 2.4,
+      "frontWheelX": 0.816,
+      "track": 1.548,
+      "wheelRadius": 0.38,
+      "tyreWidth": 0.202,
+      "clearance": 0.26,
+      "beltline": 1.128,
+      "roofWidth": 1.44,
+      "noseRadius": 0.1,
+      "tailRadius": 0.1,
+      "profile": [
+        [
+          0.0,
+          0.698
+        ],
+        [
+          0.041,
+          0.955
+        ],
+        [
+          0.246,
+          1.102
+        ],
+        [
+          0.984,
+          1.194
+        ],
+        [
+          1.312,
+          1.249
+        ],
+        [
+          1.587,
+          1.802
+        ],
+        [
+          1.915,
+          1.82
+        ],
+        [
+          3.801,
+          1.802
+        ],
+        [
+          3.924,
+          1.638
+        ],
+        [
+          4.1,
+          0.777
+        ]
+      ],
+      "massKg": 1800,
+      "powerKw": 150,
+      "torqueNm": 280,
+      "engine": "3.0 L diesel inline-6, front",
+      "drivetrain": "4WD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 10.0,
+      "topSpeedKmh": 170,
+      "tyres": "200 mm wide, 30 in overall",
+      "handling": "A short, square off-roader with a spare wheel on the back. Turns on the spot, rolls easily at speed.",
+      "front": {
+        "lamps": [
+          0.874,
+          0.182,
+          0.162,
+          0.126
+        ],
+        "grille": [
+          0.764,
+          0.218,
+          0.756
+        ]
+      },
+      "rear": {
+        "lamps": [
+          1.201,
+          0.291,
+          0.126,
+          0.036
+        ],
+        "grille": [
+          0.4,
+          0.109,
+          1.08
+        ]
+      },
+      "wing": null,
+      "rack": true,
+      "game": {
+        "mass": 1800,
+        "halfTrack": 0.774,
+        "frontAxle": 1.2,
+        "rearAxle": -1.2,
+        "driveForce": 6900,
+        "topSpeed": 47.2,
+        "rearDriveShare": 0.5,
+        "frontGrip": 1.05,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.38,
+        "springK": 54000,
+        "damper": 5800
+      }
+    },
+    {
+      "id": "MesaCrawler",
+      "name": "Mesa Crawler",
+      "class": "B Off-road",
+      "body": "Buggy",
+      "paint": "#F28C28",
+      "tagline": "A tube-frame rock crawler on giant tyres.",
+      "length": 3.8,
+      "width": 1.95,
+      "height": 1.75,
+      "wheelbase": 2.7,
+      "frontWheelX": 0.55,
+      "track": 1.693,
+      "wheelRadius": 0.45,
+      "tyreWidth": 0.207,
+      "clearance": 0.36,
+      "beltline": 1.155,
+      "roofWidth": 1.404,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.792
+        ],
+        [
+          0.076,
+          1.021
+        ],
+        [
+          0.684,
+          1.092
+        ],
+        [
+          1.368,
+          1.162
+        ],
+        [
+          1.535,
+          1.75
+        ],
+        [
+          2.371,
+          1.75
+        ],
+        [
+          2.736,
+          1.291
+        ],
+        [
+          3.648,
+          1.256
+        ],
+        [
+          3.8,
+          0.897
+        ]
+      ],
+      "massKg": 1400,
+      "powerKw": 180,
+      "torqueNm": 340,
+      "engine": "4.3 L V8, front",
+      "drivetrain": "4WD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 6.9,
+      "topSpeedKmh": 160,
+      "tyres": "205 mm wide, 35 in overall",
+      "handling": "A tube-frame rock crawler on giant tyres. Useless on the road, unstoppable on the volcano trails.",
+      "front": {
+        "lamps": [
+          0.84,
+          0.175,
+          0.175,
+          0.137
+        ],
+        "grille": [
+          0.735,
+          0.21,
+          0.819
+        ]
+      },
+      "rear": {
+        "lamps": [
+          1.085,
+          0.14,
+          0.156,
+          0.195
+        ],
+        "grille": [
+          0.42,
+          0.14,
+          1.56
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1400,
+        "halfTrack": 0.847,
+        "frontAxle": 1.35,
+        "rearAxle": -1.35,
+        "driveForce": 7700,
+        "topSpeed": 44.4,
+        "rearDriveShare": 0.5,
+        "frontGrip": 1.05,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.45,
+        "springK": 42000,
+        "damper": 4500
+      }
+    },
+    {
+      "id": "TaigaDesertTruck",
+      "name": "Taiga Desert Truck",
+      "class": "B Off-road",
+      "body": "Pickup",
+      "paint": "#D9D9D9",
+      "tagline": "A trophy truck with 600 kW and a metre of suspension travel.",
+      "length": 5.6,
+      "width": 2.2,
+      "height": 2.0,
+      "wheelbase": 3.5,
+      "frontWheelX": 0.945,
+      "track": 1.867,
+      "wheelRadius": 0.46,
+      "tyreWidth": 0.283,
+      "clearance": 0.34,
+      "beltline": 1.28,
+      "roofWidth": 1.76,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.794
+        ],
+        [
+          0.056,
+          1.072
+        ],
+        [
+          0.336,
+          1.231
+        ],
+        [
+          1.456,
+          1.331
+        ],
+        [
+          1.904,
+          1.39
+        ],
+        [
+          2.509,
+          1.98
+        ],
+        [
+          3.461,
+          2.0
+        ],
+        [
+          3.472,
+          1.341
+        ],
+        [
+          5.488,
+          1.341
+        ],
+        [
+          5.6,
+          0.894
+        ]
+      ],
+      "massKg": 2400,
+      "powerKw": 600,
+      "torqueNm": 1140,
+      "engine": "7.0 L V8, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 4.2,
+      "topSpeedKmh": 270,
+      "tyres": "280 mm wide, 36 in overall",
+      "handling": "A trophy truck with 600 kW and a metre of suspension travel. The fastest thing in the sand, slow to turn.",
+      "front": {
+        "lamps": [
+          1.0,
+          0.09,
+          2.64,
+          0.0
+        ],
+        "grille": [
+          0.52,
+          0.24,
+          1.364
+        ]
+      },
+      "rear": {
+        "lamps": [
+          1.261,
+          0.1,
+          2.64,
+          0.0
+        ],
+        "grille": [
+          0.48,
+          0.16,
+          1.1
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 2400,
+        "halfTrack": 0.933,
+        "frontAxle": 1.75,
+        "rearAxle": -1.75,
+        "driveForce": 18600,
+        "topSpeed": 75.0,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.05,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.46,
+        "springK": 72000,
+        "damper": 7700
+      }
+    },
+    {
+      "id": "KairoRallyClassic",
+      "name": "Kairo Rally Classic",
+      "class": "B Off-road",
+      "body": "Coupe",
+      "paint": "#E6E6E6",
+      "tagline": "An 1980s rally legend with box arches and a lamp pod.",
+      "length": 4.2,
+      "width": 1.85,
+      "height": 1.36,
+      "wheelbase": 2.45,
+      "frontWheelX": 0.875,
+      "track": 1.578,
+      "wheelRadius": 0.32,
+      "tyreWidth": 0.222,
+      "clearance": 0.18,
+      "beltline": 0.857,
+      "roofWidth": 1.258,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.386
+        ],
+        [
+          0.084,
+          0.585
+        ],
+        [
+          0.378,
+          0.678
+        ],
+        [
+          1.176,
+          0.798
+        ],
+        [
+          1.596,
+          0.838
+        ],
+        [
+          2.239,
+          1.333
+        ],
+        [
+          2.827,
+          1.36
+        ],
+        [
+          3.57,
+          1.074
+        ],
+        [
+          4.032,
+          1.033
+        ],
+        [
+          4.158,
+          0.991
+        ],
+        [
+          4.2,
+          0.488
+        ]
+      ],
+      "massKg": 1100,
+      "powerKw": 260,
+      "torqueNm": 490,
+      "engine": "2.1 L turbo inline-5, front",
+      "drivetrain": "AWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 4.3,
+      "topSpeedKmh": 260,
+      "tyres": "220 mm wide, 25 in overall",
+      "handling": "An 1980s rally legend with box arches and a lamp pod. Wild turbo lag and a sideways attitude.",
+      "front": {
+        "lamps": [
+          0.507,
+          0.095,
+          0.37,
+          0.111
+        ],
+        "grille": [
+          0.473,
+          0.163,
+          1.48
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.816,
+          0.109,
+          0.5,
+          0.093
+        ],
+        "grille": [
+          0.34,
+          0.095,
+          1.018
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1100,
+        "halfTrack": 0.789,
+        "frontAxle": 1.225,
+        "rearAxle": -1.225,
+        "driveForce": 9800,
+        "topSpeed": 72.2,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.05,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.32,
+        "springK": 33000,
+        "damper": 3500
+      }
+    },
+    {
+      "id": "SelkaAllroad",
+      "name": "Selka Allroad",
+      "class": "B Off-road",
+      "body": "Wagon",
+      "paint": "#7C5C3B",
+      "tagline": "A raised estate with plastic arch guards.",
+      "length": 4.85,
+      "width": 1.9,
+      "height": 1.55,
+      "wheelbase": 2.82,
+      "frontWheelX": 1.015,
+      "track": 1.632,
+      "wheelRadius": 0.36,
+      "tyreWidth": 0.218,
+      "clearance": 0.19,
+      "beltline": 0.992,
+      "roofWidth": 1.406,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.498
+        ],
+        [
+          0.048,
+          0.716
+        ],
+        [
+          0.34,
+          0.825
+        ],
+        [
+          1.164,
+          0.934
+        ],
+        [
+          1.601,
+          1.027
+        ],
+        [
+          2.357,
+          1.534
+        ],
+        [
+          2.988,
+          1.55
+        ],
+        [
+          4.588,
+          1.504
+        ],
+        [
+          4.801,
+          1.306
+        ],
+        [
+          4.85,
+          0.577
+        ]
+      ],
+      "massKg": 1800,
+      "powerKw": 240,
+      "torqueNm": 460,
+      "engine": "2.9 L twin-turbo V6, front",
+      "drivetrain": "AWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 6.7,
+      "topSpeedKmh": 215,
+      "tyres": "215 mm wide, 28 in overall",
+      "handling": "A raised estate with plastic arch guards. Comfortable on any surface, the do-it-all car.",
+      "front": {
+        "lamps": [
+          0.728,
+          0.078,
+          0.399,
+          0.095
+        ],
+        "grille": [
+          0.372,
+          0.171,
+          0.95
+        ]
+      },
+      "rear": {
+        "lamps": [
+          1.023,
+          0.078,
+          2.28,
+          0.0
+        ],
+        "grille": [
+          0.372,
+          0.124,
+          0.95
+        ]
+      },
+      "wing": null,
+      "rack": true,
+      "game": {
+        "mass": 1800,
+        "halfTrack": 0.816,
+        "frontAxle": 1.41,
+        "rearAxle": -1.41,
+        "driveForce": 9200,
+        "topSpeed": 59.7,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.05,
+        "rearGrip": 1.0,
+        "wheelRadius": 0.36,
+        "springK": 54000,
+        "damper": 5800
+      }
+    },
+    {
+      "id": "VexaGT",
+      "name": "Vexa GT",
+      "class": "A Super",
+      "body": "Fastback",
+      "paint": "#A40E1B",
+      "tagline": "A long-hood grand tourer.",
+      "length": 4.65,
+      "width": 1.95,
+      "height": 1.25,
+      "wheelbase": 2.7,
+      "frontWheelX": 0.878,
+      "track": 1.644,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.256,
+      "clearance": 0.1,
+      "beltline": 0.85,
+      "roofWidth": 1.404,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.461
+        ],
+        [
+          0.047,
+          0.728
+        ],
+        [
+          0.279,
+          0.777
+        ],
+        [
+          1.627,
+          0.825
+        ],
+        [
+          2.199,
+          1.225
+        ],
+        [
+          2.804,
+          1.25
+        ],
+        [
+          3.999,
+          0.918
+        ],
+        [
+          4.557,
+          0.905
+        ],
+        [
+          4.604,
+          0.868
+        ],
+        [
+          4.65,
+          0.508
+        ]
+      ],
+      "massKg": 1620,
+      "powerKw": 450,
+      "torqueNm": 860,
+      "engine": "4.0 L twin-turbo V8, front-mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 3.9,
+      "topSpeedKmh": 300,
+      "tyres": "255 mm wide, 27 in overall",
+      "handling": "A long-hood grand tourer. Fast and stable, it slides smoothly and catches you if you overdo it.",
+      "front": {
+        "lamps": [
+          0.587,
+          0.062,
+          0.409,
+          0.098
+        ],
+        "grille": [
+          0.3,
+          0.138,
+          0.975
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.825,
+          0.062,
+          2.34,
+          0.0
+        ],
+        "grille": [
+          0.3,
+          0.1,
+          0.975
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1620,
+        "halfTrack": 0.822,
+        "frontAxle": 1.35,
+        "rearAxle": -1.35,
+        "driveForce": 14700,
+        "topSpeed": 83.3,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.25,
+        "rearGrip": 1.15,
+        "wheelRadius": 0.34,
+        "springK": 48600,
+        "damper": 5200
+      }
+    },
+    {
+      "id": "OrinStradale",
+      "name": "Orin Stradale",
+      "class": "A Super",
+      "body": "Mid",
+      "paint": "#F2C200",
+      "tagline": "A wedge-shaped mid-engine V8.",
+      "length": 4.55,
+      "width": 2.0,
+      "height": 1.17,
+      "wheelbase": 2.65,
+      "frontWheelX": 0.798,
+      "track": 1.68,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.27,
+      "clearance": 0.1,
+      "beltline": 0.725,
+      "roofWidth": 1.16,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.286
+        ],
+        [
+          0.136,
+          0.501
+        ],
+        [
+          1.001,
+          0.668
+        ],
+        [
+          1.502,
+          0.787
+        ],
+        [
+          2.129,
+          1.17
+        ],
+        [
+          2.721,
+          1.17
+        ],
+        [
+          3.64,
+          0.956
+        ],
+        [
+          4.413,
+          0.932
+        ],
+        [
+          4.505,
+          0.884
+        ],
+        [
+          4.55,
+          0.454
+        ]
+      ],
+      "massKg": 1480,
+      "powerKw": 530,
+      "torqueNm": 1010,
+      "engine": "4.0 L twin-turbo V8, mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 3.3,
+      "topSpeedKmh": 350,
+      "tyres": "270 mm wide, 27 in overall",
+      "handling": "A wedge-shaped mid-engine V8. Razor sharp on turn-in, and the rear lets go suddenly if you lift.",
+      "front": {
+        "lamps": [
+          0.442,
+          0.058,
+          0.42,
+          0.1
+        ],
+        "grille": [
+          0.281,
+          0.129,
+          1.0
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.702,
+          0.094,
+          0.54,
+          0.1
+        ],
+        "grille": [
+          0.292,
+          0.082,
+          1.1
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1480,
+        "halfTrack": 0.84,
+        "frontAxle": 1.325,
+        "rearAxle": -1.325,
+        "driveForce": 16800,
+        "topSpeed": 97.2,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.25,
+        "rearGrip": 1.15,
+        "wheelRadius": 0.34,
+        "springK": 44400,
+        "damper": 4700
+      },
+      "glassEnd": 2.949
+    },
+    {
+      "id": "OrinAria",
+      "name": "Orin Aria",
+      "class": "A Super",
+      "body": "Mid",
+      "paint": "#7FB3D5",
+      "tagline": "The open-top Orin with flying buttresses.",
+      "length": 4.5,
+      "width": 1.98,
+      "height": 1.18,
+      "wheelbase": 2.65,
+      "frontWheelX": 0.777,
+      "track": 1.665,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.265,
+      "clearance": 0.1,
+      "beltline": 0.732,
+      "roofWidth": 1.148,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.29
+        ],
+        [
+          0.135,
+          0.507
+        ],
+        [
+          0.99,
+          0.676
+        ],
+        [
+          1.485,
+          0.797
+        ],
+        [
+          2.205,
+          1.18
+        ],
+        [
+          2.79,
+          1.18
+        ],
+        [
+          3.6,
+          0.925
+        ],
+        [
+          4.365,
+          0.902
+        ],
+        [
+          4.455,
+          0.856
+        ],
+        [
+          4.5,
+          0.439
+        ]
+      ],
+      "massKg": 1500,
+      "powerKw": 500,
+      "torqueNm": 950,
+      "engine": "3.9 L twin-turbo V8, mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 3.5,
+      "topSpeedKmh": 340,
+      "tyres": "265 mm wide, 27 in overall",
+      "handling": "The open-top Orin with flying buttresses. Softer than the Stradale and easier to drive fast.",
+      "front": {
+        "lamps": [
+          0.406,
+          0.142,
+          0.257,
+          0.079
+        ],
+        "grille": [
+          0.354,
+          0.165,
+          0.891
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.732,
+          0.094,
+          0.158,
+          0.198
+        ],
+        "grille": [
+          0.283,
+          0.094,
+          1.584
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1500,
+        "halfTrack": 0.833,
+        "frontAxle": 1.325,
+        "rearAxle": -1.325,
+        "driveForce": 16000,
+        "topSpeed": 94.4,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.25,
+        "rearGrip": 1.15,
+        "wheelRadius": 0.34,
+        "springK": 45000,
+        "damper": 4800
+      },
+      "glassEnd": 3.015
+    },
+    {
+      "id": "SkuaV10",
+      "name": "Skua V10",
+      "class": "A Super",
+      "body": "Mid",
+      "paint": "#3FA34D",
+      "tagline": "A sharp-edged V10 with hexagon vents.",
+      "length": 4.52,
+      "width": 1.93,
+      "height": 1.17,
+      "wheelbase": 2.62,
+      "frontWheelX": 0.798,
+      "track": 1.62,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.26,
+      "clearance": 0.1,
+      "beltline": 0.725,
+      "roofWidth": 1.119,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.281
+        ],
+        [
+          0.136,
+          0.492
+        ],
+        [
+          0.994,
+          0.656
+        ],
+        [
+          1.492,
+          0.773
+        ],
+        [
+          2.002,
+          1.17
+        ],
+        [
+          2.59,
+          1.17
+        ],
+        [
+          3.616,
+          0.949
+        ],
+        [
+          4.384,
+          0.925
+        ],
+        [
+          4.475,
+          0.878
+        ],
+        [
+          4.52,
+          0.451
+        ]
+      ],
+      "massKg": 1420,
+      "powerKw": 470,
+      "torqueNm": 890,
+      "engine": "5.2 L V10, mid",
+      "drivetrain": "AWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 3.5,
+      "topSpeedKmh": 335,
+      "tyres": "260 mm wide, 27 in overall",
+      "handling": "A sharp-edged V10 with hexagon vents. AWD grip and a scream to 8,500 rpm.",
+      "front": {
+        "lamps": [
+          0.435,
+          0.053,
+          2.316,
+          0.0
+        ],
+        "grille": [
+          0.304,
+          0.14,
+          1.197
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.772,
+          0.058,
+          2.316,
+          0.0
+        ],
+        "grille": [
+          0.281,
+          0.094,
+          0.965
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1420,
+        "halfTrack": 0.81,
+        "frontAxle": 1.31,
+        "rearAxle": -1.31,
+        "driveForce": 15200,
+        "topSpeed": 93.1,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.25,
+        "rearGrip": 1.15,
+        "wheelRadius": 0.34,
+        "springK": 42600,
+        "damper": 4500
+      },
+      "glassEnd": 2.816
+    },
+    {
+      "id": "HalcyonRS",
+      "name": "Halcyon RS",
+      "class": "A Super",
+      "body": "Coupe",
+      "paint": "#D8D8D8",
+      "tagline": "Engine behind the rear axle and a swan-neck wing.",
+      "length": 4.55,
+      "width": 1.9,
+      "height": 1.28,
+      "wheelbase": 2.45,
+      "frontWheelX": 1.05,
+      "track": 1.607,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.243,
+      "clearance": 0.1,
+      "beltline": 0.806,
+      "roofWidth": 1.292,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.369
+        ],
+        [
+          0.091,
+          0.56
+        ],
+        [
+          0.409,
+          0.65
+        ],
+        [
+          1.274,
+          0.764
+        ],
+        [
+          1.729,
+          0.802
+        ],
+        [
+          2.402,
+          1.254
+        ],
+        [
+          3.039,
+          1.28
+        ],
+        [
+          3.867,
+          0.958
+        ],
+        [
+          4.368,
+          0.921
+        ],
+        [
+          4.505,
+          0.883
+        ],
+        [
+          4.55,
+          0.435
+        ]
+      ],
+      "massKg": 1450,
+      "powerKw": 380,
+      "torqueNm": 720,
+      "engine": "4.0 L flat-6, rear",
+      "drivetrain": "RWD",
+      "frontWeight": 0.39,
+      "gearbox": "6-speed",
+      "zeroTo100": 4.0,
+      "topSpeedKmh": 295,
+      "tyres": "240 mm wide, 27 in overall",
+      "handling": "Engine behind the rear axle and a swan-neck wing. Huge traction out of corners, light at the front.",
+      "front": {
+        "lamps": [
+          0.466,
+          0.128,
+          0.171,
+          0.133
+        ],
+        "grille": [
+          0.453,
+          0.154,
+          0.798
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.845,
+          0.064,
+          2.28,
+          0.0
+        ],
+        "grille": [
+          0.307,
+          0.102,
+          0.95
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1450,
+        "halfTrack": 0.803,
+        "frontAxle": 1.225,
+        "rearAxle": -1.225,
+        "driveForce": 12900,
+        "topSpeed": 81.9,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.25,
+        "rearGrip": 1.15,
+        "wheelRadius": 0.34,
+        "springK": 43500,
+        "damper": 4600
+      }
+    },
+    {
+      "id": "CirraGTRoad",
+      "name": "Cirra GT Road",
+      "class": "A Super",
+      "body": "Mid",
+      "paint": "#0B3C5D",
+      "tagline": "A race car with plates.",
+      "length": 4.62,
+      "width": 2.05,
+      "height": 1.15,
+      "wheelbase": 2.7,
+      "frontWheelX": 0.806,
+      "track": 1.731,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.269,
+      "clearance": 0.1,
+      "beltline": 0.713,
+      "roofWidth": 1.189,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.283
+        ],
+        [
+          0.139,
+          0.495
+        ],
+        [
+          1.016,
+          0.659
+        ],
+        [
+          1.525,
+          0.777
+        ],
+        [
+          2.204,
+          1.15
+        ],
+        [
+          2.804,
+          1.15
+        ],
+        [
+          3.696,
+          0.935
+        ],
+        [
+          4.481,
+          0.911
+        ],
+        [
+          4.574,
+          0.865
+        ],
+        [
+          4.62,
+          0.444
+        ]
+      ],
+      "massKg": 1420,
+      "powerKw": 520,
+      "torqueNm": 990,
+      "engine": "5.2 L V8, mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 3.3,
+      "topSpeedKmh": 345,
+      "tyres": "265 mm wide, 27 in overall",
+      "handling": "A race car with plates. Big wing, big downforce: grippy at speed, nervous when slow.",
+      "front": {
+        "lamps": [
+          0.436,
+          0.057,
+          0.43,
+          0.102
+        ],
+        "grille": [
+          0.276,
+          0.127,
+          1.025
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.805,
+          0.04,
+          0.615,
+          0.082
+        ],
+        "grille": [
+          0.253,
+          0.115,
+          1.435
+        ]
+      },
+      "wing": "big",
+      "rack": false,
+      "game": {
+        "mass": 1420,
+        "halfTrack": 0.866,
+        "frontAxle": 1.35,
+        "rearAxle": -1.35,
+        "driveForce": 16500,
+        "topSpeed": 95.8,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.25,
+        "rearGrip": 1.15,
+        "wheelRadius": 0.34,
+        "springK": 42600,
+        "damper": 4500
+      },
+      "glassEnd": 3.035
+    },
+    {
+      "id": "VeloSpyder",
+      "name": "Velo Spyder",
+      "class": "A Super",
+      "body": "Roadster",
+      "paint": "#FF6F3C",
+      "tagline": "An open mid-engine speedster with no windscreen frame.",
+      "length": 4.48,
+      "width": 2.0,
+      "height": 1.18,
+      "wheelbase": 2.62,
+      "frontWheelX": 0.93,
+      "track": 1.692,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.258,
+      "clearance": 0.1,
+      "beltline": 0.826,
+      "roofWidth": 1.24,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.397
+        ],
+        [
+          0.09,
+          0.607
+        ],
+        [
+          0.448,
+          0.7
+        ],
+        [
+          1.702,
+          0.817
+        ],
+        [
+          2.061,
+          0.852
+        ],
+        [
+          2.536,
+          1.18
+        ],
+        [
+          2.598,
+          0.962
+        ],
+        [
+          4.211,
+          0.938
+        ],
+        [
+          4.435,
+          0.866
+        ],
+        [
+          4.48,
+          0.457
+        ]
+      ],
+      "massKg": 1380,
+      "powerKw": 460,
+      "torqueNm": 870,
+      "engine": "3.8 L twin-turbo V8, mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 3.5,
+      "topSpeedKmh": 285,
+      "tyres": "255 mm wide, 27 in overall",
+      "handling": "An open mid-engine speedster with no windscreen frame. Loud, light and very pointy.",
+      "front": {
+        "lamps": [
+          0.506,
+          0.142,
+          0.26,
+          0.08
+        ],
+        "grille": [
+          0.354,
+          0.165,
+          0.9
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.708,
+          0.094,
+          0.54,
+          0.1
+        ],
+        "grille": [
+          0.295,
+          0.083,
+          1.1
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1380,
+        "halfTrack": 0.846,
+        "frontAxle": 1.31,
+        "rearAxle": -1.31,
+        "driveForce": 15000,
+        "topSpeed": 79.2,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.25,
+        "rearGrip": 1.15,
+        "wheelRadius": 0.34,
+        "springK": 41400,
+        "damper": 4400
+      }
+    },
+    {
+      "id": "LyraHybrid",
+      "name": "Lyra Hybrid",
+      "class": "A Super",
+      "body": "Mid",
+      "paint": "#E5E4E2",
+      "tagline": "A quiet hybrid supercar that pulls instantly from any speed.",
+      "length": 4.6,
+      "width": 1.98,
+      "height": 1.19,
+      "wheelbase": 2.68,
+      "frontWheelX": 0.806,
+      "track": 1.654,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.276,
+      "clearance": 0.1,
+      "beltline": 0.738,
+      "roofWidth": 1.148,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.287
+        ],
+        [
+          0.138,
+          0.502
+        ],
+        [
+          1.012,
+          0.67
+        ],
+        [
+          1.518,
+          0.789
+        ],
+        [
+          2.015,
+          1.19
+        ],
+        [
+          2.613,
+          1.19
+        ],
+        [
+          3.68,
+          0.976
+        ],
+        [
+          4.462,
+          0.951
+        ],
+        [
+          4.554,
+          0.903
+        ],
+        [
+          4.6,
+          0.464
+        ]
+      ],
+      "massKg": 1650,
+      "powerKw": 560,
+      "torqueNm": 1060,
+      "engine": "3.0 L twin-turbo V6 + 2 front motors, mid",
+      "drivetrain": "AWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 3.4,
+      "topSpeedKmh": 355,
+      "tyres": "275 mm wide, 27 in overall",
+      "handling": "A quiet hybrid supercar that pulls instantly from any speed. Heavy but never loses traction.",
+      "front": {
+        "lamps": [
+          0.445,
+          0.054,
+          2.376,
+          0.0
+        ],
+        "grille": [
+          0.309,
+          0.143,
+          1.228
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.785,
+          0.059,
+          2.376,
+          0.0
+        ],
+        "grille": [
+          0.286,
+          0.095,
+          0.99
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1650,
+        "halfTrack": 0.827,
+        "frontAxle": 1.34,
+        "rearAxle": -1.34,
+        "driveForce": 17600,
+        "topSpeed": 98.6,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.25,
+        "rearGrip": 1.15,
+        "wheelRadius": 0.34,
+        "springK": 49500,
+        "damper": 5300
+      },
+      "glassEnd": 2.843
+    },
+    {
+      "id": "AethonX",
+      "name": "Aethon X",
+      "class": "S Hyper",
+      "body": "Hyper",
+      "paint": "#14213D",
+      "tagline": "The islands' flagship hypercar.",
+      "length": 4.75,
+      "width": 2.05,
+      "height": 1.15,
+      "wheelbase": 2.75,
+      "frontWheelX": 0.84,
+      "track": 1.67,
+      "wheelRadius": 0.35,
+      "tyreWidth": 0.33,
+      "clearance": 0.1,
+      "beltline": 0.69,
+      "roofWidth": 1.127,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.228
+        ],
+        [
+          0.142,
+          0.433
+        ],
+        [
+          1.14,
+          0.615
+        ],
+        [
+          1.758,
+          0.729
+        ],
+        [
+          2.085,
+          1.15
+        ],
+        [
+          2.703,
+          1.15
+        ],
+        [
+          3.942,
+          0.92
+        ],
+        [
+          4.607,
+          0.898
+        ],
+        [
+          4.702,
+          0.853
+        ],
+        [
+          4.75,
+          0.404
+        ]
+      ],
+      "massKg": 1650,
+      "powerKw": 900,
+      "torqueNm": 1710,
+      "engine": "6.5 L V12 + 3 motors, mid",
+      "drivetrain": "AWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 2.6,
+      "topSpeedKmh": 435,
+      "tyres": "330 mm wide, 28 in overall",
+      "handling": "The islands' flagship hypercar. Endless pull, active wing and a calm, planted feel at 400 km/h.",
+      "front": {
+        "lamps": [
+          0.374,
+          0.057,
+          0.43,
+          0.102
+        ],
+        "grille": [
+          0.276,
+          0.127,
+          1.025
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.759,
+          0.057,
+          2.46,
+          0.0
+        ],
+        "grille": [
+          0.276,
+          0.092,
+          1.025
+        ]
+      },
+      "wing": "small",
+      "rack": false,
+      "game": {
+        "mass": 1650,
+        "halfTrack": 0.835,
+        "frontAxle": 1.375,
+        "rearAxle": -1.375,
+        "driveForce": 26400,
+        "topSpeed": 120.8,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.35,
+        "rearGrip": 1.25,
+        "wheelRadius": 0.35,
+        "springK": 49500,
+        "damper": 5300
+      },
+      "glassEnd": 2.94
+    },
+    {
+      "id": "NuvoZero",
+      "name": "Nuvo Zero",
+      "class": "S Hyper",
+      "body": "Hyper",
+      "paint": "#E0F2F1",
+      "tagline": "An electric hypercar with torque vectoring.",
+      "length": 4.7,
+      "width": 2.04,
+      "height": 1.12,
+      "wheelbase": 2.8,
+      "frontWheelX": 0.798,
+      "track": 1.66,
+      "wheelRadius": 0.35,
+      "tyreWidth": 0.33,
+      "clearance": 0.1,
+      "beltline": 0.672,
+      "roofWidth": 1.122,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.23
+        ],
+        [
+          0.141,
+          0.438
+        ],
+        [
+          1.128,
+          0.622
+        ],
+        [
+          1.739,
+          0.738
+        ],
+        [
+          2.303,
+          1.12
+        ],
+        [
+          2.914,
+          1.12
+        ],
+        [
+          3.901,
+          0.908
+        ],
+        [
+          4.559,
+          0.886
+        ],
+        [
+          4.653,
+          0.842
+        ],
+        [
+          4.7,
+          0.399
+        ]
+      ],
+      "massKg": 2050,
+      "powerKw": 1400,
+      "torqueNm": 2660,
+      "engine": "4 electric motors, 120 kWh battery",
+      "drivetrain": "AWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 2.3,
+      "topSpeedKmh": 450,
+      "tyres": "330 mm wide, 28 in overall",
+      "handling": "An electric hypercar with torque vectoring. Silent, brutal off the line, and it rotates on command.",
+      "front": {
+        "lamps": [
+          0.383,
+          0.05,
+          2.448,
+          0.0
+        ],
+        "grille": [
+          0.291,
+          0.134,
+          1.265
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.739,
+          0.056,
+          2.448,
+          0.0
+        ],
+        "grille": [
+          0.269,
+          0.09,
+          1.02
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 2050,
+        "halfTrack": 0.83,
+        "frontAxle": 1.4,
+        "rearAxle": -1.4,
+        "driveForce": 39400,
+        "topSpeed": 125.0,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.35,
+        "rearGrip": 1.25,
+        "wheelRadius": 0.35,
+        "springK": 61500,
+        "damper": 6600
+      },
+      "glassEnd": 3.149
+    },
+    {
+      "id": "OrinUltimo",
+      "name": "Orin Ultimo",
+      "class": "S Hyper",
+      "body": "Hyper",
+      "paint": "#D4AF37",
+      "tagline": "Orin's V12 flagship with scissor doors.",
+      "length": 4.8,
+      "width": 2.1,
+      "height": 1.13,
+      "wheelbase": 2.7,
+      "frontWheelX": 0.882,
+      "track": 1.74,
+      "wheelRadius": 0.35,
+      "tyreWidth": 0.31,
+      "clearance": 0.1,
+      "beltline": 0.678,
+      "roofWidth": 1.155,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.233
+        ],
+        [
+          0.144,
+          0.442
+        ],
+        [
+          1.152,
+          0.628
+        ],
+        [
+          1.776,
+          0.744
+        ],
+        [
+          2.083,
+          1.13
+        ],
+        [
+          2.707,
+          1.13
+        ],
+        [
+          3.984,
+          0.927
+        ],
+        [
+          4.656,
+          0.904
+        ],
+        [
+          4.752,
+          0.859
+        ],
+        [
+          4.8,
+          0.407
+        ]
+      ],
+      "massKg": 1600,
+      "powerKw": 750,
+      "torqueNm": 1420,
+      "engine": "6.5 L V12, mid",
+      "drivetrain": "AWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 2.8,
+      "topSpeedKmh": 410,
+      "tyres": "310 mm wide, 28 in overall",
+      "handling": "Orin's V12 flagship with scissor doors. A purer, lighter hypercar that rewards smooth inputs.",
+      "front": {
+        "lamps": [
+          0.384,
+          0.056,
+          0.441,
+          0.105
+        ],
+        "grille": [
+          0.271,
+          0.124,
+          1.05
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.678,
+          0.09,
+          0.567,
+          0.105
+        ],
+        "grille": [
+          0.282,
+          0.079,
+          1.155
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1600,
+        "halfTrack": 0.87,
+        "frontAxle": 1.35,
+        "rearAxle": -1.35,
+        "driveForce": 22500,
+        "topSpeed": 113.9,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.35,
+        "rearGrip": 1.25,
+        "wheelRadius": 0.35,
+        "springK": 48000,
+        "damper": 5100
+      },
+      "glassEnd": 2.947
+    },
+    {
+      "id": "HalcyonZenith",
+      "name": "Halcyon Zenith",
+      "class": "S Hyper",
+      "body": "Hyper",
+      "paint": "#4A4E69",
+      "tagline": "A technical hybrid with rear-wheel steering.",
+      "length": 4.6,
+      "width": 2.02,
+      "height": 1.14,
+      "wheelbase": 2.73,
+      "frontWheelX": 0.785,
+      "track": 1.64,
+      "wheelRadius": 0.35,
+      "tyreWidth": 0.33,
+      "clearance": 0.1,
+      "beltline": 0.684,
+      "roofWidth": 1.111,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.222
+        ],
+        [
+          0.138,
+          0.422
+        ],
+        [
+          1.104,
+          0.6
+        ],
+        [
+          1.702,
+          0.711
+        ],
+        [
+          2.001,
+          1.14
+        ],
+        [
+          2.599,
+          1.14
+        ],
+        [
+          3.818,
+          0.953
+        ],
+        [
+          4.462,
+          0.929
+        ],
+        [
+          4.554,
+          0.883
+        ],
+        [
+          4.6,
+          0.418
+        ]
+      ],
+      "massKg": 1680,
+      "powerKw": 880,
+      "torqueNm": 1670,
+      "engine": "4.6 L twin-turbo V8 + 2 motors, mid",
+      "drivetrain": "AWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 2.7,
+      "topSpeedKmh": 430,
+      "tyres": "330 mm wide, 28 in overall",
+      "handling": "A technical hybrid with rear-wheel steering. Turns tighter than any hypercar and grips like a race car.",
+      "front": {
+        "lamps": [
+          0.335,
+          0.114,
+          0.182,
+          0.141
+        ],
+        "grille": [
+          0.324,
+          0.137,
+          0.848
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.752,
+          0.057,
+          2.424,
+          0.0
+        ],
+        "grille": [
+          0.274,
+          0.091,
+          1.01
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1680,
+        "halfTrack": 0.82,
+        "frontAxle": 1.365,
+        "rearAxle": -1.365,
+        "driveForce": 25900,
+        "topSpeed": 119.4,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.35,
+        "rearGrip": 1.25,
+        "wheelRadius": 0.35,
+        "springK": 50400,
+        "damper": 5400
+      },
+      "glassEnd": 2.829
+    },
+    {
+      "id": "VoltaArc",
+      "name": "Volta Arc",
+      "class": "S Hyper",
+      "body": "Coupe",
+      "paint": "#00A6A6",
+      "tagline": "A four-seat electric coupe.",
+      "length": 4.85,
+      "width": 2.0,
+      "height": 1.25,
+      "wheelbase": 2.9,
+      "frontWheelX": 0.975,
+      "track": 1.62,
+      "wheelRadius": 0.35,
+      "tyreWidth": 0.33,
+      "clearance": 0.1,
+      "beltline": 0.787,
+      "roofWidth": 1.36,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.365
+        ],
+        [
+          0.097,
+          0.554
+        ],
+        [
+          0.436,
+          0.642
+        ],
+        [
+          1.358,
+          0.755
+        ],
+        [
+          1.843,
+          0.793
+        ],
+        [
+          2.333,
+          1.225
+        ],
+        [
+          3.012,
+          1.25
+        ],
+        [
+          4.122,
+          0.939
+        ],
+        [
+          4.656,
+          0.903
+        ],
+        [
+          4.801,
+          0.866
+        ],
+        [
+          4.85,
+          0.427
+        ]
+      ],
+      "massKg": 2200,
+      "powerKw": 1100,
+      "torqueNm": 2090,
+      "engine": "3 electric motors, 100 kWh battery",
+      "drivetrain": "AWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 2.7,
+      "topSpeedKmh": 425,
+      "tyres": "330 mm wide, 28 in overall",
+      "handling": "A four-seat electric coupe. Unbeatable launch, then it runs out of breath above 300 km/h.",
+      "front": {
+        "lamps": [
+          0.496,
+          0.056,
+          2.4,
+          0.0
+        ],
+        "grille": [
+          0.325,
+          0.15,
+          1.24
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.825,
+          0.062,
+          2.4,
+          0.0
+        ],
+        "grille": [
+          0.3,
+          0.1,
+          1.0
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 2200,
+        "halfTrack": 0.81,
+        "frontAxle": 1.45,
+        "rearAxle": -1.45,
+        "driveForce": 31600,
+        "topSpeed": 118.1,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.35,
+        "rearGrip": 1.25,
+        "wheelRadius": 0.35,
+        "springK": 66000,
+        "damper": 7000
+      }
+    },
+    {
+      "id": "ZephraGale",
+      "name": "Zephra Gale",
+      "class": "S Hyper",
+      "body": "Hyper",
+      "paint": "#1C3F95",
+      "tagline": "Built for one thing: top speed.",
+      "length": 4.8,
+      "width": 2.05,
+      "height": 1.2,
+      "wheelbase": 2.75,
+      "frontWheelX": 0.861,
+      "track": 1.67,
+      "wheelRadius": 0.35,
+      "tyreWidth": 0.33,
+      "clearance": 0.1,
+      "beltline": 0.72,
+      "roofWidth": 1.127,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.238
+        ],
+        [
+          0.144,
+          0.451
+        ],
+        [
+          1.152,
+          0.642
+        ],
+        [
+          1.776,
+          0.76
+        ],
+        [
+          2.165,
+          1.2
+        ],
+        [
+          2.789,
+          1.2
+        ],
+        [
+          3.984,
+          0.974
+        ],
+        [
+          4.656,
+          0.95
+        ],
+        [
+          4.752,
+          0.903
+        ],
+        [
+          4.8,
+          0.428
+        ]
+      ],
+      "massKg": 1950,
+      "powerKw": 1200,
+      "torqueNm": 2280,
+      "engine": "8.0 L quad-turbo W16, mid",
+      "drivetrain": "AWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 2.5,
+      "topSpeedKmh": 450,
+      "tyres": "330 mm wide, 28 in overall",
+      "handling": "Built for one thing: top speed. Long, heavy and stable, it needs the airfield runway to show what it can do.",
+      "front": {
+        "lamps": [
+          0.379,
+          0.084,
+          0.533,
+          0.061
+        ],
+        "grille": [
+          0.325,
+          0.192,
+          1.435
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.792,
+          0.06,
+          2.46,
+          0.0
+        ],
+        "grille": [
+          0.288,
+          0.096,
+          1.025
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1950,
+        "halfTrack": 0.835,
+        "frontAxle": 1.375,
+        "rearAxle": -1.375,
+        "driveForce": 34200,
+        "topSpeed": 125.0,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.35,
+        "rearGrip": 1.25,
+        "wheelRadius": 0.35,
+        "springK": 58500,
+        "damper": 6200
+      },
+      "glassEnd": 3.029
+    },
+    {
+      "id": "KairoSentinel",
+      "name": "Kairo Sentinel",
+      "class": "S Hyper",
+      "body": "Hyper",
+      "paint": "#F5F5F5",
+      "tagline": "A hydrogen concept car with a glowing light blade.",
+      "length": 4.7,
+      "width": 2.0,
+      "height": 1.16,
+      "wheelbase": 2.8,
+      "frontWheelX": 0.798,
+      "track": 1.649,
+      "wheelRadius": 0.35,
+      "tyreWidth": 0.301,
+      "clearance": 0.1,
+      "beltline": 0.696,
+      "roofWidth": 1.1,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.23
+        ],
+        [
+          0.141,
+          0.438
+        ],
+        [
+          1.128,
+          0.622
+        ],
+        [
+          1.739,
+          0.737
+        ],
+        [
+          2.063,
+          1.16
+        ],
+        [
+          2.674,
+          1.16
+        ],
+        [
+          3.901,
+          0.952
+        ],
+        [
+          4.559,
+          0.929
+        ],
+        [
+          4.653,
+          0.882
+        ],
+        [
+          4.7,
+          0.418
+        ]
+      ],
+      "massKg": 1750,
+      "powerKw": 700,
+      "torqueNm": 1330,
+      "engine": "Hydrogen fuel cell + 4 motors",
+      "drivetrain": "AWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 3.1,
+      "topSpeedKmh": 400,
+      "tyres": "300 mm wide, 28 in overall",
+      "handling": "A hydrogen concept car with a glowing light blade. Smooth, quiet and very easy to drive fast.",
+      "front": {
+        "lamps": [
+          0.382,
+          0.052,
+          2.4,
+          0.0
+        ],
+        "grille": [
+          0.302,
+          0.139,
+          1.24
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.812,
+          0.041,
+          0.6,
+          0.08
+        ],
+        "grille": [
+          0.255,
+          0.116,
+          1.4
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1750,
+        "halfTrack": 0.825,
+        "frontAxle": 1.4,
+        "rearAxle": -1.4,
+        "driveForce": 21200,
+        "topSpeed": 111.1,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.35,
+        "rearGrip": 1.25,
+        "wheelRadius": 0.35,
+        "springK": 52500,
+        "damper": 5600
+      },
+      "glassEnd": 2.909
+    },
+    {
+      "id": "AethonXR",
+      "name": "Aethon X-R",
+      "class": "X Extreme",
+      "body": "Hyper",
+      "paint": "#0D0D0D",
+      "tagline": "The track-only Aethon with a giant wing.",
+      "length": 4.95,
+      "width": 2.1,
+      "height": 1.12,
+      "wheelbase": 2.8,
+      "frontWheelX": 0.903,
+      "track": 1.72,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.33,
+      "clearance": 0.06,
+      "beltline": 0.672,
+      "roofWidth": 1.155,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.217
+        ],
+        [
+          0.148,
+          0.413
+        ],
+        [
+          1.188,
+          0.587
+        ],
+        [
+          1.832,
+          0.695
+        ],
+        [
+          2.356,
+          1.12
+        ],
+        [
+          3.0,
+          1.12
+        ],
+        [
+          4.109,
+          0.92
+        ],
+        [
+          4.801,
+          0.898
+        ],
+        [
+          4.901,
+          0.853
+        ],
+        [
+          4.95,
+          0.404
+        ]
+      ],
+      "massKg": 1450,
+      "powerKw": 1000,
+      "torqueNm": 1900,
+      "engine": "6.5 L V12 + 3 motors, mid",
+      "drivetrain": "AWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 2.3,
+      "topSpeedKmh": 450,
+      "tyres": "330 mm wide, 27 in overall",
+      "handling": "The track-only Aethon with a giant wing. Mighty downforce: corners at speeds that feel impossible.",
+      "front": {
+        "lamps": [
+          0.355,
+          0.056,
+          0.441,
+          0.105
+        ],
+        "grille": [
+          0.269,
+          0.123,
+          1.05
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.739,
+          0.056,
+          2.52,
+          0.0
+        ],
+        "grille": [
+          0.269,
+          0.09,
+          1.05
+        ]
+      },
+      "wing": "big",
+      "rack": false,
+      "game": {
+        "mass": 1450,
+        "halfTrack": 0.86,
+        "frontAxle": 1.4,
+        "rearAxle": -1.4,
+        "driveForce": 29000,
+        "topSpeed": 125.0,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.5,
+        "rearGrip": 1.4,
+        "wheelRadius": 0.34,
+        "springK": 43500,
+        "damper": 4600
+      },
+      "glassEnd": 3.248
+    },
+    {
+      "id": "VexaP1",
+      "name": "Vexa P1 Prototype",
+      "class": "X Extreme",
+      "body": "Proto",
+      "paint": "#C8102E",
+      "tagline": "A closed Le Mans-style prototype with a shark fin.",
+      "length": 5.0,
+      "width": 2.0,
+      "height": 1.1,
+      "wheelbase": 3.1,
+      "frontWheelX": 0.76,
+      "track": 1.685,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.265,
+      "clearance": 0.06,
+      "beltline": 0.638,
+      "roofWidth": 1.0,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.174
+        ],
+        [
+          0.15,
+          0.327
+        ],
+        [
+          1.2,
+          0.545
+        ],
+        [
+          1.8,
+          0.654
+        ],
+        [
+          2.465,
+          1.1
+        ],
+        [
+          3.165,
+          1.078
+        ],
+        [
+          3.7,
+          0.86
+        ],
+        [
+          4.5,
+          0.924
+        ],
+        [
+          4.9,
+          0.924
+        ],
+        [
+          5.0,
+          0.537
+        ]
+      ],
+      "massKg": 1030,
+      "powerKw": 500,
+      "torqueNm": 950,
+      "engine": "2.4 L twin-turbo V6 hybrid, mid",
+      "drivetrain": "AWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 2.8,
+      "topSpeedKmh": 340,
+      "tyres": "265 mm wide, 27 in overall",
+      "handling": "A closed Le Mans-style prototype with a shark fin. Light, stiff and very fast in fast corners.",
+      "front": {
+        "lamps": [
+          0.27,
+          0.055,
+          0.42,
+          0.1
+        ],
+        "grille": [
+          0.237,
+          0.121,
+          1.0
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.726,
+          0.055,
+          2.4,
+          0.0
+        ],
+        "grille": [
+          0.264,
+          0.088,
+          1.0
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1030,
+        "halfTrack": 0.843,
+        "frontAxle": 1.55,
+        "rearAxle": -1.55,
+        "driveForce": 16000,
+        "topSpeed": 94.4,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.5,
+        "rearGrip": 1.4,
+        "wheelRadius": 0.34,
+        "springK": 30900,
+        "damper": 3300
+      },
+      "glassEnd": 3.415
+    },
+    {
+      "id": "OrinEnduraC",
+      "name": "Orin Endura C",
+      "class": "X Extreme",
+      "body": "Proto",
+      "paint": "#0E6BA8",
+      "tagline": "An 1980s Group C style endurance racer with covered rear wheels.",
+      "length": 4.8,
+      "width": 2.0,
+      "height": 1.05,
+      "wheelbase": 2.8,
+      "frontWheelX": 0.8,
+      "track": 1.667,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.283,
+      "clearance": 0.06,
+      "beltline": 0.609,
+      "roofWidth": 1.0,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.173
+        ],
+        [
+          0.144,
+          0.324
+        ],
+        [
+          1.152,
+          0.541
+        ],
+        [
+          1.728,
+          0.649
+        ],
+        [
+          2.03,
+          1.05
+        ],
+        [
+          2.702,
+          1.029
+        ],
+        [
+          3.552,
+          0.826
+        ],
+        [
+          4.32,
+          0.888
+        ],
+        [
+          4.704,
+          0.888
+        ],
+        [
+          4.8,
+          0.516
+        ]
+      ],
+      "massKg": 900,
+      "powerKw": 600,
+      "torqueNm": 1140,
+      "engine": "3.0 L twin-turbo flat-6, mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 2.4,
+      "topSpeedKmh": 365,
+      "tyres": "280 mm wide, 27 in overall",
+      "handling": "An 1980s Group C style endurance racer with covered rear wheels. Ground effect grip, scary turbo lag.",
+      "front": {
+        "lamps": [
+          0.231,
+          0.126,
+          0.26,
+          0.08
+        ],
+        "grille": [
+          0.221,
+          0.147,
+          0.9
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.63,
+          0.084,
+          0.54,
+          0.1
+        ],
+        "grille": [
+          0.263,
+          0.074,
+          1.1
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 900,
+        "halfTrack": 0.834,
+        "frontAxle": 1.4,
+        "rearAxle": -1.4,
+        "driveForce": 18600,
+        "topSpeed": 101.4,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.5,
+        "rearGrip": 1.4,
+        "wheelRadius": 0.34,
+        "springK": 27000,
+        "damper": 2900
+      },
+      "glassEnd": 2.942
+    },
+    {
+      "id": "NuvoZeroTrack",
+      "name": "Nuvo Zero Track",
+      "class": "X Extreme",
+      "body": "Hyper",
+      "paint": "#B9F18C",
+      "tagline": "The Nuvo with a fan that sucks it to the road.",
+      "length": 4.8,
+      "width": 2.1,
+      "height": 1.08,
+      "wheelbase": 2.8,
+      "frontWheelX": 0.84,
+      "track": 1.72,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.33,
+      "clearance": 0.06,
+      "beltline": 0.648,
+      "roofWidth": 1.155,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.219
+        ],
+        [
+          0.144,
+          0.417
+        ],
+        [
+          1.152,
+          0.592
+        ],
+        [
+          1.776,
+          0.702
+        ],
+        [
+          2.381,
+          1.08
+        ],
+        [
+          3.005,
+          1.08
+        ],
+        [
+          3.984,
+          0.898
+        ],
+        [
+          4.656,
+          0.876
+        ],
+        [
+          4.752,
+          0.832
+        ],
+        [
+          4.8,
+          0.394
+        ]
+      ],
+      "massKg": 1850,
+      "powerKw": 1400,
+      "torqueNm": 2660,
+      "engine": "4 electric motors + suction fan",
+      "drivetrain": "AWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 2.2,
+      "topSpeedKmh": 450,
+      "tyres": "330 mm wide, 27 in overall",
+      "handling": "The Nuvo with a fan that sucks it to the road. Grips even when standing still, so corners are just straights.",
+      "front": {
+        "lamps": [
+          0.362,
+          0.049,
+          2.52,
+          0.0
+        ],
+        "grille": [
+          0.281,
+          0.13,
+          1.302
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.713,
+          0.054,
+          2.52,
+          0.0
+        ],
+        "grille": [
+          0.259,
+          0.086,
+          1.05
+        ]
+      },
+      "wing": "big",
+      "rack": false,
+      "game": {
+        "mass": 1850,
+        "halfTrack": 0.86,
+        "frontAxle": 1.4,
+        "rearAxle": -1.4,
+        "driveForce": 39400,
+        "topSpeed": 125.0,
+        "rearDriveShare": 0.6,
+        "frontGrip": 1.5,
+        "rearGrip": 1.4,
+        "wheelRadius": 0.34,
+        "springK": 55500,
+        "damper": 5900
+      },
+      "glassEnd": 3.245
+    },
+    {
+      "id": "HalcyonGTRE",
+      "name": "Halcyon GTR-E",
+      "class": "X Extreme",
+      "body": "Coupe",
+      "paint": "#FFFFFF",
+      "tagline": "A GT racer with a huge wing and slick tyres.",
+      "length": 4.7,
+      "width": 2.05,
+      "height": 1.2,
+      "wheelbase": 2.5,
+      "frontWheelX": 1.1,
+      "track": 1.744,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.256,
+      "clearance": 0.06,
+      "beltline": 0.756,
+      "roofWidth": 1.394,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.358
+        ],
+        [
+          0.094,
+          0.543
+        ],
+        [
+          0.423,
+          0.629
+        ],
+        [
+          1.316,
+          0.74
+        ],
+        [
+          1.786,
+          0.777
+        ],
+        [
+          2.327,
+          1.176
+        ],
+        [
+          2.985,
+          1.2
+        ],
+        [
+          3.995,
+          0.909
+        ],
+        [
+          4.512,
+          0.874
+        ],
+        [
+          4.653,
+          0.838
+        ],
+        [
+          4.7,
+          0.413
+        ]
+      ],
+      "massKg": 1250,
+      "powerKw": 450,
+      "torqueNm": 860,
+      "engine": "4.2 L flat-6, rear",
+      "drivetrain": "RWD",
+      "frontWeight": 0.39,
+      "gearbox": "6-speed",
+      "zeroTo100": 3.3,
+      "topSpeedKmh": 315,
+      "tyres": "255 mm wide, 27 in overall",
+      "handling": "A GT racer with a huge wing and slick tyres. Rear-engine traction and a very light front, so brake straight.",
+      "front": {
+        "lamps": [
+          0.453,
+          0.12,
+          0.184,
+          0.143
+        ],
+        "grille": [
+          0.441,
+          0.144,
+          0.861
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.792,
+          0.06,
+          2.46,
+          0.0
+        ],
+        "grille": [
+          0.288,
+          0.096,
+          1.025
+        ]
+      },
+      "wing": "big",
+      "rack": false,
+      "game": {
+        "mass": 1250,
+        "halfTrack": 0.872,
+        "frontAxle": 1.25,
+        "rearAxle": -1.25,
+        "driveForce": 14700,
+        "topSpeed": 87.5,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.5,
+        "rearGrip": 1.4,
+        "wheelRadius": 0.34,
+        "springK": 37500,
+        "damper": 4000
+      }
+    },
+    {
+      "id": "CirraGroup88",
+      "name": "Cirra Group 88",
+      "class": "X Extreme",
+      "body": "Proto",
+      "paint": "#1D3557",
+      "tagline": "A retro endurance racer in classic stripes.",
+      "length": 4.85,
+      "width": 2.0,
+      "height": 1.06,
+      "wheelbase": 2.78,
+      "frontWheelX": 0.828,
+      "track": 1.674,
+      "wheelRadius": 0.34,
+      "tyreWidth": 0.276,
+      "clearance": 0.06,
+      "beltline": 0.615,
+      "roofWidth": 1.0,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.169
+        ],
+        [
+          0.145,
+          0.317
+        ],
+        [
+          1.164,
+          0.528
+        ],
+        [
+          1.746,
+          0.634
+        ],
+        [
+          2.396,
+          1.06
+        ],
+        [
+          3.075,
+          1.039
+        ],
+        [
+          3.589,
+          0.862
+        ],
+        [
+          4.365,
+          0.927
+        ],
+        [
+          4.753,
+          0.927
+        ],
+        [
+          4.85,
+          0.539
+        ]
+      ],
+      "massKg": 950,
+      "powerKw": 560,
+      "torqueNm": 1060,
+      "engine": "5.0 L V12, mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.42,
+      "gearbox": "6-speed",
+      "zeroTo100": 2.5,
+      "topSpeedKmh": 355,
+      "tyres": "275 mm wide, 27 in overall",
+      "handling": "A retro endurance racer in classic stripes. Smooth V12 power and a long-tail body built for top speed.",
+      "front": {
+        "lamps": [
+          0.261,
+          0.053,
+          0.42,
+          0.1
+        ],
+        "grille": [
+          0.229,
+          0.117,
+          1.0
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.742,
+          0.037,
+          0.6,
+          0.08
+        ],
+        "grille": [
+          0.233,
+          0.106,
+          1.4
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 950,
+        "halfTrack": 0.837,
+        "frontAxle": 1.39,
+        "rearAxle": -1.39,
+        "driveForce": 17600,
+        "topSpeed": 98.6,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.5,
+        "rearGrip": 1.4,
+        "wheelRadius": 0.34,
+        "springK": 28500,
+        "damper": 3000
+      },
+      "glassEnd": 3.318
+    },
+    {
+      "id": "SolaraCargoVan",
+      "name": "Solara Cargo Van",
+      "class": "Fun",
+      "body": "Van",
+      "paint": "#FAFAFA",
+      "tagline": "A delivery van with a sliding door.",
+      "length": 5.3,
+      "width": 2.0,
+      "height": 2.3,
+      "wheelbase": 3.3,
+      "frontWheelX": 0.64,
+      "track": 1.755,
+      "wheelRadius": 0.3,
+      "tyreWidth": 0.195,
+      "clearance": 0.16,
+      "beltline": 1.334,
+      "roofWidth": 1.8,
+      "noseRadius": 0.2,
+      "tailRadius": 0.1,
+      "profile": [
+        [
+          0.0,
+          0.892
+        ],
+        [
+          0.053,
+          1.174
+        ],
+        [
+          0.371,
+          1.315
+        ],
+        [
+          0.689,
+          1.55
+        ],
+        [
+          1.203,
+          2.3
+        ],
+        [
+          5.072,
+          2.277
+        ],
+        [
+          5.178,
+          2.162
+        ],
+        [
+          5.3,
+          1.021
+        ]
+      ],
+      "massKg": 2100,
+      "powerKw": 110,
+      "torqueNm": 210,
+      "engine": "2.2 L diesel inline-4, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 15.1,
+      "topSpeedKmh": 140,
+      "tyres": "195 mm wide, 24 in overall",
+      "handling": "A delivery van with a sliding door. Slow, tall and loads of fun to tip over in stunt events.",
+      "front": {
+        "lamps": [
+          1.15,
+          0.161,
+          0.52,
+          0.06
+        ],
+        "grille": [
+          0.759,
+          0.368,
+          1.4
+        ]
+      },
+      "rear": {
+        "lamps": [
+          1.518,
+          0.368,
+          0.14,
+          0.04
+        ],
+        "grille": [
+          0.506,
+          0.138,
+          1.2
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 2100,
+        "halfTrack": 0.877,
+        "frontAxle": 1.65,
+        "rearAxle": -1.65,
+        "driveForce": 5900,
+        "topSpeed": 38.9,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.0,
+        "rearGrip": 0.95,
+        "wheelRadius": 0.3,
+        "springK": 63000,
+        "damper": 6700
+      }
+    },
+    {
+      "id": "Sandfly",
+      "name": "Sandfly",
+      "class": "Fun",
+      "body": "Buggy",
+      "paint": "#FF9F1C",
+      "tagline": "A beach buggy with fat rear tyres.",
+      "length": 3.6,
+      "width": 1.75,
+      "height": 1.45,
+      "wheelbase": 2.3,
+      "frontWheelX": 0.65,
+      "track": 1.509,
+      "wheelRadius": 0.33,
+      "tyreWidth": 0.191,
+      "clearance": 0.26,
+      "beltline": 0.957,
+      "roofWidth": 1.26,
+      "noseRadius": 0.3,
+      "tailRadius": 0.22,
+      "profile": [
+        [
+          0.0,
+          0.667
+        ],
+        [
+          0.072,
+          0.86
+        ],
+        [
+          0.648,
+          0.919
+        ],
+        [
+          1.296,
+          0.978
+        ],
+        [
+          1.512,
+          1.45
+        ],
+        [
+          2.304,
+          1.45
+        ],
+        [
+          2.592,
+          1.052
+        ],
+        [
+          3.456,
+          1.023
+        ],
+        [
+          3.6,
+          0.731
+        ]
+      ],
+      "massKg": 750,
+      "powerKw": 90,
+      "torqueNm": 170,
+      "engine": "1.6 L flat-4, rear",
+      "drivetrain": "RWD",
+      "frontWeight": 0.38,
+      "gearbox": "6-speed",
+      "zeroTo100": 7.3,
+      "topSpeedKmh": 130,
+      "tyres": "190 mm wide, 26 in overall",
+      "handling": "A beach buggy with fat rear tyres. Bounces over everything and drifts on sand like a dream.",
+      "front": {
+        "lamps": [
+          0.696,
+          0.145,
+          0.158,
+          0.123
+        ],
+        "grille": [
+          0.609,
+          0.174,
+          0.735
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.899,
+          0.116,
+          0.14,
+          0.175
+        ],
+        "grille": [
+          0.348,
+          0.116,
+          1.4
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 750,
+        "halfTrack": 0.754,
+        "frontAxle": 1.15,
+        "rearAxle": -1.15,
+        "driveForce": 5300,
+        "topSpeed": 36.1,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.0,
+        "rearGrip": 0.95,
+        "wheelRadius": 0.33,
+        "springK": 22500,
+        "damper": 2400
+      }
+    },
+    {
+      "id": "Basalt58",
+      "name": "Basalt 58",
+      "class": "Fun",
+      "body": "Pickup",
+      "paint": "#6CA0A3",
+      "tagline": "A 1950s style pickup with curvy fenders.",
+      "length": 4.9,
+      "width": 1.95,
+      "height": 1.7,
+      "wheelbase": 2.95,
+      "frontWheelX": 0.878,
+      "track": 1.7,
+      "wheelRadius": 0.3,
+      "tyreWidth": 0.2,
+      "clearance": 0.16,
+      "beltline": 1.088,
+      "roofWidth": 1.56,
+      "noseRadius": 0.35,
+      "tailRadius": 0.12,
+      "profile": [
+        [
+          0.0,
+          0.675
+        ],
+        [
+          0.049,
+          0.912
+        ],
+        [
+          0.294,
+          1.047
+        ],
+        [
+          1.274,
+          1.131
+        ],
+        [
+          1.666,
+          1.182
+        ],
+        [
+          2.239,
+          1.683
+        ],
+        [
+          3.072,
+          1.7
+        ],
+        [
+          3.097,
+          1.152
+        ],
+        [
+          4.802,
+          1.152
+        ],
+        [
+          4.9,
+          0.768
+        ]
+      ],
+      "massKg": 1700,
+      "powerKw": 140,
+      "torqueNm": 270,
+      "engine": "4.8 L inline-6, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 10.1,
+      "topSpeedKmh": 165,
+      "tyres": "200 mm wide, 24 in overall",
+      "handling": "A 1950s style pickup with curvy fenders. Barn-find classic: soft, slow and full of character.",
+      "front": {
+        "lamps": [
+          0.816,
+          0.17,
+          0.175,
+          0.137
+        ],
+        "grille": [
+          0.714,
+          0.204,
+          0.819
+        ]
+      },
+      "rear": {
+        "lamps": [
+          1.054,
+          0.136,
+          0.156,
+          0.195
+        ],
+        "grille": [
+          0.408,
+          0.136,
+          1.56
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 1700,
+        "halfTrack": 0.85,
+        "frontAxle": 1.475,
+        "rearAxle": -1.475,
+        "driveForce": 6600,
+        "topSpeed": 45.8,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.0,
+        "rearGrip": 0.95,
+        "wheelRadius": 0.3,
+        "springK": 51000,
+        "damper": 5400
+      }
+    },
+    {
+      "id": "Scoop",
+      "name": "Scoop",
+      "class": "Fun",
+      "body": "Van",
+      "paint": "#FFD6E8",
+      "tagline": "An ice-cream truck that plays a jingle when you use nitro.",
+      "length": 5.6,
+      "width": 2.1,
+      "height": 2.6,
+      "wheelbase": 3.4,
+      "frontWheelX": 0.704,
+      "track": 1.857,
+      "wheelRadius": 0.3,
+      "tyreWidth": 0.193,
+      "clearance": 0.16,
+      "beltline": 1.508,
+      "roofWidth": 1.89,
+      "noseRadius": 0.2,
+      "tailRadius": 0.1,
+      "profile": [
+        [
+          0.0,
+          0.998
+        ],
+        [
+          0.056,
+          1.313
+        ],
+        [
+          0.392,
+          1.471
+        ],
+        [
+          0.728,
+          1.733
+        ],
+        [
+          1.131,
+          2.6
+        ],
+        [
+          5.219,
+          2.574
+        ],
+        [
+          5.331,
+          2.444
+        ],
+        [
+          5.6,
+          1.156
+        ]
+      ],
+      "massKg": 3200,
+      "powerKw": 100,
+      "torqueNm": 190,
+      "engine": "3.0 L diesel inline-4, front",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 24.5,
+      "topSpeedKmh": 135,
+      "tyres": "190 mm wide, 24 in overall",
+      "handling": "An ice-cream truck that plays a jingle when you use nitro. Very slow, very tall, very silly.",
+      "front": {
+        "lamps": [
+          1.248,
+          0.26,
+          0.189,
+          0.147
+        ],
+        "grille": [
+          1.092,
+          0.312,
+          0.882
+        ]
+      },
+      "rear": {
+        "lamps": [
+          1.716,
+          0.416,
+          0.147,
+          0.042
+        ],
+        "grille": [
+          0.572,
+          0.156,
+          1.26
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 3200,
+        "halfTrack": 0.928,
+        "frontAxle": 1.7,
+        "rearAxle": -1.7,
+        "driveForce": 5600,
+        "topSpeed": 37.5,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.0,
+        "rearGrip": 0.95,
+        "wheelRadius": 0.3,
+        "springK": 96000,
+        "damper": 10200
+      }
+    },
+    {
+      "id": "TakoKeiTruck",
+      "name": "Tako Kei Truck",
+      "class": "Fun",
+      "body": "Pickup",
+      "paint": "#E9E3D5",
+      "tagline": "A tiny flatbed truck.",
+      "length": 3.4,
+      "width": 1.48,
+      "height": 1.78,
+      "wheelbase": 1.9,
+      "frontWheelX": 0.675,
+      "track": 1.248,
+      "wheelRadius": 0.27,
+      "tyreWidth": 0.182,
+      "clearance": 0.16,
+      "beltline": 1.139,
+      "roofWidth": 1.184,
+      "noseRadius": 0.1,
+      "tailRadius": 0.08,
+      "profile": [
+        [
+          0.0,
+          0.722
+        ],
+        [
+          0.034,
+          0.975
+        ],
+        [
+          0.204,
+          1.119
+        ],
+        [
+          0.884,
+          1.209
+        ],
+        [
+          1.156,
+          1.263
+        ],
+        [
+          1.35,
+          1.762
+        ],
+        [
+          1.928,
+          1.78
+        ],
+        [
+          2.108,
+          1.15
+        ],
+        [
+          3.332,
+          1.15
+        ],
+        [
+          3.4,
+          0.767
+        ]
+      ],
+      "massKg": 740,
+      "powerKw": 40,
+      "torqueNm": 80,
+      "engine": "0.66 L inline-3, mid",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 14.7,
+      "topSpeedKmh": 110,
+      "tyres": "180 mm wide, 21 in overall",
+      "handling": "A tiny flatbed truck. Turns on a coin, tops out at 130 km/h, and somehow wins drift zones.",
+      "front": {
+        "lamps": [
+          0.854,
+          0.178,
+          0.133,
+          0.104
+        ],
+        "grille": [
+          0.748,
+          0.214,
+          0.622
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.977,
+          0.285,
+          0.104,
+          0.03
+        ],
+        "grille": [
+          0.392,
+          0.107,
+          0.888
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 740,
+        "halfTrack": 0.624,
+        "frontAxle": 0.95,
+        "rearAxle": -0.95,
+        "driveForce": 4000,
+        "topSpeed": 30.6,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.0,
+        "rearGrip": 0.95,
+        "wheelRadius": 0.27,
+        "springK": 22200,
+        "damper": 2400
+      }
+    },
+    {
+      "id": "Ruta3",
+      "name": "Ruta 3",
+      "class": "Fun",
+      "body": "Van",
+      "paint": "#2A9D8F",
+      "tagline": "An island tuk-tuk (shown as a narrow four-wheeler).",
+      "length": 2.8,
+      "width": 1.4,
+      "height": 1.75,
+      "wheelbase": 1.95,
+      "frontWheelX": 0.272,
+      "track": 1.173,
+      "wheelRadius": 0.22,
+      "tyreWidth": 0.177,
+      "clearance": 0.18,
+      "beltline": 1.015,
+      "roofWidth": 1.26,
+      "noseRadius": 0.35,
+      "tailRadius": 0.2,
+      "profile": [
+        [
+          0.0,
+          0.664
+        ],
+        [
+          0.028,
+          0.874
+        ],
+        [
+          0.196,
+          0.979
+        ],
+        [
+          0.364,
+          1.154
+        ],
+        [
+          0.588,
+          1.75
+        ],
+        [
+          2.632,
+          1.732
+        ],
+        [
+          2.688,
+          1.645
+        ],
+        [
+          2.8,
+          0.773
+        ]
+      ],
+      "massKg": 420,
+      "powerKw": 10,
+      "torqueNm": 20,
+      "engine": "0.2 L single-cylinder, rear",
+      "drivetrain": "RWD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 31.8,
+      "topSpeedKmh": 65,
+      "tyres": "175 mm wide, 17 in overall",
+      "handling": "An island tuk-tuk (shown as a narrow four-wheeler). Slowest car in the game, star of the comedy events.",
+      "front": {
+        "lamps": [
+          0.84,
+          0.175,
+          0.126,
+          0.098
+        ],
+        "grille": [
+          0.735,
+          0.21,
+          0.588
+        ]
+      },
+      "rear": {
+        "lamps": [
+          1.085,
+          0.14,
+          0.112,
+          0.14
+        ],
+        "grille": [
+          0.42,
+          0.14,
+          1.12
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 420,
+        "halfTrack": 0.587,
+        "frontAxle": 0.975,
+        "rearAxle": -0.975,
+        "driveForce": 3300,
+        "topSpeed": 18.1,
+        "rearDriveShare": 1.0,
+        "frontGrip": 1.0,
+        "rearGrip": 0.95,
+        "wheelRadius": 0.22,
+        "springK": 12600,
+        "damper": 1300
+      }
+    },
+    {
+      "id": "TowBoss",
+      "name": "Tow Boss",
+      "class": "Fun",
+      "body": "Kei",
+      "paint": "#F2C14E",
+      "tagline": "An airport tug that can push a jumbo jet.",
+      "length": 3.6,
+      "width": 1.8,
+      "height": 1.55,
+      "wheelbase": 2.1,
+      "frontWheelX": 0.75,
+      "track": 1.564,
+      "wheelRadius": 0.33,
+      "tyreWidth": 0.186,
+      "clearance": 0.16,
+      "beltline": 0.992,
+      "roofWidth": 1.332,
+      "noseRadius": 0.1,
+      "tailRadius": 0.1,
+      "profile": [
+        [
+          0.0,
+          0.528
+        ],
+        [
+          0.036,
+          0.745
+        ],
+        [
+          0.252,
+          0.839
+        ],
+        [
+          0.72,
+          0.932
+        ],
+        [
+          1.08,
+          0.994
+        ],
+        [
+          1.566,
+          1.519
+        ],
+        [
+          2.286,
+          1.55
+        ],
+        [
+          2.7,
+          1.056
+        ],
+        [
+          3.528,
+          1.026
+        ],
+        [
+          3.6,
+          0.573
+        ]
+      ],
+      "massKg": 3500,
+      "powerKw": 60,
+      "torqueNm": 110,
+      "engine": "2.5 L diesel, front",
+      "drivetrain": "4WD",
+      "frontWeight": 0.55,
+      "gearbox": "6-speed",
+      "zeroTo100": 43.7,
+      "topSpeedKmh": 135,
+      "tyres": "185 mm wide, 26 in overall",
+      "handling": "An airport tug that can push a jumbo jet. Barely moves, but nothing can push it out of the way.",
+      "front": {
+        "lamps": [
+          0.754,
+          0.109,
+          0.468,
+          0.054
+        ],
+        "grille": [
+          0.512,
+          0.248,
+          1.26
+        ]
+      },
+      "rear": {
+        "lamps": [
+          0.93,
+          0.124,
+          0.486,
+          0.09
+        ],
+        "grille": [
+          0.388,
+          0.109,
+          0.99
+        ]
+      },
+      "wing": null,
+      "rack": false,
+      "game": {
+        "mass": 3500,
+        "halfTrack": 0.782,
+        "frontAxle": 1.05,
+        "rearAxle": -1.05,
+        "driveForce": 4600,
+        "topSpeed": 37.5,
+        "rearDriveShare": 0.5,
+        "frontGrip": 1.0,
+        "rearGrip": 0.95,
+        "wheelRadius": 0.33,
+        "springK": 105000,
+        "damper": 11200
+      }
+    }
+  ]
+}
