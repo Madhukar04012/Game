@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -11,7 +10,7 @@ public class TierManager : MonoBehaviour
 {
     public Camera cam;
     public Light sun;
-    public List<GameObject> decor = new();   // optional scenery, thinned out on lower tiers
+    public System.Action<Tier> Changed;      // scenery streamer listens: draw radius + density per tier
 
     public Tier Current { get; private set; }
     public bool Auto { get; private set; } = true;
@@ -25,7 +24,7 @@ public class TierManager : MonoBehaviour
     static readonly float[] RenderScale = { 0.6f, 0.75f, 0.9f, 1f };
     static readonly float[] ShadowDist  = { 0f, 0f, 40f, 80f };
     static readonly float[] FarClip     = { 220f, 320f, 500f, 800f };
-    static readonly float[] DecorShare  = { 0.35f, 0.6f, 0.85f, 1f };
+    public static readonly float[] DecorShare = { 0.35f, 0.6f, 0.85f, 1f };
     static readonly int[]   TargetFps   = { 30, 30, 60, 60 };
 
     public static Tier Detect()
@@ -66,8 +65,7 @@ public class TierManager : MonoBehaviour
         RenderSettings.fogEndDistance = FarClip[i] * 0.95f;
         Application.targetFrameRate = TargetFps[i];
 
-        int keep = Mathf.RoundToInt(decor.Count * DecorShare[i]);
-        for (int d = 0; d < decor.Count; d++) decor[d].SetActive(d < keep);
+        Changed?.Invoke(t);
 
         windowTime = 0f; windowFrames = 0; warmup = 3f;
     }

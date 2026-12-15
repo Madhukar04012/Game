@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 35_SkuaV10
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Skua V10
+  carClass: A Super
+  body: 1
+  paint: {r: 0.24705882, g: 0.6392157, b: 0.3019608, a: 1}
+  model: {fileID: 4106845522103543253, guid: b58011536234ee54eb104f81bd07b546, type: 3}
+  mass: 1420
+  halfTrack: 0.81
+  frontAxle: 1.31
+  rearAxle: -1.31
+  driveForce: 15200
+  topSpeed: 93.1
+  rearDriveShare: 0.6
+  nitroBoost: 0.5
+  frontGrip: 1.25
+  rearGrip: 1.15
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 42600
+  damper: 4500
+  restLength: 0.4
+  wheelRadius: 0.34

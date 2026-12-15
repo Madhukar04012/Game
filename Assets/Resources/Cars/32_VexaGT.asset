@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 32_VexaGT
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Vexa GT
+  carClass: A Super
+  body: 1
+  paint: {r: 0.6431373, g: 0.05490196, b: 0.105882354, a: 1}
+  model: {fileID: 9188601283295395019, guid: b0488d46b494e5046b697e1737682f1c, type: 3}
+  mass: 1620
+  halfTrack: 0.822
+  frontAxle: 1.35
+  rearAxle: -1.35
+  driveForce: 14700
+  topSpeed: 83.3
+  rearDriveShare: 1
+  nitroBoost: 0.5
+  frontGrip: 1.25
+  rearGrip: 1.15
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 48600
+  damper: 5200
+  restLength: 0.4
+  wheelRadius: 0.34

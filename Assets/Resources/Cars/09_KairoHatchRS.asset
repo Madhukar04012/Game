@@ -10,26 +10,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
-  m_Name: 1_KairoHatch
+  m_Name: 09_KairoHatchRS
   m_EditorClassIdentifier: Assembly-CSharp::CarSpec
-  displayName: Kairo Hatch
+  displayName: Kairo Hatch RS
   carClass: D Street
   body: 0
-  paint: {r: 0.16862746, g: 0.7019608, b: 0.6392157, a: 1}
-  model: {fileID: 5599873646514833893, guid: 54136ec8e9da48f42887bf0beeffc44b, type: 3}
-  mass: 1080
-  halfTrack: 0.76
-  frontAxle: 1.25
-  rearAxle: -1.25
-  driveForce: 6200
-  topSpeed: 54
+  paint: {r: 0.11764706, g: 0.54901963, b: 0.49411765, a: 1}
+  model: {fileID: 8510751258938730666, guid: 6e7570de94ae8194bafadc7789d3d700, type: 3}
+  mass: 1170
+  halfTrack: 0.771
+  frontAxle: 1.255
+  rearAxle: -1.255
+  driveForce: 7700
+  topSpeed: 54.2
   rearDriveShare: 0
   nitroBoost: 0.5
-  frontGrip: 1.2
-  rearGrip: 1.1
+  frontGrip: 1.15
+  rearGrip: 1.08
   peakSlip: 8
   slideGrip: 0.75
-  springK: 32000
-  damper: 3600
+  springK: 35100
+  damper: 3700
   restLength: 0.4
-  wheelRadius: 0.31
+  wheelRadius: 0.3

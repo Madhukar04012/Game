@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 31_SelkaAllroad
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Selka Allroad
+  carClass: B Off-road
+  body: 1
+  paint: {r: 0.4862745, g: 0.36078432, b: 0.23137255, a: 1}
+  model: {fileID: 4785987205938948328, guid: fd9b5fc34afd0aa4c9068252d4cbbf77, type: 3}
+  mass: 1800
+  halfTrack: 0.816
+  frontAxle: 1.41
+  rearAxle: -1.41
+  driveForce: 9200
+  topSpeed: 59.7
+  rearDriveShare: 0.6
+  nitroBoost: 0.5
+  frontGrip: 1.05
+  rearGrip: 1
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 54000
+  damper: 5800
+  restLength: 0.4
+  wheelRadius: 0.36

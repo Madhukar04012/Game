@@ -22,17 +22,19 @@ public static class ApexBuild
         if (!File.Exists(MatPath))
             AssetDatabase.CreateAsset(new Material(Shader.Find("Universal Render Pipeline/Simple Lit")), MatPath);
 
-        // Starter cars (only created if missing, so Inspector tweaks are kept).
+        // Cars: one spec per car in the car-design catalogue (Assets/Cars/Models/cars.json);
+        // without it, three primitive-bodied starter cars.
         Directory.CreateDirectory("Assets/Resources/Cars");
-        MakeCar("1_KairoHatch", "Kairo Hatch", "D Street", CarSpec.Body.Hatch, new Color(0.95f, 0.75f, 0.1f),
-            mass: 1000f, track: 0.75f, front: 1.15f, rear: -1.15f, drive: 6200f, top: 43f, rearShare: 0f, fGrip: 1.2f, rGrip: 1.2f, spring: 32000f, damp: 3600f);
-        MakeCar("2_VexaCoupe", "Vexa Coupe", "C Sport", CarSpec.Body.Coupe, new Color(0.85f, 0.12f, 0.1f),
-            mass: 1200f, track: 0.8f, front: 1.35f, rear: -1.3f, drive: 8500f, top: 52f, rearShare: 1f, fGrip: 1.15f, rGrip: 1.0f, spring: 38000f, damp: 4200f);
-        MakeCar("3_Bronte69", "Bronte 69", "B Muscle", CarSpec.Body.Muscle, new Color(0.1f, 0.35f, 0.8f),
-            mass: 1450f, track: 0.82f, front: 1.5f, rear: -1.4f, drive: 12500f, top: 58f, rearShare: 1f, fGrip: 1.1f, rGrip: 0.88f, spring: 44000f, damp: 5000f);
-
+        if (!LinkCarModels())
+        {
+            MakeCar("1_KairoHatch", "Kairo Hatch", "D Street", CarSpec.Body.Hatch, new Color(0.95f, 0.75f, 0.1f),
+                mass: 1000f, track: 0.75f, front: 1.15f, rear: -1.15f, drive: 6200f, top: 43f, rearShare: 0f, fGrip: 1.2f, rGrip: 1.2f, spring: 32000f, damp: 3600f);
+            MakeCar("2_VexaCoupe", "Vexa Coupe", "C Sport", CarSpec.Body.Coupe, new Color(0.85f, 0.12f, 0.1f),
+                mass: 1200f, track: 0.8f, front: 1.35f, rear: -1.3f, drive: 8500f, top: 52f, rearShare: 1f, fGrip: 1.15f, rGrip: 1.0f, spring: 38000f, damp: 4200f);
+            MakeCar("3_Bronte69", "Bronte 69", "B Muscle", CarSpec.Body.Muscle, new Color(0.1f, 0.35f, 0.8f),
+                mass: 1450f, track: 0.82f, front: 1.5f, rear: -1.4f, drive: 12500f, top: 58f, rearShare: 1f, fGrip: 1.1f, rGrip: 0.88f, spring: 44000f, damp: 5000f);
+        }
         AssetDatabase.SaveAssets();
-        LinkCarModels();
 
         // Empty scene; World.cs builds the level at startup. Fog is saved on so URP keeps its fog shader variants.
         if (!File.Exists(ScenePath))
@@ -69,24 +71,38 @@ public static class ApexBuild
 
     // Uses the car-design models when they exist: copies their measured game numbers into each spec and links the prefab.
     [System.Serializable] class G { public float mass, halfTrack, frontAxle, rearAxle, driveForce, topSpeed, rearDriveShare, frontGrip, rearGrip, wheelRadius, springK, damper; }
-    [System.Serializable] class C { public string id, name, paint; public G game; }
+    [System.Serializable] class C { public string id, name, paint, body; public string @class; public G game; }
     [System.Serializable] class D { public C[] cars; }
 
-    static void LinkCarModels()
+    // Creates/updates Assets/Resources/Cars/NN_<id>.asset for every catalogue car that has a prefab.
+    // The catalogue's measured "game" numbers are the source of truth, so they overwrite Inspector edits.
+    static bool LinkCarModels()
     {
         const string json = "Assets/Cars/Models/cars.json";
-        if (!File.Exists(json)) return;
-        var specs = Resources.LoadAll<CarSpec>("Cars");
-        foreach (var c in JsonUtility.FromJson<D>(File.ReadAllText(json)).cars)
+        if (!File.Exists(json)) return false;
+        foreach (var old in new[] { "1_KairoHatch", "2_VexaCoupe", "3_Bronte69" }) // pre-catalogue starter specs
+            AssetDatabase.DeleteAsset($"Assets/Resources/Cars/{old}.asset");
+        var cars = JsonUtility.FromJson<D>(File.ReadAllText(json)).cars;
+        int linked = 0;
+        for (int i = 0; i < cars.Length; i++)
         {
+            var c = cars[i];
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Cars/Prefabs/{c.id}.prefab");
-            var spec = System.Array.Find(specs, x => x.displayName == c.name);
-            if (!prefab || !spec) continue;
+            if (!prefab) continue;
+            string path = $"Assets/Resources/Cars/{i:00}_{c.id}.asset";
+            var spec = AssetDatabase.LoadAssetAtPath<CarSpec>(path);
+            if (!spec) { spec = ScriptableObject.CreateInstance<CarSpec>(); AssetDatabase.CreateAsset(spec, path); }
             if (c.game != null) JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(c.game), spec);
+            spec.displayName = c.name;
+            spec.carClass = c.@class;
+            spec.body = System.Enum.TryParse(c.body, out CarSpec.Body b) ? b : CarSpec.Body.Coupe;
             if (ColorUtility.TryParseHtmlString(c.paint, out var paint)) spec.paint = paint;
             spec.model = prefab;
             EditorUtility.SetDirty(spec);
+            linked++;
         }
+        Debug.Log($"[ApexBuild] Linked {linked} car models");
+        return linked > 0;
     }
 
     static void MakeCar(string file, string name, string cls, CarSpec.Body body, Color paint, float mass, float track, float front, float rear,

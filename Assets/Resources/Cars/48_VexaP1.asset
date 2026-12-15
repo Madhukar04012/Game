@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 48_VexaP1
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Vexa P1 Prototype
+  carClass: X Extreme
+  body: 1
+  paint: {r: 0.78431374, g: 0.0627451, b: 0.18039216, a: 1}
+  model: {fileID: 366414242437295431, guid: 057e541fa8ea5554c8e8071948f710c7, type: 3}
+  mass: 1030
+  halfTrack: 0.843
+  frontAxle: 1.55
+  rearAxle: -1.55
+  driveForce: 16000
+  topSpeed: 94.4
+  rearDriveShare: 0.6
+  nitroBoost: 0.5
+  frontGrip: 1.5
+  rearGrip: 1.4
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 30900
+  damper: 3300
+  restLength: 0.4
+  wheelRadius: 0.34

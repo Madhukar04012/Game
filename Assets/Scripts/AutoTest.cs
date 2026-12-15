@@ -39,37 +39,67 @@ public class AutoTest : MonoBehaviour
             CarController car = w.Car;
             car.SetRespawn(testSpawn, Quaternion.identity);
             car.Respawn();
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(1f);
             Log($"== {car.spec.displayName} ({car.spec.carClass}) wheelsGrounded={car.WheelsGrounded} y={car.transform.position.y:0.00}");
 
             // Launch: time to 100 km/h, speed after 8 s
             float t0 = Time.time, t100 = -1f;
-            while (Time.time - t0 < 8f)
+            while (Time.time - t0 < 6f)
             {
                 Drive(car, 0f, 1f, false);
                 if (t100 < 0f && car.SpeedKmh >= 100f) t100 = Time.time - t0;
                 yield return null;
             }
-            Log($"0-100 km/h: {(t100 < 0 ? "not reached" : t100.ToString("0.0") + " s")}, speed after 8 s: {car.SpeedKmh:0} km/h");
+            Log($"0-100 km/h: {(t100 < 0 ? "not reached" : t100.ToString("0.0") + " s")}, speed after 6 s: {car.SpeedKmh:0} km/h");
             ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"{c}_{car.spec.name}_launch.png"));
 
             // Steady corner: max drift angle, roll-overs
-            yield return Phase(car, 3f, 0.6f, 1f, false, "corner (full gas)");
+            yield return Phase(car, 2f, 0.6f, 1f, false, "corner (full gas)");
             // Handbrake drift
             yield return Phase(car, 1f, 0.5f, 1f, true, "handbrake flick");
             yield return Phase(car, 2f, -0.2f, 1f, false, "hold drift");
-            ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"{c}_{car.spec.name}_drift.png"));
-            yield return Phase(car, 2f, 0f, 0f, false, "recover");
+            yield return Phase(car, 1f, 0f, 0f, false, "recover");
         }
 
-        // Low-end check: force Lite tier and measure frame rate (limited to 30 by the tier)
+        // World tour per tier: jump the car along the highway and through the city, measure FPS, worst frame
+        // (tile streaming hitches) and how many tiles are loaded. Screenshots at a few landmarks.
         var tiers = FindAnyObjectByType<TierManager>();
-        tiers.SetManual(Tier.Lite);
-        yield return new WaitForSeconds(4f);
-        float s = Time.unscaledTime; int f = Time.frameCount;
-        yield return new WaitForSeconds(3f);
-        Log($"Lite tier FPS: {(Time.frameCount - f) / (Time.unscaledTime - s):0}");
-        ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "lite.png"));
+        var path = Level.HighwayPath;
+        var stops = new System.Collections.Generic.List<(Vector3 pos, Vector3 dir, string shot)>
+        {
+            (Level.SpawnPos, Vector3.forward, "spawn"),
+            (new Vector3(500f, 0.6f, 410f), Vector3.forward, "downtown"),
+            (new Vector3(200f, 0.6f, -140f), Vector3.forward, "driftzone"),
+            (new Vector3(-150f, 0.6f, 300f), new Vector3(-0.6f, 0f, 1f), "trail"),
+            (new Vector3(200f, 0.6f, 900f), Vector3.right, null),
+        };
+        for (int k = 0; k < path.Count - 1; k += 8)
+        {
+            Vector3 d = path[k + 1] - path[k];
+            bool bridge = path[k].y > 5f;
+            stops.Add((path[k] + Vector3.up * 0.6f, new Vector3(d.x, 0f, d.z), bridge && !stops.Exists(x => x.shot == "bridge") ? "bridge" : null));
+        }
+        foreach (Tier tier in new[] { Tier.High, Tier.Lite })
+        {
+            tiers.SetManual(tier);
+            yield return new WaitForSeconds(1f);
+            int frames = 0; float time = 0f, worst = 0f; int maxTiles = 0;
+            foreach (var (pos, dir, shot) in stops)
+            {
+                w.Car.SetRespawn(pos - Vector3.up * 0.8f, Quaternion.LookRotation(dir));
+                w.Car.Respawn();
+                float t0 = Time.unscaledTime;
+                while (Time.unscaledTime - t0 < 1.2f)
+                {
+                    Drive(w.Car, 0f, 0.5f, false);
+                    yield return null;
+                    frames++; time += Time.unscaledDeltaTime; worst = Mathf.Max(worst, Time.unscaledDeltaTime);
+                    maxTiles = Mathf.Max(maxTiles, w.Streamer.LoadedCount);
+                }
+                if (shot != null) { ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"{tier}_{shot}.png")); yield return null; }
+            }
+            Log($"{tier} tour: {stops.Count} stops, avg {frames / time:0} FPS, worst frame {worst * 1000f:0} ms, max tiles {maxTiles}");
+        }
         tiers.SetManual(null);
         yield return null;
 

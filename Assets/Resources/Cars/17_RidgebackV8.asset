@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 17_RidgebackV8
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Ridgeback V8
+  carClass: B Muscle
+  body: 1
+  paint: {r: 0.105882354, g: 0.36862746, b: 0.23137255, a: 1}
+  model: {fileID: 4052348860378964989, guid: e395769de9337f149817c50243990c80, type: 3}
+  mass: 1600
+  halfTrack: 0.802
+  frontAxle: 1.42
+  rearAxle: -1.42
+  driveForce: 10300
+  topSpeed: 66.7
+  rearDriveShare: 1
+  nitroBoost: 0.5
+  frontGrip: 1.05
+  rearGrip: 0.9
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 48000
+  damper: 5100
+  restLength: 0.4
+  wheelRadius: 0.34

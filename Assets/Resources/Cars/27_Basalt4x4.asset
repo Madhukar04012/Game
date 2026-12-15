@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 27_Basalt4x4
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Basalt 4x4
+  carClass: B Off-road
+  body: 1
+  paint: {r: 0.7607843, g: 0.69803923, b: 0.5019608, a: 1}
+  model: {fileID: 3531055011955224056, guid: 6446947394c8b4f43983e9df0c51f6d1, type: 3}
+  mass: 1800
+  halfTrack: 0.774
+  frontAxle: 1.2
+  rearAxle: -1.2
+  driveForce: 6900
+  topSpeed: 47.2
+  rearDriveShare: 0.5
+  nitroBoost: 0.5
+  frontGrip: 1.05
+  rearGrip: 1
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 54000
+  damper: 5800
+  restLength: 0.4
+  wheelRadius: 0.38

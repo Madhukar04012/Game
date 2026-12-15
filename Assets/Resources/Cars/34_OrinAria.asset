@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 34_OrinAria
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Orin Aria
+  carClass: A Super
+  body: 1
+  paint: {r: 0.49803922, g: 0.7019608, b: 0.8352941, a: 1}
+  model: {fileID: 8774280778767835486, guid: 881398beceb406744a7f9ef66b3053af, type: 3}
+  mass: 1500
+  halfTrack: 0.833
+  frontAxle: 1.325
+  rearAxle: -1.325
+  driveForce: 16000
+  topSpeed: 94.4
+  rearDriveShare: 1
+  nitroBoost: 0.5
+  frontGrip: 1.25
+  rearGrip: 1.15
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 45000
+  damper: 4800
+  restLength: 0.4
+  wheelRadius: 0.34

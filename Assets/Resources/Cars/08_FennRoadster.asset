@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 08_FennRoadster
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Fenn Roadster
+  carClass: D Street
+  body: 1
+  paint: {r: 0.1764706, g: 0.43137255, b: 0.5568628, a: 1}
+  model: {fileID: 3000982174776239800, guid: 2942a167b326d184ea31f75094ed194b, type: 3}
+  mass: 990
+  halfTrack: 0.729
+  frontAxle: 1.155
+  rearAxle: -1.155
+  driveForce: 5600
+  topSpeed: 47.2
+  rearDriveShare: 1
+  nitroBoost: 0.5
+  frontGrip: 1.15
+  rearGrip: 1.08
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 29700
+  damper: 3200
+  restLength: 0.4
+  wheelRadius: 0.3

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 55_Basalt58
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Basalt 58
+  carClass: Fun
+  body: 1
+  paint: {r: 0.42352942, g: 0.627451, b: 0.6392157, a: 1}
+  model: {fileID: 4748575066606717546, guid: eef951235c107b84d9c0ff885d23fad2, type: 3}
+  mass: 1700
+  halfTrack: 0.85
+  frontAxle: 1.475
+  rearAxle: -1.475
+  driveForce: 6600
+  topSpeed: 45.8
+  rearDriveShare: 1
+  nitroBoost: 0.5
+  frontGrip: 1
+  rearGrip: 0.95
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 51000
+  damper: 5400
+  restLength: 0.4
+  wheelRadius: 0.3

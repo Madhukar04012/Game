@@ -39,6 +39,7 @@ public class ChaseCamera : MonoBehaviour
         lookDir = Vector3.Slerp(lookDir, desired, 1f - Mathf.Exp(-4f * Time.deltaTime));
 
         Vector3 target = t.position - lookDir * distance + Vector3.up * height;
+        if ((target - transform.position).sqrMagnitude > 900f) { transform.position = target; lookDir = fwd; } // respawn/teleport: snap
         transform.position = Vector3.SmoothDamp(transform.position, target, ref smoothVel, 0.08f);
         transform.rotation = Quaternion.LookRotation(t.position + Vector3.up - transform.position);
 

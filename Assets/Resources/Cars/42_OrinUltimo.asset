@@ -10,26 +10,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
-  m_Name: 3_Bronte69
+  m_Name: 42_OrinUltimo
   m_EditorClassIdentifier: Assembly-CSharp::CarSpec
-  displayName: Bronte 69
-  carClass: B Muscle
-  body: 2
-  paint: {r: 0.9490196, g: 0.65882355, b: 0.11372549, a: 1}
-  model: {fileID: 5574979394480905006, guid: caa689c9af3419049bb3993dfb00974e, type: 3}
-  mass: 1560
-  halfTrack: 0.78
-  frontAxle: 1.4
-  rearAxle: -1.4
-  driveForce: 11500
-  topSpeed: 68
-  rearDriveShare: 1
+  displayName: Orin Ultimo
+  carClass: S Hyper
+  body: 1
+  paint: {r: 0.83137256, g: 0.6862745, b: 0.21568628, a: 1}
+  model: {fileID: 5313868996663848028, guid: ad3685a9069170646930126c8c544aca, type: 3}
+  mass: 1600
+  halfTrack: 0.87
+  frontAxle: 1.35
+  rearAxle: -1.35
+  driveForce: 22500
+  topSpeed: 113.9
+  rearDriveShare: 0.6
   nitroBoost: 0.5
-  frontGrip: 1.05
-  rearGrip: 0.9
+  frontGrip: 1.35
+  rearGrip: 1.25
   peakSlip: 8
   slideGrip: 0.75
-  springK: 30000
-  damper: 3200
+  springK: 48000
+  damper: 5100
   restLength: 0.4
-  wheelRadius: 0.34
+  wheelRadius: 0.35

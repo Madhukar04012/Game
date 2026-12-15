@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 43_HalcyonZenith
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Halcyon Zenith
+  carClass: S Hyper
+  body: 1
+  paint: {r: 0.2901961, g: 0.30588236, b: 0.4117647, a: 1}
+  model: {fileID: 3749218529478234605, guid: 443ae35e450b3e1459c15ada235b77e1, type: 3}
+  mass: 1680
+  halfTrack: 0.82
+  frontAxle: 1.365
+  rearAxle: -1.365
+  driveForce: 25900
+  topSpeed: 119.4
+  rearDriveShare: 0.6
+  nitroBoost: 0.5
+  frontGrip: 1.35
+  rearGrip: 1.25
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 50400
+  damper: 5400
+  restLength: 0.4
+  wheelRadius: 0.35

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 45_ZephraGale
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Zephra Gale
+  carClass: S Hyper
+  body: 1
+  paint: {r: 0.10980392, g: 0.24705882, b: 0.58431375, a: 1}
+  model: {fileID: 8530814332280043429, guid: e837bd8bd1b9a4a438615811a0eca21b, type: 3}
+  mass: 1950
+  halfTrack: 0.835
+  frontAxle: 1.375
+  rearAxle: -1.375
+  driveForce: 34200
+  topSpeed: 125
+  rearDriveShare: 0.6
+  nitroBoost: 0.5
+  frontGrip: 1.35
+  rearGrip: 1.25
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 58500
+  damper: 6200
+  restLength: 0.4
+  wheelRadius: 0.35

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 16_KestrelRoadster
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Kestrel Roadster
+  carClass: C Sport
+  body: 1
+  paint: {r: 0.5529412, g: 0.7764706, b: 0.24705882, a: 1}
+  model: {fileID: 810344840152414131, guid: 7538652e1b6ef8a45aa1d6b771acf424, type: 3}
+  mass: 900
+  halfTrack: 0.77
+  frontAxle: 1.2
+  rearAxle: -1.2
+  driveForce: 7900
+  topSpeed: 58.3
+  rearDriveShare: 1
+  nitroBoost: 0.5
+  frontGrip: 1.15
+  rearGrip: 1
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 27000
+  damper: 2900
+  restLength: 0.4
+  wheelRadius: 0.32

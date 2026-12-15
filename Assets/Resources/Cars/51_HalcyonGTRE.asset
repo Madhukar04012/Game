@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 51_HalcyonGTRE
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Halcyon GTR-E
+  carClass: X Extreme
+  body: 1
+  paint: {r: 1, g: 1, b: 1, a: 1}
+  model: {fileID: 7036629513706649205, guid: 7ae8f0204b51d50468287726a8405fa9, type: 3}
+  mass: 1250
+  halfTrack: 0.872
+  frontAxle: 1.25
+  rearAxle: -1.25
+  driveForce: 14700
+  topSpeed: 87.5
+  rearDriveShare: 1
+  nitroBoost: 0.5
+  frontGrip: 1.5
+  rearGrip: 1.4
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 37500
+  damper: 4000
+  restLength: 0.4
+  wheelRadius: 0.34

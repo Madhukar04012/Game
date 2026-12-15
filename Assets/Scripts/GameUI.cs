@@ -100,6 +100,7 @@ public class GameUI : MonoBehaviour
     void Update()
     {
         var car = Car;
+        if (menu.activeSelf) refreshCarName?.Invoke();
         ControlScheme scheme = GameSettings.Scheme;
         float kbSteer = 0f, kbGas = 0f, kbBrake = 0f;
         bool kbHand = false, kbNitro = false;
@@ -168,10 +169,21 @@ public class GameUI : MonoBehaviour
 
         Label(panel, new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(1400, 70), 56, TextAnchor.UpperCenter).text = "APEX COAST";
 
-        var specs = World.I.specs;
-        var carNames = new string[specs.Length];
-        for (int i = 0; i < specs.Length; i++) carNames[i] = $"{specs[i].displayName}\n<size=26>{specs[i].carClass}</size>";
-        Row(panel, -150, "Car", carNames, i => GameSettings.Car == i, i => World.I.SpawnCar(i));
+        // Car picker: < name > (60 cars don't fit as buttons)
+        Label(panel, new Vector2(0, 1), new Vector2(40, -175), new Vector2(260, 60), 40, TextAnchor.UpperLeft).text = "Car";
+        var carName = Label(panel, new Vector2(0, 1), new Vector2(520, -150), new Vector2(700, 110), 40, TextAnchor.MiddleCenter);
+        System.Action<int> step = d =>
+        {
+            int n = World.I.specs.Length;
+            World.I.SpawnCar(((GameSettings.Car + d) % n + n) % n);
+        };
+        Button(panel, "<", new Vector2(0, 1), new Vector2(300, -150), new Vector2(200, 110), Pad).onPress = () => step(-1);
+        Button(panel, ">", new Vector2(0, 1), new Vector2(1240, -150), new Vector2(200, 110), Pad).onPress = () => step(1);
+        refreshCarName = () =>
+        {
+            var sp = World.I.specs[GameSettings.Car];
+            carName.text = $"{sp.displayName}\n<size=28>{sp.carClass}   {GameSettings.Car + 1}/{World.I.specs.Length}</size>";
+        };
         Row(panel, -290, "Controls", new[] { "Buttons\n<size=26>auto gas</size>", "Tilt\n<size=26>auto gas</size>", "Pro\n<size=26>gas + brake</size>" },
             i => (int)GameSettings.Scheme == i, i => { GameSettings.Scheme = (ControlScheme)i; ApplyScheme(); });
         Row(panel, -430, "Assists", new[] { "On", "Off" }, i => GameSettings.Assists == (i == 0),
@@ -197,8 +209,11 @@ public class GameUI : MonoBehaviour
         }
     }
 
+    System.Action refreshCarName;
+
     void RefreshMenu()
     {
+        refreshCarName?.Invoke();
         foreach (var (btn, selected) in menuOptions)
             btn.SetColor(selected() ? new Color(1f, 0.75f, 0.1f, 0.6f) : Pad);
     }

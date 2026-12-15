@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 21_Bronte24
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Bronte 24
+  carClass: B Muscle
+  body: 1
+  paint: {r: 0.7882353, g: 0.63529414, b: 0.15294118, a: 1}
+  model: {fileID: 7753183818205201040, guid: 73f59bc66bd370245a941a3ffb795c83, type: 3}
+  mass: 1850
+  halfTrack: 0.805
+  frontAxle: 1.45
+  rearAxle: -1.45
+  driveForce: 16500
+  topSpeed: 87.5
+  rearDriveShare: 1
+  nitroBoost: 0.5
+  frontGrip: 1.05
+  rearGrip: 0.9
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 55500
+  damper: 5900
+  restLength: 0.4
+  wheelRadius: 0.34

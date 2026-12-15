@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 19_HarrowSS
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Harrow SS
+  carClass: B Muscle
+  body: 1
+  paint: {r: 0.8901961, g: 0.3647059, b: 0.22745098, a: 1}
+  model: {fileID: 3748356011330272732, guid: d0328c80dbec5fd448e3ad209360788a, type: 3}
+  mass: 1480
+  halfTrack: 0.789
+  frontAxle: 1.37
+  rearAxle: -1.37
+  driveForce: 9800
+  topSpeed: 72.2
+  rearDriveShare: 1
+  nitroBoost: 0.5
+  frontGrip: 1.05
+  rearGrip: 0.9
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 44400
+  damper: 4700
+  restLength: 0.4
+  wheelRadius: 0.34

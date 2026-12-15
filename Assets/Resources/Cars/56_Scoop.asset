@@ -10,26 +10,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
-  m_Name: 2_VexaCoupe
+  m_Name: 56_Scoop
   m_EditorClassIdentifier: Assembly-CSharp::CarSpec
-  displayName: Vexa Coupe
-  carClass: C Sport
+  displayName: Scoop
+  carClass: Fun
   body: 1
-  paint: {r: 0.8862745, g: 0.2509804, b: 0.18431373, a: 1}
-  model: {fileID: 4704324421478242985, guid: 25a1ea08872bf304db521635c28077c2, type: 3}
-  mass: 1290
-  halfTrack: 0.785
-  frontAxle: 1.29
-  rearAxle: -1.29
-  driveForce: 8800
-  topSpeed: 70
+  paint: {r: 1, g: 0.8392157, b: 0.9098039, a: 1}
+  model: {fileID: 2650946140739972295, guid: 59faae18646f0c343893aa91ad4ee187, type: 3}
+  mass: 3200
+  halfTrack: 0.928
+  frontAxle: 1.7
+  rearAxle: -1.7
+  driveForce: 5600
+  topSpeed: 37.5
   rearDriveShare: 1
   nitroBoost: 0.5
-  frontGrip: 1.15
-  rearGrip: 1
+  frontGrip: 1
+  rearGrip: 0.95
   peakSlip: 8
   slideGrip: 0.75
-  springK: 40000
-  damper: 4400
+  springK: 96000
+  damper: 10200
   restLength: 0.4
-  wheelRadius: 0.33
+  wheelRadius: 0.3

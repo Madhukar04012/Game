@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 03_MiroCompact
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Miro Compact
+  carClass: D Street
+  body: 0
+  paint: {r: 0.43529412, g: 0.65882355, b: 0.8627451, a: 1}
+  model: {fileID: 5889248712244197889, guid: 1fc4da6faae1bb24480741b9e0caebc5, type: 3}
+  mass: 1110
+  halfTrack: 0.75
+  frontAxle: 1.28
+  rearAxle: -1.28
+  driveForce: 5000
+  topSpeed: 40.3
+  rearDriveShare: 0
+  nitroBoost: 0.5
+  frontGrip: 1.15
+  rearGrip: 1.08
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 33300
+  damper: 3600
+  restLength: 0.4
+  wheelRadius: 0.3

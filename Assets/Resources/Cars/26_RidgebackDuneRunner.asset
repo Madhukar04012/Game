@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07ddd7104eb098b4881897f2ab166a2e, type: 3}
+  m_Name: 26_RidgebackDuneRunner
+  m_EditorClassIdentifier: Assembly-CSharp::CarSpec
+  displayName: Ridgeback Dune Runner
+  carClass: B Off-road
+  body: 1
+  paint: {r: 0.16862746, g: 0.16862746, b: 0.16862746, a: 1}
+  model: {fileID: 6590501123173966982, guid: 0b3c10f19960d9f45ae83aed85da753b, type: 3}
+  mass: 2600
+  halfTrack: 0.933
+  frontAxle: 1.725
+  rearAxle: -1.725
+  driveForce: 11600
+  topSpeed: 61.1
+  rearDriveShare: 0.5
+  nitroBoost: 0.5
+  frontGrip: 1.05
+  rearGrip: 1
+  peakSlip: 8
+  slideGrip: 0.75
+  springK: 78000
+  damper: 8300
+  restLength: 0.4
+  wheelRadius: 0.44
