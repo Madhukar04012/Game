@@ -16,7 +16,7 @@ public static class CarValidator
         foreach (var id in CarV2Builder.Ids())
         {
             o.AppendLine($"== {id}"); var p = AssetDatabase.LoadAssetAtPath<GameObject>($"{CarV2Builder.Prefabs}/{id}.prefab"); Check(p, "prefab loads"); if (!p) continue;
-            var spec = AssetDatabase.FindAssets("t:CarSpec").Select(g => AssetDatabase.LoadAssetAtPath<CarSpec>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault(s => s.name.EndsWith("_" + id)); Check(spec && spec.model == p, "the game's car entry points at this prefab");
+            var spec = AssetDatabase.FindAssets("t:CarSpec").Select(g => AssetDatabase.LoadAssetAtPath<CarSpec>(AssetDatabase.GUIDToAssetPath(g))).FirstOrDefault(s => s.name.EndsWith("_" + id)); Check(spec && spec.Model == p, "the game's car entry points at this prefab");
             string[] wn = { "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR" };
             for (int i = 0; spec && i < 4; i++) { var w = p.transform.Find(wn[i]); Check(w && (w.localPosition - new Vector3(i % 2 == 0 ? -spec.halfTrack : spec.halfTrack, spec.wheelRadius, i < 2 ? spec.frontAxle : spec.rearAxle)).magnitude < .006f, $"{wn[i]} sits on the physics axle"); }
             var lods = p.GetComponent<LODGroup>().GetLODs(); Check(lods.Length == 5, "five detail levels"); long mem = 0;

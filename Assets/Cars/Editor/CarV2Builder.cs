@@ -5,12 +5,12 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Turns CarTools/out/<Id>.bin (written by CarTools/export.py) into meshes, materials and the prefab Assets/Cars/Prefabs/<Id>.prefab.
+// Turns CarTools/out/<Id>.bin (written by CarTools/export.py) into meshes, materials and the prefab Assets/Cars/Resources/CarModels/<Id>.prefab.
 // Keeps what the game relies on: prefab path and GUID, Wheel_FL/FR/RL/RR at the axle centres, and one paint material whose name ends in _Paint.
 // Only cars that have an exported file are touched.
 public static class CarV2Builder
 {
-    public const string Root = "Assets/Cars/V2", Prefabs = "Assets/Cars/Prefabs";
+    public const string Root = "Assets/Cars/V2", Prefabs = "Assets/Cars/Resources/CarModels";
     [System.Serializable] public class MeshInfo { public string name; public int lod, verts, tris, vo, io; public int[] sub; }
     [System.Serializable] public class Socket { public string name; public float x, y, z; }
     [System.Serializable] public class Info { public string id, finish; public MeshInfo[] meshes; public float track, front, rear, radius; public float[] paint; public Socket[] sockets; }

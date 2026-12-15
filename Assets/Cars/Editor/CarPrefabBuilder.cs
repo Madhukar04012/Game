@@ -2,13 +2,13 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-// Builds Assets/Cars/Prefabs/<Id>.prefab from the OBJ meshes that CarDesign/make_cars.py writes.
+// Builds Assets/Cars/Resources/CarModels/<Id>.prefab from the OBJ meshes that CarDesign/make_cars.py writes.
 // Each prefab: Body with a 3-level LODGroup, plus Wheel_FL/FR/RL/RR pivots (one per wheel, centred on the axle).
 // Origin is on the ground at the middle of the wheelbase, z forward.
 public static class CarPrefabBuilder
 {
     const string Models = "Assets/Cars/Models";
-    const string Prefabs = "Assets/Cars/Prefabs";
+    const string Prefabs = "Assets/Cars/Resources/CarModels";
 
     [System.Serializable] class Game { public float halfTrack, frontAxle, rearAxle, wheelRadius; }
     [System.Serializable] class Car { public string id, name, paint; public Game game; }

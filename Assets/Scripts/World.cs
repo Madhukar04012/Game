@@ -171,6 +171,7 @@ public class World : MonoBehaviour
         race.car = Car;
         chase.car = Car;
         CarChanged?.Invoke(Car);
+        Resources.UnloadUnusedAssets(); // frees the previous car's model
     }
 
     void AddHeadlight(CarController c)
@@ -206,10 +207,11 @@ public class World : MonoBehaviour
         go.AddComponent<CarFx>().car = car;
 
         float len0 = s.frontAxle - s.rearAxle + 1.4f, wid0 = s.halfTrack * 2f + 0.2f, mid0 = (s.frontAxle + s.rearAxle) * 0.5f;
-        if (s.model)
+        var model = s.Model;
+        if (model)
         {
             // Real model: its origin is on the ground at mid-wheelbase, so drop it by the resting ride height.
-            var m = Instantiate(s.model, go.transform, false);
+            var m = Instantiate(model, go.transform, false);
             m.transform.localPosition = new Vector3(0f, 0.3f - (s.restLength - 0.08f) - s.wheelRadius, mid0);
             string[] wn = { "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR" };
             for (int i = 0; i < 4; i++)

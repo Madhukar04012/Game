@@ -29,7 +29,7 @@ public static class CarPreviewShot
         ground.transform.localScale = Vector3.one * 3;
         DynamicGI.UpdateEnvironment();
         cam.Render(); // warm-up frame: the first render otherwise comes out with unsettled lighting
-        foreach (var path in Directory.GetFiles("Assets/Cars/Prefabs", "*.prefab"))
+        foreach (var path in Directory.GetFiles("Assets/Cars/Resources/CarModels", "*.prefab"))
         {
             var car = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
             string id = Path.GetFileNameWithoutExtension(path);

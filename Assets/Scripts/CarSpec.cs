@@ -10,7 +10,8 @@ public class CarSpec : ScriptableObject
     public string carClass = "C Sport";
     public Body body = Body.Coupe;
     public Color paint = Color.red;
-    public GameObject model;            // optional 3D model prefab (Assets/Cars/Prefabs); primitives if empty
+    // Loaded when the car appears, so 60 models never sit in memory together. "01_VexaCoupe" uses CarModels/VexaCoupe; primitives if missing.
+    public GameObject Model => name.Length > 3 ? Resources.Load<GameObject>("CarModels/" + name.Substring(3)) : null;
 
     [Header("Chassis")]
     public float mass = 1200f;

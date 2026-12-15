@@ -91,7 +91,7 @@ public static class ApexBuild
         for (int i = 0; i < cars.Length; i++)
         {
             var c = cars[i];
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Cars/Prefabs/{c.id}.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Cars/Resources/CarModels/{c.id}.prefab");
             if (!prefab) continue;
             string path = $"Assets/Resources/Cars/{i:00}_{c.id}.asset";
             var spec = AssetDatabase.LoadAssetAtPath<CarSpec>(path);
@@ -101,7 +101,6 @@ public static class ApexBuild
             spec.carClass = c.@class;
             spec.body = System.Enum.TryParse(c.body, out CarSpec.Body b) ? b : CarSpec.Body.Coupe;
             if (ColorUtility.TryParseHtmlString(c.paint, out var paint)) spec.paint = paint;
-            spec.model = prefab;
             EditorUtility.SetDirty(spec);
             linked++;
         }

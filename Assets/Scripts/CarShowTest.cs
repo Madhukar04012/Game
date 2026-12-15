@@ -41,7 +41,7 @@ public class CarShowTest : MonoBehaviour
             yield return Run(0.5f, 0, 0, 1); Check(cv.brake == 1, "brake lights on while braking"); yield return Shot(id + "_braking"); for (float t = 0; t < 6 && w.Car.Speed > 0.3f; t += Time.deltaTime) { Drive(0, 0, 1); yield return null; } yield return Run(1.8f, 0, 0, 1); Check(cv.reverse, $"reverse lamp on when backing up ({w.Car.Speed:0.0} m/s)");
             w.DayNight.time = 0.95f; w.Car.Respawn(); yield return Run(2f, 0, 0, 0); Check(cv.night > 0.05f, "lamps switch to night"); yield return Orbit(id + "_night_front", new(-3.2f, 1.3f, 5.0f), 0.2f, 42); yield return Run(0.6f, 0, 0.4f, 0); yield return Shot(id + "_night_chase");
             w.DayNight.time = 0.42f; w.Weather.Force(Weather.Kind.Rain, true); w.Car.Respawn(); yield return Run(2.5f, 0, 0, 0); yield return Orbit(id + "_rain", new(3.0f, 1.5f, -5.2f), 0.2f, 42); w.Weather.Force(Weather.Kind.Clear, true);
-            Garage.SetPaint(spec, 2); w.SpawnCar(ix); yield return null; var m = w.Car.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).First(x => x && x.name.EndsWith("_Paint")); Check(Garage.PaintOf(spec) == 2 && m.GetColor("_BaseColor") != spec.model.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).First(x => x.name.EndsWith("_Paint")).GetColor("_BaseColor"), "garage colour is kept and shown on the car"); w.Car.Respawn(); yield return Run(1.5f, 0, 0, 0); yield return Orbit(id + "_repaint", new(-3.2f, 1.3f, 5.0f), 0.2f, 42); Garage.SetPaint(spec, paint);
+            Garage.SetPaint(spec, 2); w.SpawnCar(ix); yield return null; var m = w.Car.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).First(x => x && x.name.EndsWith("_Paint")); Check(Garage.PaintOf(spec) == 2 && m.GetColor("_BaseColor") != spec.Model.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).First(x => x.name.EndsWith("_Paint")).GetColor("_BaseColor"), "garage colour is kept and shown on the car"); w.Car.Respawn(); yield return Run(1.5f, 0, 0, 0); yield return Orbit(id + "_repaint", new(-3.2f, 1.3f, 5.0f), 0.2f, 42); Garage.SetPaint(spec, paint);
         }
         // frame time with the same view: old-style car against each new one
         foreach (var id in new[] { "VexaCoupe" }.Concat(Ids))
@@ -49,6 +49,11 @@ public class CarShowTest : MonoBehaviour
             int ix = System.Array.FindIndex(w.specs, s => s.name.EndsWith("_" + id)); if (ix < 0) continue; w.SpawnCar(ix); w.Car.SetRespawn(spot, Quaternion.LookRotation(fwd)); w.Car.Respawn(); yield return Run(2f, 0, 0, 0); int n = 0; float t = 0, worst = 0;
             while (t < 4) { Drive(0, 0, 0); t += Time.unscaledDeltaTime; worst = Mathf.Max(worst, Time.unscaledDeltaTime); n++; yield return null; } Log($"frame time with {id}: {t / n * 1000:0.00} ms average, {worst * 1000:0.0} ms worst ({tiers.Current}, {SystemInfo.graphicsDeviceName})");
         }
+        // every car in turn: the models of earlier cars must not pile up in memory
+        int Meshes() => Resources.FindObjectsOfTypeAll<Mesh>().Length; float Mb() => UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576f;
+        w.SpawnCar(0); yield return Run(2f, 0, 0, 0); int m0 = Meshes(); float mb0 = Mb(), slow = 0; string slowest = "";
+        for (int i = 1; i < w.specs.Length; i++) { float t = Time.realtimeSinceStartup; w.SpawnCar(i); t = Time.realtimeSinceStartup - t; if (t > slow) { slow = t; slowest = w.specs[i].name; } yield return Run(0.3f, 0, 0, 0); }
+        w.SpawnCar(0); yield return Run(2f, 0, 0, 0); Check(Meshes() < m0 + 100, $"all {w.specs.Length} cars in turn: {m0} meshes and {mb0:0.0} MB before, {Meshes()} meshes and {Mb():0.0} MB after, slowest switch {slow * 1000:0} ms ({slowest})");
         GameSettings.Scheme = scheme; GameSettings.Car = oldCar; Log(failed == 0 ? "ALL PASS" : failed + " FAILED"); File.WriteAllText(Path.Combine(dir, "report.txt"), log.ToString()); Application.Quit();
     }
     static float Ground(Vector3 p) => Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var h, 4f, ~(1 << 2)) ? h.point.y : p.y;
