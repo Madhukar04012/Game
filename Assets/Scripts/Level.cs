@@ -1,12 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Map layout of the first two regions (all fictional):
-//   Port Lumen  - harbour city on a 100 m street grid, x 0..1000, z 0..1000, harbour plaza to the south.
-//   Coral Highway - coast road from the city's east side, over a bridge across the bay, up the east coast.
-//   Summit Road   - from the highway's end over the northern mountains and back down into the city.
-// The land itself is the baked terrain (Island.cs, IslandBaker in the editor).
-// Roads, land and sea are always loaded (cheap). Buildings, trees and props are streamed per tile (TileStreamer).
+// What stands on the land: the harbour city on a 100 m street grid (x 0..1000, z 0..1000, harbour plaza to its north
+// at z < 0), and the highways, lakes and placed things read from Resources/World.bytes (baked by IslandBaker).
+// Roads, land and sea are always loaded (cheap). Buildings and props are streamed per tile (TileStreamer).
 public static class Level
 {
     public static readonly Color Sky = new(0.62f, 0.80f, 0.95f);
@@ -22,66 +19,12 @@ public static class Level
     // Danger jump: ramp on the harbour plaza heading +x. Speed trap: gantry at this highway sample.
     public static readonly Vector3 RampBase = new(620f, 0f, -85f);
     public const float RampLength = 15f;
-    public const int TrapIndex = 133;
 
-    // Coral Highway control points (y = height: the bridge across the bay)
-    public static readonly Vector3[] Highway =
-    {
-        new(1000, 0, 500), new(1200, 0, 450), new(1450, 0, 200), new(1590, 0, -40),
-        new(1660, 6, -100), new(1800, 8, -110), new(1940, 6, -100), new(2030, 0, -40),
-        new(2350, 0, 100), new(2600, 0, 400), new(2700, 0, 800), new(2550, 0, 1150),
-    };
-
-    // Heights of everything below follow the land (see Follow)
-    public static readonly Vector3[] Summit =
-    {
-        new(2550, 0, 1150), new(2430, 0, 1420), new(2180, 0, 1620), new(1960, 0, 1830), new(1700, 0, 1760), new(1480, 0, 1940),
-        new(1200, 0, 1860), new(980, 0, 1660), new(1040, 0, 1440), new(860, 0, 1280), new(800, 0, 1120), new(800, 0, 1000),
-    };
-
-    // Dirt rally trail looping west of the city
-    public static readonly Vector3[] Trail = { new(0, 0, 200), new(-150, 0, 300), new(-250, 0, 600), new(-150, 0, 900), new(0, 0, 1000) };
-
-    public static List<Vector3> HighwayPath, TrailPath, SummitPath;
-    public static (List<Vector3> path, float width)[] Roads; // fine samples (~4.5 m) for meshes and terrain cutting
+    public static Road[] Roads;                 // 0 is the main highway: race, traffic, speed trap
+    public static List<Lake> Lakes; public static List<Spot> Spots; public static int TrapIndex;
+    public static List<Vector3> HighwayPath => Roads[0].coarse;
+    public static Road Named(string name) => System.Array.Find(Roads, r => r.name == name);
     static readonly Dictionary<Vector2Int, List<Vector3>> roadBuckets = new();
-
-    public static void ComputePaths()
-    {
-        HighwayPath = SampleSpline(Highway, 14);
-        Follow(HighwayPath, 42, 98);               // samples 42-98 are the bridge: keep their heights
-        SummitPath = SampleSpline(Summit, 16);
-        SummitPath[0] = HighwayPath[^1];
-        Follow(SummitPath, -1, -1);
-        TrailPath = SampleSpline(Trail, 10);
-        Follow(TrailPath, -1, -1);
-        Roads = new[] { (SampleSpline(HighwayPath.ToArray(), 4), 18f), (SampleSpline(SummitPath.ToArray(), 4), 18f), (SampleSpline(TrailPath.ToArray(), 4), 10f) };
-    }
-
-    // Road heights: follow the land, smoothed, never steeper than 10 %. Start, samples a..b and (if at 0) the end stay put.
-    static void Follow(List<Vector3> p, int a, int b)
-    {
-        bool freeEnd = p == HighwayPath;
-        bool Pinned(int i) => i == 0 || (i == p.Count - 1 && !freeEnd) || (i >= a && i <= b);
-        for (int i = 0; i < p.Count; i++) if (!Pinned(i)) p[i] = new Vector3(p[i].x, Mathf.Max(1f, Island.Height(p[i].x, p[i].z)), p[i].z);
-        for (int n = 0; n < 40; n++)
-            for (int i = 1; i < p.Count; i++)
-                if (!Pinned(i)) p[i] = new Vector3(p[i].x, (p[i - 1].y + p[i].y + p[Mathf.Min(i + 1, p.Count - 1)].y) / 3f, p[i].z);
-        void Limit(int i, int j)
-        {
-            if (Pinned(i)) return;
-            float max = 0.1f * Vector2.Distance(new Vector2(p[i].x, p[i].z), new Vector2(p[j].x, p[j].z));
-            p[i] = new Vector3(p[i].x, Mathf.Clamp(p[i].y, p[j].y - max, p[j].y + max), p[i].z);
-        }
-        for (int n = 0; n < 3; n++)
-        {
-            for (int i = 1; i < p.Count; i++) Limit(i, i - 1);
-            for (int i = p.Count - 2; i >= 0; i--) Limit(i, i + 1);
-        }
-    }
-
-    // Far above the natural ground: built as a bridge instead of an embankment.
-    public static bool IsBridge(Vector3 p) => Island.Height(p.x, p.z) < p.y - 5f;
 
     public static bool Inside(Rect r, Vector3 p, float margin = 0f) =>
         p.x > r.xMin + margin && p.x < r.xMax - margin && p.z > r.yMin + margin && p.z < r.yMax - margin;
@@ -93,6 +36,17 @@ public static class Level
         return false;
     }
 
+    static readonly Dictionary<Vector2Int, List<(Road, Vector3)>> near = new(); // coarse road points in 64 m squares
+    public static bool OtherRoad(Road self, Vector3 p, float dist)
+    {
+        if (near.Count == 0) foreach (var r in Roads) foreach (var q in r.path) { var k = new Vector2Int(Mathf.FloorToInt(q.x / 64f), Mathf.FloorToInt(q.z / 64f)); if (!near.TryGetValue(k, out var l)) near[k] = l = new(); l.Add((r, q)); }
+        var c = new Vector2Int(Mathf.FloorToInt(p.x / 64f), Mathf.FloorToInt(p.z / 64f));
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (near.TryGetValue(c + new Vector2Int(x, z), out var l)) foreach (var (r, q) in l) if (r != self && (q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z) < dist * dist) return true;
+        return false;
+    }
+
+    public static readonly List<Material> LakeMats = new(); // DayNight keeps their sky colours up to date
+
     // Builds everything that is always loaded. Returns nothing; adds under root.
     public static void BuildStatic(Transform root, System.Func<Color, Material> mat)
     {
@@ -100,18 +54,31 @@ public static class Level
         Material asphalt = Res("AsphaltMat"), concrete = Res("ConcreteMat"), plaza = concrete;
         Material paint = mat(new Color(0.95f, 0.95f, 0.9f)), orange = mat(new Color(1f, 0.5f, 0.05f));
 
-        var land = Object.Instantiate(Resources.Load<GameObject>("Island"), root);
-        Island.Terrain = land.GetComponent<Terrain>();
-        land.GetComponent<TerrainCollider>().sharedMaterial = Surfaces.Grass;
+        WorldFile.Load(Resources.Load<TextAsset>("World").bytes, out Roads, out Lakes, out Spots, out int trap); TrapIndex = trap;
+        Island.Parts = new Terrain[2];
+        for (int i = 0; i < 2; i++)
+        {
+            var land = Object.Instantiate(Resources.Load<GameObject>("Island" + i), root);
+            Island.Parts[i] = land.GetComponent<Terrain>();
+            land.GetComponent<TerrainCollider>().sharedMaterial = Surfaces.Grass;
+        }
+        Island.Parts[0].SetNeighbors(null, Island.Parts[1], null, null); Island.Parts[1].SetNeighbors(null, null, null, Island.Parts[0]);
 
         var sea = GameObject.CreatePrimitive(PrimitiveType.Plane);
         sea.name = "Sea";
         Object.DestroyImmediate(sea.GetComponent<Collider>());
-        sea.transform.SetPositionAndRotation(new Vector3(1300f, Island.SeaY, 1000f), Quaternion.identity);
-        sea.transform.localScale = Vector3.one * 1600f;
+        sea.transform.SetPositionAndRotation(new Vector3(Island.Origin.x + Island.Size * 0.5f, Island.SeaY, Island.Origin.z + Island.Size), Quaternion.identity);
+        sea.transform.localScale = Vector3.one * 2400f;
         sea.GetComponent<Renderer>().sharedMaterial = Res("WaterMat");
         sea.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         sea.transform.SetParent(root);
+        foreach (var l in Lakes) // each lake: a flat sheet over its area; the water shader hides it where the depth map says land
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad); go.name = "Lake " + l.name; Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetPositionAndRotation(new Vector3(l.area.center.x, l.level, l.area.center.y), Quaternion.Euler(90f, 0f, 0f)); go.transform.localScale = new Vector3(l.area.width, l.area.height, 1f);
+            var m = new Material(Res("WaterMat")); m.SetFloat("_Lake", 1f); m.SetColor("_Shallow", l.color); m.SetColor("_Deep", l.color * 0.35f); LakeMats.Add(m);
+            go.GetComponent<Renderer>().sharedMaterial = m; go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; go.transform.SetParent(root);
+        }
 
         // City streets (N-S streets sit 1 cm lower than E-W ones so crossings don't flicker)
         var roads = new MeshBuilder();
@@ -133,23 +100,23 @@ public static class Level
             roads.Box(dc + new Vector3(i < 2 ? -hx : hx, 0.5f, i % 2 == 0 ? -hz : hz), new Vector3(0.7f, 1f, 0.7f), Quaternion.Euler(0, 45, 0), orange);
 
         // Roads: smooth ribbons that follow the land; walls and pillars where they cross water or valleys
-        ComputePaths();
         for (int r = 0; r < Roads.Length; r++)
         {
-            var (path, width) = Roads[r];
-            Ribbon(root, path, width, Res(r == 2 ? "DirtMat" : "RoadMat"), r == 2 ? Surfaces.Dirt : Surfaces.Asphalt);
-            if (r == 2) continue;
+            var road = Roads[r]; var path = road.path;
+            Ribbon(root, path, road.width, Res(road.dirt ? "DirtMat" : "RoadMat"), road.dirt ? Surfaces.Dirt : Surfaces.Asphalt, 0.02f + (Roads.Length - r) * 0.008f); // where two roads meet, the main one lies on top
             for (int i = 0; i < path.Count - 1; i++)
             {
+                if (!road.bridge[i] && !road.bridge[i + 1]) continue;
                 Vector3 a = path[i], b = path[i + 1], mid = (a + b) * 0.5f;
-                if (!IsBridge(mid)) continue;
                 Quaternion q = Quaternion.LookRotation(b - a);
                 float len = Vector3.Distance(a, b) + 0.3f;
                 roads.Box(mid + q * new Vector3(-9.3f, 0.35f, 0), new Vector3(0.5f, 1.2f, len), q, concrete, true);
                 roads.Box(mid + q * new Vector3(9.3f, 0.35f, 0), new Vector3(0.5f, 1.2f, len), q, concrete, true);
                 roads.Box(mid + q * new Vector3(0f, -0.75f, 0), new Vector3(18.6f, 1.2f, len), q, concrete);
-                float ground = Mathf.Max(Island.Height(mid.x, mid.z), -25f) - 2f;
-                if (i % 8 == 0) roads.Box(new Vector3(mid.x, (mid.y - 1f + ground) * 0.5f, mid.z), new Vector3(3f, mid.y - 1f - ground, 3f), Quaternion.Euler(0f, q.eulerAngles.y, 0f), concrete);
+                foreach (int end in new[] { road.bridge[i] ? 1 : -1, road.bridge[i + 1] ? 1 : -1 }) // wall ends: ramped down and turned out, so a car can't hit a blunt corner
+                    if (end < 0) { float s = road.bridge[i] ? 1f : -1f; foreach (float side in new[] { -1f, 1f }) roads.Box(mid + q * new Vector3(side * 10.1f, 0.1f, s * (len * 0.5f + 3.6f)), new Vector3(0.5f, 1.2f, 8f), q * Quaternion.Euler(s * 5f, s * side * 12f, 0f), concrete, true); }
+                float ground = Mathf.Max(Island.GroundY(mid), -25f) - 2f;
+                if (i % 8 == 0 && mid.y - ground > 4f) roads.Box(new Vector3(mid.x, (mid.y - 1f + ground) * 0.5f, mid.z), new Vector3(3f, mid.y - 1f - ground, 3f), Quaternion.Euler(0f, q.eulerAngles.y, 0f), concrete);
             }
         }
 
@@ -174,8 +141,8 @@ public static class Level
 
         // Road sample buckets for "keep scenery off the roads" checks
         roadBuckets.Clear();
-        foreach (var list in new[] { HighwayPath, TrailPath, SummitPath })
-            foreach (var s in list)
+        foreach (var road in Roads)
+            foreach (var s in road.coarse)
             {
                 Vector2Int t = TileStreamer.TileOf(s);
                 for (int dx = -1; dx <= 1; dx++)
@@ -189,7 +156,7 @@ public static class Level
     }
 
     // Road mesh in pieces of 48 samples (so far pieces are culled), with sloping shoulders and a smooth collider.
-    static void Ribbon(Transform root, List<Vector3> pts, float width, Material m, PhysicsMaterial surface)
+    static void Ribbon(Transform root, List<Vector3> pts, float width, Material m, PhysicsMaterial surface, float lift)
     {
         float along = 0f;
         for (int start = 0; start < pts.Count - 1; start += 48)
@@ -205,7 +172,7 @@ public static class Level
                 for (int s = 0; s < 4; s++)
                 {
                     float side = s < 2 ? -1f : 1f; bool edge = s == 0 || s == 3;
-                    v[i * 4 + s] = pts[k] + right * (side * (width * 0.5f + (edge ? 2.4f : 0f))) + Vector3.up * (edge ? -0.9f : 0.02f);
+                    v[i * 4 + s] = pts[k] + right * (side * (width * 0.5f + (edge ? 2.4f : 0f))) + Vector3.up * (edge ? -0.9f : lift);
                     nr[i * 4 + s] = edge ? (up + right * side * 0.4f).normalized : up;
                     uv[i * 4 + s] = new Vector2(s < 2 ? (edge ? 0.02f : 0f) : (edge ? 0.98f : 1f), along / 18f);
                 }

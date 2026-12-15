@@ -32,14 +32,16 @@ public static class NzMap
         new() { name = "Queenstown", lat = -45.05, lon = 168.66, at = new(60, 7150), scale = 24, drop = 8.5f, full = 520, fade = 700, lakeLat = -45.06, lakeLon = 168.63 },
         new() { name = "Milford", lat = -44.64, lon = 167.90, at = new(1150, 6650), scale = 18, drop = 8.5f, full = 560, fade = 760, fjord = true },
     };
-    public class Lake { public string name; public float level; public Rect area; public Color color; }
     public static readonly List<Lake> Lakes = new(); // water id = index + 2 (0 land, 1 sea)
     static readonly (string name, Vector2 at, Vector2 r, float turn)[] MadeLakes = { ("Pukaki", new(-290, 6380), new(115, 280), 30f), ("Tekapo", new(-560, 5760), new(85, 190), 12f) };
+
+    static readonly Vector2[] Sound = { new(985, 6735), new(1150, 6650), new(1480, 6600), new(1760, 6555), new(2200, 6500) };
 
     public static float[,] Height;  // natural land, metres [z, x]
     public static byte[,] Water;    // coast grid [z, x]
     static byte[,] nearest;         // water body closest to each land cell
     static float[,] shore;          // metres to the waterline, + on land
+    static float[,] toSea, toLake; static byte[,] lakeBy; // the same, sea and lakes apart
     static int bx, by, bw, bh; static float[] e7, soft, wide; static readonly Dictionary<long, float[]> tiles = new();
 
     // ---- real data ----
@@ -139,14 +141,16 @@ public static class NzMap
         double ss = -(lat + 36.85) * 111.2, ww = -(lon - 174.76) * 83.37;
         return new Vector2(500f + (float)(ww * Cos - ss * Sin) * 6.4f, Piece((float)(ss * Cos + ww * Sin), false));
     }
-    public static float Weight(Lens l, float x, float z) => S(l.fade, l.full, Vector2.Distance(l.at, new Vector2(x, z)));
+    public static float Weight(Lens l, float x, float z) => S(l.fade, l.full, Vector2.Distance(l.at, new Vector2(x, z)) + (Fbm(x, z, 300f, 3) - 0.5f) * 420f * S(0f, l.full, Vector2.Distance(l.at, new Vector2(x, z)))); // ragged edge, so places don't look cut out with a compass
     public static float S(float a, float b, float v) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a, b, v));
     public static float Fbm(float x, float z, float size, int oct) => Island.Fbm(x / size, z / size, oct);
 
     // ---- build ----
     public static void Build()
     {
-        Load(); FindLakes(); Coast();
+        Load();
+        foreach (var (n, a, b) in new[] { ("Milford Sound", -44.64, 167.90), ("Wellington harbour", -41.27, 174.85), ("Queenstown town", -45.03, 168.66) }) Debug.Log($"[NZ] {n}: {Fine(a, b):0.0} m, at {Place(a, b)}");
+        FindLakes(); Coast();
         Height = new float[H, W];
         Parallel.For(0, H, z => { for (int x = 0; x < W; x++) Height[z, x] = Final(Island.Origin.x + x * Step, Island.Origin.z + z * Step); });
     }
@@ -189,8 +193,14 @@ public static class NzMap
                 float jx = x + (Fbm(x, z, 60f, 3) - 0.5f) * 46f, jz = z + (Fbm(x + 900f, z, 60f, 3) - 0.5f) * 46f; // ragged detail on the small-scale coast
                 foreach (var l in Lenses) { float w = Weight(l, x, z); if (w <= 0f) continue; Real(l, x, z, out double a, out double b); e += w * (Fine(a, b, 30f) - 0.5f); sum += w; }
                 if (sum < 1f) { Real(jx, jz, out double a, out double b); e += (1f - sum) * (Low(e7, a, b, 30f) - 0.5f); } else e /= sum;
-                if (x > -60f && x < 1060f && z > -156f && z < 1060f) e = 1f;                  // the city stands on land
-                else if (x > -260f && x < 1260f && z <= -156f && z > -700f) e = -1f;          // its harbour is open water
+                float bay = (Fbm(x, z, 210f, 3) - 0.5f) * 260f;
+                if (x > -60f && x < 1220f + bay && z > -156f && z < 1130f + bay * 0.6f) e = 1f;           // the city stands on land, with a ragged coast and the surf beaches west of it
+                else if (x > -230f + bay * 0.4f && x < 1290f + bay && z <= -156f && z > -700f + bay) e = -1f; // its harbour is open water
+                for (int k = 1; k < Sound.Length; k++) // Milford Sound, from the village out to the Tasman Sea
+                {
+                    Vector2 a = Sound[k - 1], ab = Sound[k] - a, p = new(x, z); float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+                    if (Vector2.Distance(p, a + ab * t) < 62f + 12f * k + bay * 0.22f) e = -1f;
+                }
                 wet[j, i] = e < 0f;
             }
         });
@@ -207,16 +217,20 @@ public static class NzMap
         }
         foreach (var m in MadeLakes)
         {
-            byte me = id++; float ca = Mathf.Cos(m.turn * Mathf.Deg2Rad), sa = Mathf.Sin(m.turn * Mathf.Deg2Rad), sum = 0f; int n = 0;
+            byte me = id++; float ca = Mathf.Cos(m.turn * Mathf.Deg2Rad), sa = Mathf.Sin(m.turn * Mathf.Deg2Rad); var rim = new List<float>();
             for (int j = 0; j < GH; j++)
                 for (int i = 0; i < GW; i++)
                 {
                     float x = Island.Origin.x + (i + 0.5f) * Cell, z = Island.Origin.z + (j + 0.5f) * Cell, dx = x - m.at.x, dz = z - m.at.y;
                     float u = (dx * ca + dz * sa) / m.r.x, v = (-dx * sa + dz * ca) / m.r.y;
-                    if (Mathf.Sqrt(u * u + v * v) + (Fbm(x, z, 110f, 3) - 0.5f) * 0.9f < 1f) { Water[j, i] = me; sum += Natural(x, z); n++; }
+                    if (Mathf.Sqrt(u * u + v * v) + (Fbm(x, z, 110f, 3) - 0.5f) * 0.9f < 1f) { Water[j, i] = me; rim.Add(Natural(x, z)); }
                 }
-            Lakes[me - 2].level = sum / Mathf.Max(1, n) - 3f;
+            rim.Sort(); Lakes[me - 2].level = rim[rim.Count / 4];
         }
+        // Keep dry land between the lakes and the sea
+        lakeBy = new byte[GH, GW]; toLake = Spread(v => v > 1, lakeBy);
+        for (int j = 0; j < GH; j++) for (int i = 0; i < GW; i++) if (Water[j, i] == 1 && toLake[j, i] < 150f) Water[j, i] = 0;
+        toSea = Spread(v => v == 1, new byte[GH, GW]);
         // Distance to the waterline, and which water it is (two-pass chamfer)
         var dist = new float[GH, GW];
         for (int pass = 0; pass < 2; pass++)
@@ -241,6 +255,19 @@ public static class NzMap
         }
     }
 
+    static float[,] Spread(System.Func<byte, bool> from, byte[,] which) // metres to the nearest such water, and which one
+    {
+        var d = new float[GH, GW]; for (int j = 0; j < GH; j++) for (int i = 0; i < GW; i++) { bool on = from(Water[j, i]); d[j, i] = on ? 0f : 1e5f; which[j, i] = on ? Water[j, i] : (byte)0; }
+        void Try(int j, int i, int dj, int di, float c)
+        {
+            int a = j + dj, b = i + di; if (a < 0 || b < 0 || a >= GH || b >= GW || d[a, b] + c * Cell >= d[j, i]) return;
+            d[j, i] = d[a, b] + c * Cell; which[j, i] = which[a, b];
+        }
+        for (int j = 0; j < GH; j++) for (int i = 0; i < GW; i++) { Try(j, i, 0, -1, 1f); Try(j, i, -1, 0, 1f); Try(j, i, -1, -1, 1.414f); Try(j, i, -1, 1, 1.414f); }
+        for (int j = GH - 1; j >= 0; j--) for (int i = GW - 1; i >= 0; i--) { Try(j, i, 0, 1, 1f); Try(j, i, 1, 0, 1f); Try(j, i, 1, 1, 1.414f); Try(j, i, 1, -1, 1.414f); }
+        return d;
+    }
+
     static void Flood(bool[,] wet, bool value, int _, System.Action<List<(int, int)>, bool> found)
     {
         var seen = new bool[GH, GW]; var todo = new Stack<(int, int)>();
@@ -259,12 +286,13 @@ public static class NzMap
             }
     }
 
-    public static float Shore(float x, float z) // metres to the waterline, + on land
+    static float Read(float[,] g, float x, float z)
     {
         float u = Mathf.Clamp((x - Island.Origin.x) / Cell - 0.5f, 0f, GW - 1.01f), v = Mathf.Clamp((z - Island.Origin.z) / Cell - 0.5f, 0f, GH - 1.01f);
         int i = (int)u, j = (int)v; u -= i; v -= j;
-        return Mathf.Lerp(Mathf.Lerp(shore[j, i], shore[j, i + 1], u), Mathf.Lerp(shore[j + 1, i], shore[j + 1, i + 1], u), v);
+        return Mathf.Lerp(Mathf.Lerp(g[j, i], g[j, i + 1], u), Mathf.Lerp(g[j + 1, i], g[j + 1, i + 1], u), v);
     }
+    public static float Shore(float x, float z) => Read(shore, x, z); // metres to the waterline, + on land
     static (int j, int i) At(float x, float z) => (Mathf.Clamp((int)((z - Island.Origin.z) / Cell), 0, GH - 1), Mathf.Clamp((int)((x - Island.Origin.x) / Cell), 0, GW - 1));
     public static int WaterAt(float x, float z) { var (j, i) = At(x, z); return Water[j, i]; }
     public static int NearWater(float x, float z) { var (j, i) = At(x, z); return nearest[j, i]; }
@@ -291,12 +319,14 @@ public static class NzMap
     {
         float d = Shore(x, z), h = Natural(x, z); int id = NearWater(x, z); float lv = Level(id), fjord = 0f;
         foreach (var l in Lenses) if (l.fjord) fjord = Weight(l, x, z);
-        float cliff = id == 1 ? Mathf.Max(fjord, S(0.52f, 0.66f, Fbm(x + 4000f, z, 260f, 2))) : Mathf.Max(fjord, 0.35f); // where the land meets water steeply
         if (d <= 0f) h = lv - Mathf.Min(id == 1 ? 26f : 13f, -d * Mathf.Lerp(0.085f, 0.5f, fjord) + d * d * 0.0004f);
         else
         {
-            h = Mathf.Min(h, lv + d * Mathf.Lerp(0.085f, 0.9f, cliff) + Mathf.Max(0f, d - 24f) * Mathf.Lerp(0.55f, 2.2f, cliff));
-            h = Mathf.Max(h, lv + Mathf.Min(d * 0.05f, 2.4f));
+            float Cap(float level, float far, float cliff) => level + far * Mathf.Lerp(0.085f, 0.9f, cliff) + Mathf.Max(0f, far - 24f) * Mathf.Lerp(0.55f, 2.2f, cliff); // how fast land may rise from water
+            var (j, i) = At(x, z); float lake = Read(toLake, x, z), lakeLevel = Level(lakeBy[j, i]);
+            h = Mathf.Min(h, Cap(Island.SeaY, Read(toSea, x, z), Mathf.Max(fjord, S(0.52f, 0.66f, Fbm(x + 4000f, z, 260f, 2)))));
+            h = Mathf.Max(h, Island.SeaY + Mathf.Min(d * 0.05f, 2.4f));
+            if (lakeBy[j, i] > 1) h = Mathf.Max(Mathf.Min(h, Cap(lakeLevel, lake, 0.35f)), lakeLevel + Mathf.Min(lake * 0.05f, 2.4f) - Mathf.Max(0f, lake - 45f) * 0.42f); // banks hold the lake in
         }
         // The city and its quay: flat, with a wall into the harbour
         if (x > -230f && x < 1230f && z < -156f) h = Mathf.Lerp(h, Mathf.Min(h, -13f), S(-230f, -60f, x) * S(1230f, 1060f, x) * S(-156f, -162f, z));
@@ -305,7 +335,7 @@ public static class NzMap
     }
 
     // Quick look at the whole map, north up
-    public static void Preview(string file, System.Action<Color[], int, int> draw = null)
+    public static void Preview(string file)
     {
         const int w = 820, h = 1640; var px = new Color[w * h];
         float At(float x, float z) => Height[Mathf.Clamp((int)(z / Step), 0, H - 1), Mathf.Clamp((int)(x / Step), 0, W - 1)];
@@ -319,7 +349,13 @@ public static class NzMap
                     : Color.Lerp(Color.Lerp(new Color(0.4f, 0.6f, 0.3f), new Color(0.55f, 0.48f, 0.35f), e / 90f), Color.white, (e - 120f) / 110f) * s;
                 c.a = 1f; px[y * w + x] = c;
             }
-        draw?.Invoke(px, w, h);
+        foreach (var r in global::Level.Roads ?? new Road[0])
+            for (int i = 0; i < r.path.Count; i++)
+                for (int d = 0; d < 9; d++)
+                {
+                    int x = (int)((1f - (r.path[i].x - Island.Origin.x) / Island.Size) * w) + d % 3 - 1, y = h - 1 - (int)((r.path[i].z - Island.Origin.z) / Island.Length * h) + d / 3 - 1;
+                    if (x >= 0 && y >= 0 && x < w && y < h) px[y * w + x] = r.bridge[i] ? Color.magenta : r.dirt ? new Color(1f, 0.6f, 0.2f) : Color.red;
+                }
         var t = new Texture2D(w, h); t.SetPixels(px); Directory.CreateDirectory("Logs"); File.WriteAllBytes(file, t.EncodeToPNG()); Object.DestroyImmediate(t);
     }
 }

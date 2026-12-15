@@ -33,6 +33,6 @@ Material:
     - _Through: 0.5
     - _Vary: 0.35
     m_Colors:
-    - _BaseColor: {r: 0.8, g: 0.95, b: 0.75, a: 1}
+    - _BaseColor: {r: 0.72, g: 0.74, b: 0.62, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

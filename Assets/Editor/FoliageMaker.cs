@@ -230,16 +230,16 @@ public static class FoliageMaker
 
     static Vector3 Dir3() { Vector3 d; do d = new Vector3(R(-1, 1), R(-1, 1), R(-1, 1)); while (d.sqrMagnitude > 1f || d.sqrMagnitude < 0.01f); return d.normalized; }
 
-    static Mesh Palm(int lod)
+    static Mesh TreeFern(int lod) // ponga: short straight trunk, wide flat crown of arching fronds
     {
         rng = new System.Random(7);
-        var m = new M(); int segs = new[] { 7, 4, 3 }[lod]; var pts = new Vector3[segs]; const float h = 8.5f;
-        for (int i = 0; i < segs; i++) { float t = i / (segs - 1f); pts[i] = new Vector3(1.7f * t * t, h * t, 0f); }
-        m.Tube(pts, 0.28f, 0.15f, new[] { 8, 5, 3 }[lod], 0.6f);
-        int fronds = new[] { 17, 11, 7 }[lod], s = new[] { 6, 3, 2 }[lod]; Vector3 top = pts[^1];
+        var m = new M(); int segs = new[] { 7, 4, 3 }[lod]; var pts = new Vector3[segs]; const float h = 4.6f;
+        for (int i = 0; i < segs; i++) { float t = i / (segs - 1f); pts[i] = new Vector3(0.3f * t * t, h * t, 0f); }
+        m.Tube(pts, 0.24f, 0.17f, new[] { 8, 5, 3 }[lod], 0.6f);
+        int fronds = new[] { 20, 12, 8 }[lod], s = new[] { 6, 3, 2 }[lod]; Vector3 top = pts[^1];
         for (int f = 0; f < fronds; f++)
         {
-            float a = f * 2.4f, lift = Mathf.Lerp(1.15f, -0.35f, f / (float)fronds), len = R(3.6f, 4.4f), w = lod == 0 ? 0.75f : 1f;
+            float a = f * 2.4f, lift = Mathf.Lerp(0.95f, 0.25f, f / (float)fronds), len = R(3.3f, 4f), w = lod == 0 ? 0.62f : 0.85f;
             Vector3 o = new(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new(-o.z, 0f, o.x); int b = m.Count;
             for (int i = 0; i <= s; i++)
             {
@@ -251,7 +251,7 @@ public static class FoliageMaker
             }
             for (int i = 0; i < s; i++) { int k = b + i * 3; m.Quad(1, k, k + 1, k + 4, k + 3); m.Quad(1, k + 1, k + 2, k + 5, k + 4); }
         }
-        return m.Save("Palm_" + lod);
+        return m.Save("TreeFern_" + lod);
     }
 
     static Mesh Pine(int lod)
@@ -285,6 +285,56 @@ public static class FoliageMaker
             m.Card(p, r * s, Vector3.Cross(r, f) * s, o + Vector3.up * 0.6f, 0.2f, Mathf.Lerp(0.55f, 1.05f, p.y));
         }
         return m.Save("Bush_" + lod);
+    }
+
+    static Mesh Cabbage(int lod) // ti kouka: thin trunk that forks, a ball of sword leaves on every branch
+    {
+        rng = new System.Random(31);
+        var m = new M(); int heads = 4, cards = new[] { 12, 6, 3 }[lod]; float s = new[] { 1.1f, 1.25f, 1.45f }[lod]; Vector3 fork = Vector3.up * 3.6f;
+        m.Tube(new[] { Vector3.zero, new Vector3(0.1f, 1.8f, 0f), fork }, 0.22f, 0.15f, new[] { 7, 5, 3 }[lod], 0.1f);
+        for (int b = 0; b < heads; b++)
+        {
+            float a = b * 1.9f, up = R(1.2f, 2.4f); Vector3 top = fork + new Vector3(Mathf.Cos(a) * (b == 0 ? 0.2f : 1.2f), b == 0 ? 2.8f : up, Mathf.Sin(a) * (b == 0 ? 0.2f : 1.2f));
+            if (lod < 2) m.Tube(new[] { fork - Vector3.up * 0.1f, (fork + top) * 0.5f, top }, 0.12f, 0.08f, 4, 0.2f);
+            for (int i = 0; i < cards; i++) { Vector3 o = Dir3(); if (o.y < -0.5f) o.y *= -1f; Vector3 side = Vector3.Cross(o, Dir3()).normalized; m.Card(top + o * s * 0.72f, side * s * 0.8f, o * s * 0.78f, o + Vector3.up * 0.4f, 0.5f, Mathf.Lerp(0.7f, 1.2f, o.y * 0.5f + 0.5f)); }
+        }
+        return m.Save("Cabbage_" + lod);
+    }
+
+    static Texture2D Lupins() // spikes of purple, pink and white flowers over green leaves
+    {
+        Color green = new(0.28f, 0.42f, 0.2f); var c = new Canvas(512, green);
+        for (int i = 0; i < 46; i++) { float x = R(0.05f, 0.95f); c.Blade(new Vector2(x, 0f), new Vector2(x + R(-0.12f, 0.12f), R(0.2f, 0.45f)), Vector2.zero, R(0.01f, 0.018f), Vary(green)); }
+        Color[] petals = { new(0.42f, 0.26f, 0.72f), new(0.85f, 0.36f, 0.6f), new(0.35f, 0.4f, 0.85f), new(0.93f, 0.8f, 0.9f), new(0.6f, 0.25f, 0.65f) };
+        for (int i = 0; i < 11; i++)
+        {
+            float x = 0.07f + i * 0.086f, h = R(0.62f, 0.96f); Color p = petals[rng.Next(petals.Length)]; c.Blade(new Vector2(x, 0f), new Vector2(x, h), Vector2.zero, 0.007f, green);
+            for (float y = h * 0.42f; y < h; y += 0.016f) { float w = 0.036f * Mathf.Clamp01((h - y) * 6f + 0.15f); for (int s = -1; s <= 1; s++) c.Blade(new Vector2(x, y), new Vector2(x + s * w, y + 0.018f), Vector2.zero, 0.0095f, Vary(p) * Mathf.Lerp(0.8f, 1.15f, (y - h * 0.4f) * 2f)); }
+        }
+        return c.Save("Lupins.png");
+    }
+
+    static Texture2D Flowers(string leaves) // the leaf picture with red pohutukawa brushes over it
+    {
+        var src = Read(Dir + leaves); var c = new Canvas(512, new Color(0.3f, 0.2f, 0.12f)); System.Array.Copy(src.GetPixels(), c.px, c.px.Length); Object.DestroyImmediate(src);
+        for (int i = 0; i < 46; i++)
+        {
+            float a = R(0f, 6.28f), r = Mathf.Sqrt(R(0f, 1f)) * 0.4f; var at = new Vector2(0.5f + Mathf.Cos(a) * r, 0.5f + Mathf.Sin(a) * r); Color red = Color.Lerp(new Color(0.75f, 0.06f, 0.07f), new Color(0.93f, 0.16f, 0.12f), R(0f, 1f));
+            for (int k = 0; k < 26; k++) { float b = k * 0.2417f; c.Blade(at, at + new Vector2(Mathf.Cos(b), Mathf.Sin(b)) * R(0.028f, 0.05f), Vector2.zero, 0.0045f, red * R(0.75f, 1.15f)); }
+        }
+        return c.Save("Pohutukawa.png");
+    }
+
+    static Mesh Fern() // low ring of fronds for the forest floor
+    {
+        rng = new System.Random(15); var m = new M();
+        for (int f = 0; f < 6; f++)
+        {
+            float a = f * 1.047f + R(-0.2f, 0.2f), len = R(0.8f, 1.15f); Vector3 o = new(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new Vector3(-o.z, 0f, o.x) * 0.26f; int b = m.Count;
+            for (int i = 0; i < 3; i++) { float t = i / 2f; Vector3 p = o * (len * t) + Vector3.up * (len * (0.95f * t - 0.6f * t * t)); m.Vert(p - side, Vector3.up, new Vector2(0f, t), t * 0.4f, 0.5f + 0.5f * t); m.Vert(p + side, Vector3.up, new Vector2(1f, t), t * 0.4f, 0.5f + 0.5f * t); }
+            m.Quad(1, b, b + 1, b + 3, b + 2); m.Quad(1, b + 2, b + 3, b + 5, b + 4);
+        }
+        return m.Save("FernClump");
     }
 
     static Mesh GrassClump()
@@ -348,7 +398,8 @@ public static class FoliageMaker
         return p;
     }
 
-    // Order matters: IslandBaker refers to trees by index. Last entry is the grass clump (terrain detail).
+    public const int Trees = 9; // then four kinds of ground cover
+    // Order matters: IslandBaker refers to plants by index.
     public static GameObject[] MakeAll()
     {
         Directory.CreateDirectory(Dir); rng = new System.Random(1);
@@ -357,7 +408,7 @@ public static class FoliageMaker
         Texture2D leafT = LeafCluster();
         Material leaf = Mat("Leaf", leafT, Color.white, 0.7f, 0.6f), bushM = Mat("BushLeaf", leafT, new Color(0.85f, 0.95f, 0.75f), 0.5f, 0.6f);
         Material frond = Mat("FrondMat", Frond(), new Color(1.15f, 1.15f, 1f), 0.8f, 0.35f), needle = Mat("Needle", Needles(), new Color(1.1f, 1.15f, 1.05f), 0.3f, 0.35f);
-        Material grass = Mat("GrassMat", Grass(), new Color(0.8f, 0.95f, 0.75f), 0.5f, 0.35f, 0.35f);
+        Material grass = Mat("GrassMat", Grass(), new Color(0.72f, 0.74f, 0.62f), 0.5f, 0.35f, 0.35f);
         string rp = Dir + "RockMat.mat"; var rock = AssetDatabase.LoadAssetAtPath<Material>(rp);
         if (!rock) { rock = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(rock, rp); }
         rock.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "Rock030_1K-JPG_Color.jpg"));
@@ -365,17 +416,28 @@ public static class FoliageMaker
         rock.EnableKeyword("_NORMALMAP"); rock.SetFloat("_Smoothness", 0.1f); rock.enableInstancing = true; EditorUtility.SetDirty(rock);
 
         float[] h3 = { 0.22f, 0.09f, 0.012f };
-        var clump = new GameObject("GrassClump"); clump.AddComponent<MeshFilter>().sharedMesh = GrassClump(); clump.AddComponent<MeshRenderer>().sharedMaterial = grass;
-        var clumpP = PrefabUtility.SaveAsPrefabAsset(clump, Dir + "GrassClump.prefab"); Object.DestroyImmediate(clump);
+        Material native = Mat("NativeLeaf", leafT, new Color(0.62f, 0.74f, 0.58f), 0.5f, 0.55f), red = Mat("PohutukawaLeaf", Flowers("Leaves.png"), new Color(0.82f, 0.85f, 0.72f), 0.5f, 0.3f), gold = Mat("PoplarLeaf", leafT, new Color(2.1f, 1.45f, 0.3f), 0.9f, 0.3f);
+        Material sword = Mat("CabbageLeaf", AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "Grass.png"), new Color(0.75f, 0.95f, 0.65f), 0.5f, 0.3f, 0.35f), tussock = Mat("TussockMat", AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "Grass.png"), new Color(1.65f, 1.08f, 0.85f), 0.7f, 0.25f, 0.35f);
+        Material lupin = Mat("LupinMat", Lupins(), Color.white, 0.6f, 0.15f, 0.35f), fern = Mat("FernMat", AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "Frond.png"), new Color(0.75f, 0.95f, 0.6f), 0.6f, 0.4f);
+        Mesh tuft = GrassClump();
+        GameObject Cover(string name, Mesh mesh, Material m)
+        {
+            var go = new GameObject(name); go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var p = PrefabUtility.SaveAsPrefabAsset(go, Dir + name + ".prefab"); Object.DestroyImmediate(go); return p;
+        }
+        Mesh[] round = { Broadleaf(0, 0), Broadleaf(1, 0), Broadleaf(2, 0) }, tall = { Broadleaf(0, 1), Broadleaf(1, 1), Broadleaf(2, 1) };
         return new[]
         {
-            Prefab("Palm", new[] { Palm(0), Palm(1), Palm(2) }, new[] { palmBark, frond }, h3, 0.3f),
-            Prefab("Broadleaf0", new[] { Broadleaf(0, 0), Broadleaf(1, 0), Broadleaf(2, 0) }, new[] { barkM, leaf }, h3, 0.4f),
-            Prefab("Broadleaf1", new[] { Broadleaf(0, 1), Broadleaf(1, 1), Broadleaf(2, 1) }, new[] { barkM, leaf }, h3, 0.4f),
+            Prefab("TreeFern", new[] { TreeFern(0), TreeFern(1), TreeFern(2) }, new[] { palmBark, frond }, h3, 0.3f),
+            Prefab("Broadleaf0", round, new[] { barkM, native }, h3, 0.4f),
+            Prefab("Broadleaf1", tall, new[] { barkM, native }, h3, 0.4f),
             Prefab("Pine", new[] { Pine(0), Pine(1), Pine(2) }, new[] { barkM, needle }, h3, 0.35f),
             Prefab("Bush", new[] { Bush(0), Bush(1) }, new[] { bushM }, new[] { 0.06f, 0.015f }, 0f),
             Prefab("Rock", new[] { Rock() }, new[] { rock }, new[] { 0.015f }, 0f),
-            clumpP,
+            Prefab("Pohutukawa", round, new[] { barkM, red }, h3, 0.4f),
+            Prefab("Poplar", tall, new[] { barkM, gold }, h3, 0.4f),
+            Prefab("CabbageTree", new[] { Cabbage(0), Cabbage(1), Cabbage(2) }, new[] { palmBark, sword }, h3, 0.25f),
+            Cover("GrassClump", tuft, grass), Cover("Tussock", tuft, tussock), Cover("Lupin", tuft, lupin), Cover("Fern", Fern(), fern),
         };
     }
 }

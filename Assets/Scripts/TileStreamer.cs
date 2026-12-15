@@ -16,7 +16,7 @@ public class TileStreamer : MonoBehaviour
     readonly Dictionary<Vector2Int, GameObject> loaded = new();
     readonly List<Vector2Int> wanted = new();
     Material[] buildingMats;
-    Material roofMat, lampMat, roofRed, pavement, paint, poolMat, pool;
+    Material roofMat, lampMat, pavement, paint, pool;
     readonly Dictionary<Vector2Int, GameObject> farCity = new(); // plain buildings shown where the detailed tile is not loaded
     public Material[] Facades => buildingMats; // lit windows at night (DayNight)
 
@@ -38,10 +38,8 @@ public class TileStreamer : MonoBehaviour
         paint = mat(new Color(0.95f, 0.95f, 0.9f));
         roofMat = mat(new Color(0.35f, 0.36f, 0.4f));
         lampMat = mat(new Color(0.25f, 0.25f, 0.27f));
-        poolMat = mat(new Color(0.1f, 0.62f, 0.72f));
         pool = Resources.Load<Material>("PoolMat");
         BuildFarCity();
-        roofRed = mat(new Color(0.7f, 0.3f, 0.22f));
     }
 
     void BuildFarCity()
@@ -115,22 +113,8 @@ public class TileStreamer : MonoBehaviour
 
     GameObject BuildTile(Vector2Int tile)
     {
-        var rng = new System.Random(tile.x * 73856093 ^ tile.y * 19349663);
         var mb = new MeshBuilder();
-        Vector3 min = new(tile.x * Size, 0f, tile.y * Size);
-
         foreach (var (bx, bz) in Blocks(tile)) CityBlock(mb, bx, bz, false);
-
-        // Countryside: villas on gentle ground near the coast (trees and grass are part of the terrain)
-        int houses = Mathf.RoundToInt(4 * density);
-        for (int n = 0; n < houses; n++)
-        {
-            var p = min + new Vector3(Rand(rng, 0, Size), 0f, Rand(rng, 0, Size));
-            p.y = Island.GroundY(p);
-            if (p.y < 3f || p.y > 70f || Level.Inside(Level.City, p, -30f) || Level.Inside(Level.Harbour, p, -40f) || Level.NearRoad(p, 24f)) continue;
-            if (Mathf.Abs(Island.GroundY(p + Vector3.right * 8f) - Island.GroundY(p - Vector3.right * 8f)) + Mathf.Abs(Island.GroundY(p + Vector3.forward * 8f) - Island.GroundY(p - Vector3.forward * 8f)) > 5f) continue;
-            House(mb, rng, p);
-        }
 
         return mb.Build($"Tile {tile.x},{tile.y}", transform);
     }
@@ -207,18 +191,5 @@ public class TileStreamer : MonoBehaviour
         mb.Box(at + Vector3.up * (y + h + 0.25f), new Vector3(w + 0.5f, 0.5f, d + 0.5f), Quaternion.identity, pavement); // roof edge
     }
 
-    // Modern villa: two white volumes with big windows, overhanging roofs, terrace and pool
-    void House(MeshBuilder mb, System.Random rng, Vector3 p)
-    {
-        Quaternion r = Quaternion.Euler(0f, Rand(rng, 0f, 360f), 0f);
-        float w = Rand(rng, 12f, 16f), d = Rand(rng, 8f, 10f); Material m = buildingMats[5 + rng.Next(4)];
-        bool red = rng.Next(3) == 0; Material roof = red ? roofRed : roofMat;
-        mb.Box(p + Vector3.down * 1.3f, new Vector3(w + 12f, 3.2f, d + 12f), r, pavement, true, Surfaces.Asphalt); // terrace, buried on slopes
-        mb.Box(p + r * new Vector3(0f, 2.3f, 0f), new Vector3(w, 4f, d), r, m, true, null, true);
-        mb.Box(p + r * new Vector3(0f, 4.45f, 0f), new Vector3(w + 1.6f, 0.35f, d + 1.6f), r, roof);
-        mb.Box(p + r * new Vector3(-w * 0.2f, 6.6f, -d * 0.1f), new Vector3(w * 0.55f, 4f, d * 0.75f), r, m, true, null, true);
-        mb.Box(p + r * new Vector3(-w * 0.2f, 8.75f, -d * 0.1f), new Vector3(w * 0.55f + 1.6f, 0.35f, d * 0.75f + 1.6f), r, roof);
-        mb.Box(p + r * new Vector3(w * 0.15f, 0.32f, d * 0.5f + 3.2f), new Vector3(8f, 0.06f, 3.6f), r, poolMat);
-    }
     static float Rand(System.Random r, float a, float b) => a + (float)r.NextDouble() * (b - a);
 }

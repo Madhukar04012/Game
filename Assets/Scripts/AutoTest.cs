@@ -83,17 +83,12 @@ public class AutoTest : MonoBehaviour
             (Level.SpawnPos, Vector3.forward, "spawn"),
             (new Vector3(500f, 0.6f, 410f), Vector3.forward, "downtown"),
             (new Vector3(200f, 0.6f, -140f), Vector3.forward, "driftzone"),
-            (Level.TrailPath[10] + Vector3.up * 0.6f, new Vector3(-0.6f, 0f, 1f), "trail"),
+            (Level.Roads[^1].coarse[10] + Vector3.up * 0.6f, Level.Roads[^1].coarse[11] - Level.Roads[^1].coarse[10], "trail"),
             (new Vector3(200f, 0.6f, 900f), Vector3.right, null),
         };
-        for (int k = 0; k < path.Count - 1; k += 8)
-        {
-            Vector3 d = path[k + 1] - path[k];
-            bool bridge = Level.IsBridge(path[k]);
-            stops.Add((path[k] + Vector3.up * 0.6f, new Vector3(d.x, 0f, d.z), bridge && !stops.Exists(x => x.shot == "bridge") ? "bridge" : null));
-        }
-        path = Level.SummitPath;
-        for (int k = 4; k < path.Count - 1; k += 12) stops.Add((path[k] + Vector3.up * 0.6f, new Vector3(path[k + 1].x - path[k].x, 0f, path[k + 1].z - path[k].z), k == 64 || k == 112 ? "summit" + k : null));
+        foreach (var r in Level.Roads) // every highway, a stop about every 400 m
+            for (int k = 6; k < r.coarse.Count - 1; k += 22)
+                stops.Add((r.coarse[k] + Vector3.up * 0.6f, new Vector3(r.coarse[k + 1].x - r.coarse[k].x, 0f, r.coarse[k + 1].z - r.coarse[k].z), null));
         foreach (Tier tier in new[] { Tier.High, Tier.Lite })
         {
             tiers.SetManual(tier);
@@ -220,38 +215,35 @@ public class AutoTest : MonoBehaviour
         var cam = Camera.main; cam.GetComponent<ChaseCamera>().enabled = false;
         foreach (var c in FindObjectsByType<Canvas>()) c.enabled = false;
         w.DayNight.dayLengthSec = 1e9f;
-        var hp = Level.HighwayPath; var sp = Level.SummitPath;
-        Vector3 Off(System.Collections.Generic.List<Vector3> p, int i, float side, float up, float back) { Vector3 d = (p[i + 1] - p[i]).normalized; return p[i] - d * back + Vector3.Cross(Vector3.up, d) * side + Vector3.up * up; }
-        // Walk out from the island's middle to the waterline in the south-east
-        Vector3 shore = new(2300f, 0f, 500f), outward = new Vector3(0.95f, 0f, -0.3f);
-        while (Island.GroundY(shore) > Island.SeaY + 0.3f) shore += outward;
-        Vector3 along = Vector3.Cross(Vector3.up, outward);
-        var shots = new (string name, Vector3 cam, Vector3 look, int car, bool summit, float time)[]
+        Vector3 Pt(Road r, float at) => r.path[Mathf.Clamp((int)(at * r.path.Count), 2, r.path.Count - 8)];
+        // Beside the car on a named road, looking along it: at = 0..1 along the road
+        (string, Vector3, Vector3, Road, float, float) Drive(string name, string road, float at, float time, float side = 4f, float up = 2.1f, float back = 8.5f, bool turn = false)
         {
-            ("aerial", new Vector3(1300f, 700f, -1500f), new Vector3(1300f, 0f, 900f), -1, false, 0.45f),
-            ("mountains", new Vector3(300f, 260f, 900f), new Vector3(1500f, 150f, 2300f), -1, false, 0.4f),
-            ("beach", shore - outward * 22f + Vector3.up * 4f, shore + along * 90f + outward * 8f, -1, false, 0.42f),
-            ("coastroad", Off(hp, 115, 5f, 2.2f, 9f), hp[117] + Vector3.up, 115, false, 0.44f),
-            ("forestroad", Off(hp, 20, 4f, 2f, 9f), hp[22] + Vector3.up, 20, false, 0.4f),
-            ("summit", Off(sp, 70, 5f, 2.4f, 9f), sp[72] + Vector3.up, 70, true, 0.42f),
-            ("sunset", Off(sp, 100, -6f, 3f, 10f), sp[102] + Vector3.up, 100, true, 0.735f),
-            ("city", new Vector3(508f, 2.4f, 330f), new Vector3(500f, 14f, 500f), -1, false, 0.42f),
-            ("citynight", new Vector3(506f, 3f, 130f), new Vector3(500f, 22f, 330f), -1, false, 0.95f),
-            ("port", new Vector3(560f, 40f, -380f), new Vector3(330f, 15f, -120f), -1, false, 0.42f),
-            ("marina", new Vector3(640f, 10f, -330f), new Vector3(760f, 4f, -190f), -1, false, 0.45f),
-            ("wheel", new Vector3(190f, 5f, -120f), new Vector3(80f, 32f, -70f), -1, false, 0.72f),
-            ("skyline", new Vector3(1500f, 60f, -300f), new Vector3(600f, 40f, 450f), -1, false, 0.44f),
-            ("harbour", new Vector3(420f, 35f, -330f), new Vector3(560f, 15f, 200f), -1, false, 0.45f),
+            var r = Level.Named(road); int i = Mathf.Clamp((int)(at * r.path.Count), 8, r.path.Count - 12); Vector3 d = (r.path[i + 1] - r.path[i]).normalized * (turn ? -1f : 1f);
+            return (name, r.path[i] - d * back + Vector3.Cross(Vector3.up, d) * side + Vector3.up * up, r.path[i] + d * 7f + Vector3.up * 1.2f, r, turn ? -at : at, time);
+        }
+        (string, Vector3, Vector3, Road, float, float) Air(string name, Vector3 from, Vector3 to, float time) => (name, from, to, null, 0f, time);
+        var shots = new (string name, Vector3 cam, Vector3 look, Road road, float at, float time)[]
+        {
+            Air("country", new(600f, 1500f, -1500f), new(-200f, 0f, 2200f), 0.45f),
+            Air("auckland", new(1500f, 120f, -620f), new(500f, 20f, 400f), 0.42f), Air("rotorua", new(-380f, 120f, 900f), new(-800f, 30f, 450f), 0.4f), Air("taupo", new(-620f, 130f, 880f), new(-800f, 60f, 2500f), 0.42f),
+            Air("tongariro", new(-250f, 190f, 2250f), new(-820f, 150f, 2650f), 0.36f), Air("taranaki", new(900f, 90f, 1600f), new(330f, 130f, 2150f), 0.6f), Air("wellington", new(-620f, 90f, 3100f), new(-1000f, 10f, 3450f), 0.42f),
+            Air("strait", new(-300f, 130f, 3350f), new(-800f, 0f, 3700f), 0.45f), Air("aoraki", new(-230f, 150f, 6150f), new(260f, 190f, 5500f), 0.4f), Air("pukaki", new(-420f, 110f, 6750f), new(150f, 190f, 5550f), 0.44f),
+            Air("queenstown", new(330f, 130f, 7350f), new(40f, 50f, 7100f), 0.42f), Air("milford", new(1330f, 60f, 6480f), new(1120f, 90f, 6700f), 0.4f), Air("milfordhigh", new(1750f, 260f, 6250f), new(1100f, 40f, 6700f), 0.44f),
+            Drive("d_thermal", "Thermal Explorer Highway", 0.28f, 0.4f), Drive("d_taupo", "Thermal Explorer Highway", 0.8f, 0.42f, -4f), Drive("d_desert", "Desert Road", 0.3f, 0.36f), Drive("d_surf", "Surf Highway", 0.5f, 0.6f), Drive("d_north", "Twin Coast Highway", 0.6f, 0.42f),
+            Drive("d_strait", "Alpine Pacific Highway", 0.12f, 0.45f, 5f, 3f), Drive("d_plains", "Alpine Pacific Highway", 0.8f, 0.4f), Drive("d_inland", "Inland Scenic Route", 0.45f, 0.42f), Drive("d_queens", "Inland Scenic Route", 0.95f, 0.4f, -4f), Drive("d_cook", "Mount Cook Road", 0.5f, 0.38f),
+            Drive("d_milford", "Milford Road", 0.85f, 0.42f), Drive("d_glacier", "Glacier Highway", 0.5f, 0.44f), Drive("d_sunset", "Glacier Highway", 0.35f, 0.735f, -5f, 2.6f),
+            Air("city", new(508f, 2.4f, 330f), new(500f, 14f, 500f), 0.42f), Air("citynight", new(506f, 3f, 130f), new(500f, 22f, 330f), 0.95f), Air("harbour", new(420f, 35f, -330f), new(560f, 15f, 200f), 0.45f), Air("wheel", new(190f, 5f, -120f), new(80f, 32f, -70f), 0.72f),
         };
-        foreach (var (name, pos, look, car, summit, time) in shots)
+        foreach (var (name, pos, look, road, at, time) in shots)
         {
             w.DayNight.time = time; w.Weather.Force(Weather.Kind.Clear, true);
-            var p = summit ? sp : hp; int i = Mathf.Max(car, 0);
-            Vector3 at = car >= 0 ? p[i] : new Vector3(pos.x, 0f, pos.z) - (look - pos).normalized * 15f;
-            w.Car.SetRespawn(at, Quaternion.LookRotation(p[i + 1] - p[i])); w.Car.Respawn();
+            var r = road ?? Level.Roads[0]; Vector3 spot = road != null ? Pt(r, Mathf.Abs(at)) : new Vector3(pos.x, 0f, pos.z) - (look - pos).normalized * 15f;
+            Vector3 fwd = road != null ? (look - spot) : look - pos; fwd.y = 0f;
+            w.Car.SetRespawn(spot, Quaternion.LookRotation(fwd)); w.Car.Respawn();
             Vector3 cp = pos; cp.y = Mathf.Max(cp.y, Island.GroundY(cp) + 1.8f);
-            w.Car.GetComponent<Rigidbody>().isKinematic = car < 0;
-            for (float t = 0f; t < 3f; t += Time.unscaledDeltaTime) { Drive(w.Car, 0f, 0f, false); cam.transform.position = cp; cam.transform.LookAt(look); yield return null; }
+            w.Car.GetComponent<Rigidbody>().isKinematic = road == null;
+            for (float t = 0f; t < 3f; t += Time.unscaledDeltaTime) { AutoTest.Drive(w.Car, 0f, 0f, false); cam.transform.position = cp; cam.transform.LookAt(look); yield return null; }
             ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"v_{name}.png")); yield return null; yield return null;
             Log($"{name}: {tiers.Fps:0} FPS");
             w.Car.GetComponent<Rigidbody>().isKinematic = false;
@@ -283,14 +275,15 @@ public class AutoTest : MonoBehaviour
     void CheckRoads()
     {
         int samples = 0, buried = 0, steps = 0;
-        foreach (var (path, width) in Level.Roads)
+        foreach (var road in Level.Roads)
             for (int lane = -2; lane <= 2; lane++)
             {
-                float prev = float.NaN;
+                var path = road.path; float width = road.width, prev = float.NaN;
                 for (int i = 1; i < path.Count - 1; i++)
                 {
                     Vector3 d = path[i + 1] - path[i - 1], p = path[i] + Vector3.Cross(Vector3.up, d).normalized * (lane * width * 0.2f);
                     if (p.x < 1016f && p.x > -16f && p.z < 1016f && p.z > -16f) { prev = float.NaN; continue; } // city streets take over
+                    if (Level.OtherRoad(road, p, 16f)) { prev = float.NaN; continue; } // junctions: two roads overlap
                     samples++;
                     if (!Physics.Raycast(p + Vector3.up * 4f, Vector3.down, out var hit, 8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || hit.collider.name != "Road")
                     { if (buried++ < 8) Log($"  road covered at {p} by {(hit.collider ? hit.collider.name : "nothing")}"); prev = float.NaN; continue; }

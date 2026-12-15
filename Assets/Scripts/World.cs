@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 // Boots the game: sky, light, the map (Level + TileStreamer), race events, car, camera, tiers and HUD.
@@ -97,6 +97,7 @@ public class World : MonoBehaviour
         Streamer.glow = glow;
         Landmarks.Build(staticRoot, Mat, glow);
         Streamer.Init();
+        Places.Build(staticRoot, Mat, glow, Streamer.Facades);
         Streamer.target = Car.transform;
         CarChanged += c => Streamer.target = c.transform;
 
@@ -116,7 +117,6 @@ public class World : MonoBehaviour
         vol.sharedProfile = Resources.Load<UnityEngine.Rendering.VolumeProfile>("PostProfile");
 
         Traffic = new GameObject("Traffic").AddComponent<Traffic>();
-        Traffic.path = Level.HighwayPath;
         Traffic.player = Car.transform;
         CarChanged += c => Traffic.player = c.transform;
 

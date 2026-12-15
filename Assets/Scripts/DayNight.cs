@@ -48,6 +48,7 @@ public class DayNight : MonoBehaviour
         sky.SetColor("_CloudCol", Color.Lerp(new Color(0.1f, 0.12f, 0.2f), Color.Lerp(Color.white, new Color(1f, 0.7f, 0.5f), golden), day) * Mathf.Lerp(1f, 0.6f, grey));
         sky.SetFloat("_Cover", Mathf.Lerp(0.46f, 0.85f, grey)); sky.SetFloat("_Night", Mathf.Clamp01(Darkness * 1.6f - 0.6f) * (1f - grey));
         water.SetColor("_SkyLow", low); water.SetColor("_SkyTop", top);
+        foreach (var l in Level.LakeMats) { l.SetColor("_SkyLow", low); l.SetColor("_SkyTop", top); }
         RenderSettings.reflectionIntensity = Mathf.Lerp(0.06f, 1f, day) * WeatherDim;
         RenderSettings.ambientSkyColor = Color.Lerp(top, low, 0.6f) * Mathf.Lerp(1.9f, 1.15f, day);
         RenderSettings.ambientEquatorColor = Color.Lerp(low, new Color(0.5f, 0.5f, 0.45f) * Mathf.Lerp(0.2f, 1f, day), 0.5f) * Mathf.Lerp(1.4f, 0.95f, day);

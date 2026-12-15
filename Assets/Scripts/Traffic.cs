@@ -1,23 +1,25 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Ambient cars cruising Coral Highway both ways near the player. Cars that fall too far behind or
+// Ambient cars cruising the highways both ways near the player. Cars that fall too far behind or
 // reach the end are moved to a fresh spot 150-350 m from the player. Count is set per tier.
 public class Traffic : MonoBehaviour
 {
     public Transform player;
-    public List<Vector3> path;
     int count;
     readonly List<AIDriver> cars = new();
-    List<Vector3> reversed;
+    readonly List<(List<Vector3> there, List<Vector3> back)> roads = new();
     CarSpec[] pool;
 
     public void SetCount(int n) => count = n;
 
     void Start()
     {
-        reversed = new List<Vector3>(path);
-        reversed.Reverse();
+        foreach (var r in Level.Roads)
+        {
+            if (r.dirt) continue;
+            var back = new List<Vector3>(r.coarse); back.Reverse(); roads.Add((r.coarse, back));
+        }
         var list = new List<CarSpec>();
         foreach (var s in World.I.specs)
             if (s.carClass.StartsWith("D") || s.carClass == "Fun" || s.carClass.StartsWith("C")) list.Add(s);
@@ -56,10 +58,10 @@ public class Traffic : MonoBehaviour
     bool Place(out Vector3 pos, out Quaternion rot, out List<Vector3> dirPath, out int idx)
     {
         pos = default; rot = default; dirPath = null; idx = 0;
-        for (int tries = 0; tries < 8; tries++)
+        for (int tries = 0; tries < 60; tries++)
         {
-            bool back = Random.value < 0.5f;
-            dirPath = back ? reversed : path;
+            var (there, back) = roads[Random.Range(0, roads.Count)];
+            dirPath = Random.value < 0.5f ? back : there;
             idx = Random.Range(1, dirPath.Count - 4);
             float d = Vector3.Distance(dirPath[idx], player.position);
             if (d < 150f || d > 350f) continue;

@@ -63,17 +63,19 @@ public class TierManager : MonoBehaviour
         sun.shadows = t switch { Tier.High => LightShadows.Soft, Tier.Mid => LightShadows.Hard, _ => LightShadows.None };
         cam.farClipPlane = FarClip[i];
         var cull = new float[32]; cull[Landmarks.PropsLayer] = new[] { 110f, 180f, 350f, 700f }[i]; // rails, signs, umbrellas
-        cam.layerCullDistances = cull; cam.layerCullSpherical = true;
+        cam.layerCullDistances = cull;
         BlobShadow.On = t <= Tier.Low;
         cam.GetUniversalAdditionalCameraData().renderPostProcessing = t >= Tier.Mid;
         QualitySettings.lodBias = new[] { 0.6f, 0.8f, 1.2f, 2f }[i];
-        var land = Island.Terrain;
-        land.heightmapPixelError = new[] { 16f, 10f, 6f, 4f }[i];
-        land.basemapDistance = new[] { 50f, 120f, 400f, 1200f }[i];      // full-detail ground textures up to here
-        land.treeDistance = new[] { 180f, 350f, 800f, 1800f }[i];
-        land.detailObjectDistance = new[] { 0f, 25f, 60f, 110f }[i];     // grass
-        land.detailObjectDensity = new[] { 0f, 0.4f, 0.7f, 1f }[i];
-        land.shadowCastingMode = t == Tier.High ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        foreach (var land in Island.Parts)
+        {
+            land.heightmapPixelError = new[] { 18f, 11f, 6f, 4f }[i];
+            land.treeDistance = new[] { 180f, 350f, 800f, 1800f }[i];
+            land.detailObjectDistance = new[] { 0f, 25f, 60f, 110f }[i];     // grass
+            land.detailObjectDensity = new[] { 0f, 0.4f, 0.7f, 1f }[i];
+            land.shadowCastingMode = t == Tier.High ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        }
+        if (t <= Tier.Low) Shader.EnableKeyword("APEX_PLAIN"); else Shader.DisableKeyword("APEX_PLAIN"); // ground: fewer texture reads on cheap phones
         RenderSettings.fogStartDistance = FarClip[i] * 0.08f; // Weather scales these when it is foggy/rainy
         RenderSettings.fogEndDistance = FarClip[i] * 0.95f;
         FogStart = RenderSettings.fogStartDistance;

@@ -124,7 +124,7 @@ public class CarController : MonoBehaviour
             float vLat = Vector3.Dot(pv, side);
             float vLong = Vector3.Dot(pv, fwd);
             var (surfGrip, surfRoll) = Surfaces.Get(hit.collider.sharedMaterial);
-            if (hit.collider is TerrainCollider && hit.point.y < 3f) (surfGrip, surfRoll) = Surfaces.Get(Surfaces.Sand); // beach
+            if (hit.collider is TerrainCollider && hit.point.y < 1.2f) (surfGrip, surfRoll) = Surfaces.Get(Surfaces.Sand); // beach
             if (hit.collider.sharedMaterial == Surfaces.Asphalt) surfGrip *= Weather.Grip; // wet roads in rain
 
             // Lateral: grip curve over slip angle, never more than what stops the sideways slide

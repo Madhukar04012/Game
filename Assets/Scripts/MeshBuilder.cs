@@ -80,6 +80,25 @@ public class MeshBuilder
         if (collider) colliders.Add((foot + Vector3.up * height * 0.5f, new Vector3(r0 * 1.6f, height, r0 * 1.6f), Quaternion.identity, null));
     }
 
+    // Pitched roof: "foot" is the middle of its underside, ridge along x, closed ends in the wall material.
+    public void Gable(Vector3 foot, Vector3 size, Quaternion rot, Material roof, Material ends)
+    {
+        BoxCount++;
+        float w = size.x * 0.5f, d = size.z * 0.5f; Vector3 up = Vector3.up * size.y;
+        void Face(Material m, Vector3 n, params Vector3[] p)
+        {
+            if (!tris.TryGetValue(m, out var t)) tris[m] = t = new List<int>();
+            int b = verts.Count; foreach (var v in p) { verts.Add(foot + rot * v); normals.Add(rot * n.normalized); uvs.Add(new Vector2(v.x, v.z)); }
+            for (int i = 2; i < p.Length; i++) { t.Add(b); t.Add(b + i - 1); t.Add(b + i); }
+        }
+        foreach (float s in new[] { 1f, -1f })
+        {
+            Vector3 a = new(-w * s, 0f, d * s), c = new(w * s, 0f, d * s); var n = new Vector3(0f, d, size.y * s);
+            Face(roof, n, c, c - Vector3.forward * d * s + up, a - Vector3.forward * d * s + up, a); Face(roof, -n, a, a - Vector3.forward * d * s + up, c - Vector3.forward * d * s + up, c);
+            float x = w * 0.94f * s; Face(ends, new Vector3(s, 0f, 0f), new Vector3(x, 0f, -d * 0.9f * s), new Vector3(x, size.y * 0.95f, 0f), new Vector3(x, 0f, d * 0.9f * s));
+        }
+    }
+
     // Creates the GameObject. Returns null when nothing was added.
     public GameObject Build(string name, Transform parent, bool castShadows = true)
     {

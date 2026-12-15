@@ -15,18 +15,17 @@ public static class Landmarks
     {
         mat = m; glow = glowMat; pool = Resources.Load<Material>("PoolMat"); concrete = Resources.Load<Material>("ConcreteMat");
         steel = mat(new Color(0.62f, 0.64f, 0.66f)); dark = mat(new Color(0.13f, 0.13f, 0.14f)); white = mat(new Color(0.93f, 0.93f, 0.92f)); wood = mat(new Color(0.46f, 0.33f, 0.22f));
-        RoadSide(root, Level.Roads[0].path, true);
-        RoadSide(root, Level.Roads[1].path, false);
+        foreach (var r in Level.Roads) if (!r.dirt) RoadSide(root, r);
         Harbour(root);
         Wheel(root);
-        Coast(root);
     }
 
     static void Props(GameObject go) { if (go) foreach (var t in go.GetComponentsInChildren<Transform>()) if (t == go.transform) t.gameObject.layer = PropsLayer; }
 
     // ---- along the roads ----
-    static void RoadSide(Transform root, List<Vector3> p, bool highway)
+    static void RoadSide(Transform root, Road r)
     {
+        var p = r.path; bool power = r.name is "Desert Road" or "Inland Scenic Route" or "Alpine Pacific Highway" or "Surf Highway";
         Material yellow = mat(new Color(0.98f, 0.76f, 0.08f)), red = mat(new Color(0.85f, 0.12f, 0.08f));
         var poles = new List<Vector3>();
         for (int start = 1; start < p.Count - 2; start += 48)
@@ -38,12 +37,13 @@ public static class Landmarks
                 if (Level.Inside(Level.City, mid, -18f)) continue;
                 Vector3 dir = (b - a).normalized, right = Vector3.Cross(Vector3.up, dir).normalized;
                 Quaternion q = Quaternion.LookRotation(dir);
-                bool bridge = Level.IsBridge(mid); float len = Vector3.Distance(a, b);
+                bool bridge = r.bridge[i] || r.bridge[i + 1]; float len = Vector3.Distance(a, b);
                 float bend = Vector3.SignedAngle(p[Mathf.Max(0, i - 4)] - p[Mathf.Max(0, i - 8)], p[Mathf.Min(p.Count - 1, i + 8)] - p[Mathf.Min(p.Count - 1, i + 4)], Vector3.up);
                 foreach (float side in new[] { -1f, 1f })
                 {
                     if (bridge) continue;
                     Vector3 edge = mid + right * side * 10f;
+                    if (Level.OtherRoad(r, edge, 15f)) continue; // keep junctions open
                     bool drop = Island.GroundY(mid + right * side * 24f) < mid.y - 3f;
                     if (drop) // steel guard rail
                     {
@@ -65,9 +65,9 @@ public static class Landmarks
                             mb.Box(at + q * new Vector3(0f, v * 0.25f, -0.045f), new Vector3(0.75f, 0.2f, 0.02f), q * Quaternion.Euler(0f, 0f, -v * turn * 45f), yellow);
                     }
                 }
-                if (highway && i < 170 && i % 10 == 0 && !bridge) Lamp(mb, mid, right * (i % 20 == 0 ? 1f : -1f), q, 10.4f);
+                if (i % 10 == 0 && !bridge && Level.Inside(Level.City, mid, -420f)) Lamp(mb, mid, right * (i % 20 == 0 ? 1f : -1f), q, 10.4f);
                 if (bridge && i % 8 == 0) Lamp(mb, mid, right * (i % 16 == 0 ? 1f : -1f), q, 9.3f);
-                if (!highway && i % 11 == 0 && !bridge) poles.Add(mid - right * 14.5f);
+                if (power && i % 11 == 0 && !bridge && !Level.Inside(Level.City, mid, -420f)) poles.Add(mid - right * 14.5f);
             }
             Props(mb.Build("Roadside", root));
         }
@@ -161,7 +161,7 @@ public static class Landmarks
         marina.Build("Marina", root);
     }
 
-    static void Boat(MeshBuilder mb, Vector3 at, float yaw, bool sail, float s)
+    public static void Boat(MeshBuilder mb, Vector3 at, float yaw, bool sail, float s)
     {
         Quaternion q = Quaternion.Euler(0f, yaw, 0f);
         Vector3 P(float x, float y, float z) => at + q * (new Vector3(x, y, z) * s);
@@ -201,40 +201,8 @@ public static class Landmarks
         go.isStatic = false; go.transform.position = hub; go.AddComponent<Spin>();
     }
 
-    // ---- shoreline: lighthouse, beach umbrellas, sailing boats ----
-    static void Coast(Transform root)
-    {
-        var rng = new System.Random(3); float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
-        Vector3 centre = new(1300f, 0f, 1000f); var sea = new MeshBuilder(); MeshBuilder beach = null; int group = -1;
-        Color[] cloth = { new(0.95f, 0.3f, 0.2f), new(0.1f, 0.6f, 0.75f), new(1f, 0.8f, 0.2f), new(0.95f, 0.95f, 0.95f), new(0.95f, 0.5f, 0.6f) };
-        for (int deg = 0; deg < 720; deg++)
-        {
-            Vector3 o = Quaternion.Euler(0f, deg * 0.5f, 0f) * Vector3.forward; float d = 2600f;
-            while (d > 900f && Island.GroundY(centre + o * d) < Island.SeaY) d -= 4f;
-            if (d < 1000f) continue;
-            Vector3 shore = centre + o * d;
-            if (deg / 24 != group) { Props(beach?.Build("Beach", root)); beach = new MeshBuilder(); group = deg / 24; }
-            if (deg % 17 == 0) Boat(sea, new Vector3(shore.x, Island.SeaY, shore.z) + o * R(70f, 260f), R(0f, 360f), true, R(1f, 1.6f));
-            if (deg == 236) Lighthouse(root, shore - o * 14f);
-            if (Mathf.PerlinNoise(deg * 0.06f, 3f) < 0.45f) continue; // beaches come in stretches
-            for (int k = 0; k < 2; k++)
-            {
-                Vector3 p = shore - o * R(9f, 24f) + Vector3.Cross(Vector3.up, o) * R(-8f, 8f); p.y = Island.GroundY(p);
-                if (p.y > 3.5f || p.y < -0.6f) continue;
-                Material c = mat(cloth[rng.Next(cloth.Length)]); Quaternion q = Quaternion.LookRotation(o);
-                beach.Cylinder(p, 0.05f, 0.05f, 2.4f, 5, white); beach.Cylinder(p + Vector3.up * 2f, 1.7f, 0.05f, 0.6f, 8, c);
-                foreach (float s in new[] { -1.1f, 1.1f })
-                {
-                    beach.Box(p + q * new Vector3(s, 0.35f, 0.2f), new Vector3(0.65f, 0.1f, 1.4f), q, white);
-                    beach.Box(p + q * new Vector3(s, 0.6f, -0.75f), new Vector3(0.65f, 0.1f, 0.8f), q * Quaternion.Euler(45f, 0f, 0f), c);
-                }
-            }
-        }
-        Props(beach?.Build("Beach", root));
-        sea.Build("Sail boats", root);
-    }
-
-    static void Lighthouse(Transform root, Vector3 p)
+    // ---- coast (placed by Places) ----
+    public static void Lighthouse(Transform root, Vector3 p)
     {
         p.y = Mathf.Max(Island.GroundY(p), 0f); var mb = new MeshBuilder(); Material red = mat(new Color(0.8f, 0.13f, 0.1f));
         mb.Cylinder(p + Vector3.down * 3f, 9f, 8f, 4.5f, 12, concrete, true);

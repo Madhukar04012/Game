@@ -74,7 +74,7 @@ public class RaceManager : MonoBehaviour
 
     void Start()
     {
-        bestTime = PlayerPrefs.GetFloat("bestSprint2", 0f) /* 2: the route changed with the big map */;
+        bestTime = PlayerPrefs.GetFloat("bestSprint3", 0f) /* 3: the route changed with the New Zealand map */;
         bestDrift = PlayerPrefs.GetFloat("bestDrift", 0f);
         RefreshGates();
     }
@@ -95,7 +95,7 @@ public class RaceManager : MonoBehaviour
             car.SetRespawn(g.position, g.rotation);
             if (i == checkpoints.Length - 1)
             {
-                bool record = SaveBest("bestSprint2", raceTime, true);
+                bool record = SaveBest("bestSprint3", raceTime, true);
                 if (record) bestTime = raceTime;
                 int place = finishedRivals + 1;
                 int prize = new[] { 3000, 2000, 1200, 600 }[Mathf.Min(place, 4) - 1];

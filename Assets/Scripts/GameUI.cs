@@ -197,6 +197,8 @@ public class GameUI : MonoBehaviour
 
         Button(panel, "DRIVE", new Vector2(1, 0), new Vector2(-40, 40), new Vector2(300, 110), new Color(0.2f, 0.9f, 0.3f, 0.5f)).onPress = () => ShowMenu(false);
         Button(panel, "GARAGE", new Vector2(1, 0), new Vector2(-360, 40), new Vector2(300, 110), new Color(0.2f, 0.6f, 1f, 0.5f)).onPress = () => ShowGarage(true);
+        Label(panel, new Vector2(0.5f, 0), new Vector2(0, -44), new Vector2(1500, 36), 22, TextAnchor.MiddleCenter).text =
+            "Land: Mapzen Terrain Tiles (LINZ, NASA SRTM, USGS, NOAA).  Roads: \u00a9 OpenStreetMap contributors.  Photo textures and sky: ambientCG (CC0)";
         BuildGarage(panel);
         menu.SetActive(false);
     }

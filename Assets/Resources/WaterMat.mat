@@ -28,9 +28,10 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _Lake: 0
     m_Colors:
-    - _Area: {r: -1200, g: -1500, b: 5000, a: 0}
+    - _Area: {r: -2030, g: -950, b: 4608, a: 9216}
     - _Deep: {r: 0.01, g: 0.10999996, b: 0.19999996, a: 1}
     - _Shallow: {r: 0.059999965, g: 0.5, b: 0.52, a: 1}
     - _SkyLow: {r: 0.7, g: 0.82, b: 0.92, a: 1}

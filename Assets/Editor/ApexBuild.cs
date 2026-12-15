@@ -160,7 +160,7 @@ public static class ApexBuild
     // Overhead picture of the New Zealand map (Logs/map.png), without baking anything.
     public static void PreviewMap()
     {
-        NzMap.Build();
+        NzMap.Build(); Level.Roads = RoadFinder.Find();
         NzMap.Preview("Logs/map.png");
         Debug.Log("[ApexBuild] Result Succeeded, map drawn");
     }
