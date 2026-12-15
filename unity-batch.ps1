@@ -7,5 +7,5 @@ $p = Start-Process "C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.ex
 Start-Sleep 2; try { $p.PriorityClass = 'BelowNormal' } catch {}
 $p.WaitForExit()
 "EXIT $($p.ExitCode)"
-Select-String -Path $log -Pattern 'error CS|\[ApexBuild\] Result|Exception:' | Select-Object -First 15 | ForEach-Object { $_.Line }
+Select-String -Path $log -Pattern 'error CS|\[NZ\]|\[ApexBuild\] Result|Exception:' | Select-Object -First 15 | ForEach-Object { $_.Line }
 if ($p.ExitCode -ne 0 -or -not (Select-String -Path $log -Pattern '\[ApexBuild\] Result Succeeded' -Quiet)) { throw "BUILD FAILED, see $log" }

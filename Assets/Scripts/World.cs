@@ -45,6 +45,9 @@ public class World : MonoBehaviour
 
         // Always-loaded map: land, sea, streets, highway, bridge, trail, HQ, drift pad
         Level.BuildStatic(staticRoot, Mat);
+        RenderSettings.skybox = new Material(Resources.Load<Material>("SkyMat"));
+        RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom;
+        RenderSettings.customReflectionTexture = Resources.Load<Cubemap>("SkyCube");
 
         // Sprint along Coral Highway: gates every ~10 samples, finish near the end
         var race = new GameObject("Race").AddComponent<RaceManager>();
@@ -81,7 +84,7 @@ public class World : MonoBehaviour
         var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
         camGo.tag = "MainCamera";
         var cam = camGo.GetComponent<Camera>();
-        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.clearFlags = CameraClearFlags.Skybox;
         cam.backgroundColor = Sky;
         cam.nearClipPlane = 0.3f;
         chase = camGo.AddComponent<ChaseCamera>();
@@ -92,6 +95,7 @@ public class World : MonoBehaviour
         var glow = new Material(Resources.Load<Material>("GlowMat"));
         glow.EnableKeyword("_EMISSION");
         Streamer.glow = glow;
+        Landmarks.Build(staticRoot, Mat, glow);
         Streamer.Init();
         Streamer.target = Car.transform;
         CarChanged += c => Streamer.target = c.transform;
@@ -100,7 +104,7 @@ public class World : MonoBehaviour
         tiers.cam = cam;
         tiers.sun = sun;
         DayNight = gameObject.AddComponent<DayNight>();
-        DayNight.sun = sun; DayNight.cam = cam; DayNight.glow = glow; DayNight.facades = Streamer.Facades;
+        DayNight.sun = sun; DayNight.water = new Material(Resources.Load<Material>("WaterMat")); GameObject.Find("Sea").GetComponent<Renderer>().sharedMaterial = DayNight.water; DayNight.cam = cam; DayNight.glow = glow; DayNight.facades = Streamer.Facades;
         AddHeadlight(Car);
         CarChanged += AddHeadlight;
         Weather = gameObject.AddComponent<Weather>();

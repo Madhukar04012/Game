@@ -25,8 +25,8 @@ public class TierManager : MonoBehaviour
     int windowFrames;
 
     static readonly float[] RenderScale = { 0.6f, 0.75f, 0.9f, 1f };
-    static readonly float[] ShadowDist  = { 0f, 0f, 40f, 80f };
-    static readonly float[] FarClip     = { 220f, 320f, 500f, 800f };
+    static readonly float[] ShadowDist  = { 0f, 0f, 60f, 130f };
+    static readonly float[] FarClip     = { 900f, 1400f, 2600f, 4500f };
     public static readonly float[] DecorShare = { 0.35f, 0.6f, 0.85f, 1f };
     static readonly int[]   TargetFps   = { 30, 30, 60, 60 };
 
@@ -62,9 +62,19 @@ public class TierManager : MonoBehaviour
         urp.supportsHDR = t >= Tier.Mid;
         sun.shadows = t switch { Tier.High => LightShadows.Soft, Tier.Mid => LightShadows.Hard, _ => LightShadows.None };
         cam.farClipPlane = FarClip[i];
+        var cull = new float[32]; cull[Landmarks.PropsLayer] = new[] { 110f, 180f, 350f, 700f }[i]; // rails, signs, umbrellas
+        cam.layerCullDistances = cull; cam.layerCullSpherical = true;
         BlobShadow.On = t <= Tier.Low;
         cam.GetUniversalAdditionalCameraData().renderPostProcessing = t >= Tier.Mid;
-        RenderSettings.fogStartDistance = FarClip[i] * 0.45f; // Weather scales these when it is foggy/rainy
+        QualitySettings.lodBias = new[] { 0.6f, 0.8f, 1.2f, 2f }[i];
+        var land = Island.Terrain;
+        land.heightmapPixelError = new[] { 16f, 10f, 6f, 4f }[i];
+        land.basemapDistance = new[] { 50f, 120f, 400f, 1200f }[i];      // full-detail ground textures up to here
+        land.treeDistance = new[] { 180f, 350f, 800f, 1800f }[i];
+        land.detailObjectDistance = new[] { 0f, 25f, 60f, 110f }[i];     // grass
+        land.detailObjectDensity = new[] { 0f, 0.4f, 0.7f, 1f }[i];
+        land.shadowCastingMode = t == Tier.High ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        RenderSettings.fogStartDistance = FarClip[i] * 0.08f; // Weather scales these when it is foggy/rainy
         RenderSettings.fogEndDistance = FarClip[i] * 0.95f;
         FogStart = RenderSettings.fogStartDistance;
         FogEnd = RenderSettings.fogEndDistance;

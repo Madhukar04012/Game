@@ -93,7 +93,7 @@ public class GameUI : MonoBehaviour
         fill.GetComponent<Image>().color = new Color(0.3f, 0.7f, 1f);
 
         var map = new GameObject("MiniMap", typeof(RectTransform));
-        map.AddComponent<MiniMap>().Build(Place(map, root, new Vector2(0, 1), new Vector2(44, -225), new Vector2(420, 230)));
+        map.AddComponent<MiniMap>().Build(Place(map, root, new Vector2(0, 1), new Vector2(44, -225), new Vector2(320, 320)));
 
         BuildMenu(root);
         ApplyScheme();

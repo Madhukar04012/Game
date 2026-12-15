@@ -21,6 +21,7 @@ public class AutoTest : MonoBehaviour
     IEnumerator Start()
     {
         Directory.CreateDirectory(outDir);
+        Application.runInBackground = true; // using the laptop for something else must not pause the test
         gameObject.AddComponent<FrameProbe>();
         RaceManager.SaveRecords = false;
         TierManager.Pinned = true; // test load must not lower the player's saved quality
@@ -33,14 +34,16 @@ public class AutoTest : MonoBehaviour
         GameSettings.Scheme = ControlScheme.Pro; // so the test controls gas itself
         // Private flat test pad far from the level, so results don't depend on hitting buildings.
         var pad = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        pad.transform.position = new Vector3(2000f, -0.48f, 2000f);
+        pad.transform.position = new Vector3(9000f, -0.48f, 2000f);
         pad.transform.localScale = new Vector3(800f, 1f, 800f);
         pad.GetComponent<Collider>().sharedMaterial = Surfaces.Asphalt;
-        Vector3 testSpawn = new(2000f, 0.6f, 1650f);
+        Vector3 testSpawn = new(9000f, 0.6f, 1650f);
         var ui = FindAnyObjectByType<GameUI>();
         ui.enabled = false; // test drives the car instead of touch / keyboard
 
         var args = System.Environment.GetCommandLineArgs();
+        CheckRoads();
+        if (System.Array.IndexOf(args, "-views") >= 0) { yield return Views(); goto end; }
         if (System.Array.IndexOf(args, "-raceonly") >= 0) goto race; // quick run: only the AI race
         int carCount = System.Array.IndexOf(args, "-allcars") >= 0 ? w.specs.Length : 3;
         for (int c = 0; c < carCount; c++)
@@ -80,15 +83,17 @@ public class AutoTest : MonoBehaviour
             (Level.SpawnPos, Vector3.forward, "spawn"),
             (new Vector3(500f, 0.6f, 410f), Vector3.forward, "downtown"),
             (new Vector3(200f, 0.6f, -140f), Vector3.forward, "driftzone"),
-            (new Vector3(-150f, 0.6f, 300f), new Vector3(-0.6f, 0f, 1f), "trail"),
+            (Level.TrailPath[10] + Vector3.up * 0.6f, new Vector3(-0.6f, 0f, 1f), "trail"),
             (new Vector3(200f, 0.6f, 900f), Vector3.right, null),
         };
         for (int k = 0; k < path.Count - 1; k += 8)
         {
             Vector3 d = path[k + 1] - path[k];
-            bool bridge = path[k].y > 5f;
+            bool bridge = Level.IsBridge(path[k]);
             stops.Add((path[k] + Vector3.up * 0.6f, new Vector3(d.x, 0f, d.z), bridge && !stops.Exists(x => x.shot == "bridge") ? "bridge" : null));
         }
+        path = Level.SummitPath;
+        for (int k = 4; k < path.Count - 1; k += 12) stops.Add((path[k] + Vector3.up * 0.6f, new Vector3(path[k + 1].x - path[k].x, 0f, path[k + 1].z - path[k].z), k == 64 || k == 112 ? "summit" + k : null));
         foreach (Tier tier in new[] { Tier.High, Tier.Lite })
         {
             tiers.SetManual(tier);
@@ -201,10 +206,57 @@ public class AutoTest : MonoBehaviour
             Destroy(me);
         }
 
+    end:
         GameSettings.Scheme = oldScheme; GameSettings.Car = oldCar;
-        File.WriteAllText(Path.Combine(outDir, "report.txt"), log.ToString());
+        done = true;
         yield return new WaitForSeconds(1f);
         Application.Quit();
+    }
+
+    // Postcards: fixed camera spots around the island, car parked in view where it makes sense, HUD hidden.
+    IEnumerator Views()
+    {
+        var w = World.I; var tiers = FindAnyObjectByType<TierManager>(); tiers.SetManual(Tier.High);
+        var cam = Camera.main; cam.GetComponent<ChaseCamera>().enabled = false;
+        foreach (var c in FindObjectsByType<Canvas>()) c.enabled = false;
+        w.DayNight.dayLengthSec = 1e9f;
+        var hp = Level.HighwayPath; var sp = Level.SummitPath;
+        Vector3 Off(System.Collections.Generic.List<Vector3> p, int i, float side, float up, float back) { Vector3 d = (p[i + 1] - p[i]).normalized; return p[i] - d * back + Vector3.Cross(Vector3.up, d) * side + Vector3.up * up; }
+        // Walk out from the island's middle to the waterline in the south-east
+        Vector3 shore = new(2300f, 0f, 500f), outward = new Vector3(0.95f, 0f, -0.3f);
+        while (Island.GroundY(shore) > Island.SeaY + 0.3f) shore += outward;
+        Vector3 along = Vector3.Cross(Vector3.up, outward);
+        var shots = new (string name, Vector3 cam, Vector3 look, int car, bool summit, float time)[]
+        {
+            ("aerial", new Vector3(1300f, 700f, -1500f), new Vector3(1300f, 0f, 900f), -1, false, 0.45f),
+            ("mountains", new Vector3(300f, 260f, 900f), new Vector3(1500f, 150f, 2300f), -1, false, 0.4f),
+            ("beach", shore - outward * 22f + Vector3.up * 4f, shore + along * 90f + outward * 8f, -1, false, 0.42f),
+            ("coastroad", Off(hp, 115, 5f, 2.2f, 9f), hp[117] + Vector3.up, 115, false, 0.44f),
+            ("forestroad", Off(hp, 20, 4f, 2f, 9f), hp[22] + Vector3.up, 20, false, 0.4f),
+            ("summit", Off(sp, 70, 5f, 2.4f, 9f), sp[72] + Vector3.up, 70, true, 0.42f),
+            ("sunset", Off(sp, 100, -6f, 3f, 10f), sp[102] + Vector3.up, 100, true, 0.735f),
+            ("city", new Vector3(508f, 2.4f, 330f), new Vector3(500f, 14f, 500f), -1, false, 0.42f),
+            ("citynight", new Vector3(506f, 3f, 130f), new Vector3(500f, 22f, 330f), -1, false, 0.95f),
+            ("port", new Vector3(560f, 40f, -380f), new Vector3(330f, 15f, -120f), -1, false, 0.42f),
+            ("marina", new Vector3(640f, 10f, -330f), new Vector3(760f, 4f, -190f), -1, false, 0.45f),
+            ("wheel", new Vector3(190f, 5f, -120f), new Vector3(80f, 32f, -70f), -1, false, 0.72f),
+            ("skyline", new Vector3(1500f, 60f, -300f), new Vector3(600f, 40f, 450f), -1, false, 0.44f),
+            ("harbour", new Vector3(420f, 35f, -330f), new Vector3(560f, 15f, 200f), -1, false, 0.45f),
+        };
+        foreach (var (name, pos, look, car, summit, time) in shots)
+        {
+            w.DayNight.time = time; w.Weather.Force(Weather.Kind.Clear, true);
+            var p = summit ? sp : hp; int i = Mathf.Max(car, 0);
+            Vector3 at = car >= 0 ? p[i] : new Vector3(pos.x, 0f, pos.z) - (look - pos).normalized * 15f;
+            w.Car.SetRespawn(at, Quaternion.LookRotation(p[i + 1] - p[i])); w.Car.Respawn();
+            Vector3 cp = pos; cp.y = Mathf.Max(cp.y, Island.GroundY(cp) + 1.8f);
+            w.Car.GetComponent<Rigidbody>().isKinematic = car < 0;
+            for (float t = 0f; t < 3f; t += Time.unscaledDeltaTime) { Drive(w.Car, 0f, 0f, false); cam.transform.position = cp; cam.transform.LookAt(look); yield return null; }
+            ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"v_{name}.png")); yield return null; yield return null;
+            Log($"{name}: {tiers.Fps:0} FPS");
+            w.Car.GetComponent<Rigidbody>().isKinematic = false;
+        }
+        tiers.SetManual(null);
     }
 
     IEnumerator Phase(CarController car, float secs, float steer, float gas, bool hand, string name)
@@ -225,7 +277,35 @@ public class AutoTest : MonoBehaviour
         car.steerInput = steer; car.throttleInput = gas; car.brakeInput = 0f; car.handbrake = hand; car.nitroInput = false;
     }
 
-    void Log(string s) { log.AppendLine(s); Debug.Log("[AutoTest] " + s); }
+    void OnApplicationFocus(bool on) => Debug.Log($"[focus] {on} at {Time.realtimeSinceStartup:0.0}");
+
+    // Drops a ray on five lanes every ~4.5 m: the road must be on top everywhere, with no steps.
+    void CheckRoads()
+    {
+        int samples = 0, buried = 0, steps = 0;
+        foreach (var (path, width) in Level.Roads)
+            for (int lane = -2; lane <= 2; lane++)
+            {
+                float prev = float.NaN;
+                for (int i = 1; i < path.Count - 1; i++)
+                {
+                    Vector3 d = path[i + 1] - path[i - 1], p = path[i] + Vector3.Cross(Vector3.up, d).normalized * (lane * width * 0.2f);
+                    if (p.x < 1016f && p.x > -16f && p.z < 1016f && p.z > -16f) { prev = float.NaN; continue; } // city streets take over
+                    samples++;
+                    if (!Physics.Raycast(p + Vector3.up * 4f, Vector3.down, out var hit, 8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) || hit.collider.name != "Road")
+                    { if (buried++ < 8) Log($"  road covered at {p} by {(hit.collider ? hit.collider.name : "nothing")}"); prev = float.NaN; continue; }
+                    if (!float.IsNaN(prev) && Mathf.Abs(hit.point.y - prev) > 0.16f * d.magnitude * 0.5f + 0.1f && steps++ < 8) Log($"  step of {hit.point.y - prev:0.00} m at {p}");
+                    prev = hit.point.y;
+                }
+            }
+        Log($"Roads: {samples} points, {buried} covered, {steps} steps{(buried + steps > 0 ? "  FAILED" : "")}");
+    }
+
+    // Saved line by line, so a run that is closed early still leaves its results.
+    void Log(string s) { log.AppendLine(s); Debug.Log("[AutoTest] " + s); File.WriteAllText(Path.Combine(outDir, "report.txt"), log.ToString()); }
+
+    bool done;
+    void OnApplicationQuit() { if (!done) Log($"CLOSED EARLY at {Time.realtimeSinceStartup:0} s: the window was closed from outside the test"); }
 }
 
 // Test-only: times the parts of a frame (physics, scripts, render) and logs the slow ones.

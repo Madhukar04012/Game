@@ -36,12 +36,48 @@ public class MeshBuilder
                 // Facades: whole window cells (about 3.5 x 4 m, texture holds 8 x 8). Everything else samples the wall corner.
                 uvs.Add(windows && n.y == 0f
                     ? new Vector2((sv + 1f) * 0.5f * Mathf.Max(1, Mathf.Round(Mathf.Abs(Vector3.Dot(v, size)) / 3.5f)), (su + 1f) * 0.5f * Mathf.Max(1, Mathf.Round(size.y / 4f))) / 8f
-                    : Vector2.zero);
+                    : windows ? Vector2.zero
+                    : Mathf.Abs(n.y) > 0.5f ? new Vector2(center.x + (rot * local).x, center.z + (rot * local).z) // metres; materials set the tiling
+                    : new Vector2(sv * Mathf.Abs(Vector3.Dot(v, size)) * 0.5f, local.y + center.y));
             }
             t.Add(b); t.Add(b + 1); t.Add(b + 2); // clockwise seen from outside = front face in Unity
             t.Add(b); t.Add(b + 2); t.Add(b + 3);
         }
         if (collider) colliders.Add((center, size, rot, surface));
+    }
+
+    // Flat upward square with 0..1 UVs (lamp light pools).
+    public void Patch(Vector3 center, float size, Quaternion rot, Material mat)
+    {
+        BoxCount++;
+        if (!tris.TryGetValue(mat, out var t)) tris[mat] = t = new List<int>();
+        int b = verts.Count;
+        for (int k = 0; k < 4; k++)
+        {
+            float x = k < 2 ? -1f : 1f, z = k == 0 || k == 3 ? -1f : 1f;
+            verts.Add(center + rot * new Vector3(x, 0f, z) * (size * 0.5f)); normals.Add(rot * Vector3.up); uvs.Add(new Vector2(x * 0.5f + 0.5f, z * 0.5f + 0.5f));
+        }
+        t.AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3 });
+    }
+
+    // Upright tapered cylinder standing on "foot" (r0 bottom, r1 top), closed on top.
+    public void Cylinder(Vector3 foot, float r0, float r1, float height, int sides, Material mat, bool collider = false)
+    {
+        BoxCount++;
+        if (!tris.TryGetValue(mat, out var t)) tris[mat] = t = new List<int>();
+        int b = verts.Count; float slope = (r0 - r1) / height;
+        for (int i = 0; i <= sides; i++)
+        {
+            float a = i * Mathf.PI * 2f / sides; Vector3 o = new(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            verts.Add(foot + o * r0); verts.Add(foot + o * r1 + Vector3.up * height); verts.Add(foot + o * r1 + Vector3.up * height);
+            normals.Add((o + Vector3.up * slope).normalized); normals.Add((o + Vector3.up * slope).normalized); normals.Add(Vector3.up);
+            float u = a * r0; uvs.Add(new Vector2(u, foot.y)); uvs.Add(new Vector2(u, foot.y + height)); uvs.Add(new Vector2(foot.x + o.x * r1, foot.z + o.z * r1));
+            if (i == sides) break;
+            int k = b + i * 3;
+            t.AddRange(new[] { k, k + 1, k + 4, k, k + 4, k + 3 });
+            if (i > 0 && i < sides - 1) t.AddRange(new[] { b + 2, k + 5, k + 2 });
+        }
+        if (collider) colliders.Add((foot + Vector3.up * height * 0.5f, new Vector3(r0 * 1.6f, height, r0 * 1.6f), Quaternion.identity, null));
     }
 
     // Creates the GameObject. Returns null when nothing was added.
@@ -60,6 +96,7 @@ public class MeshBuilder
         var mats = new Material[tris.Count];
         int i = 0;
         foreach (var kv in tris) { mats[i] = kv.Key; mesh.SetTriangles(kv.Value, i, false); i++; }
+        mesh.RecalculateTangents();
         mesh.RecalculateBounds();
         mesh.UploadMeshData(true); // free the CPU copy: saves RAM on low-end phones
 

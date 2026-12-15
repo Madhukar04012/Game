@@ -24,6 +24,7 @@ public static class ApexBuild
             AssetDatabase.CreateAsset(new Material(Shader.Find("Universal Render Pipeline/Simple Lit")), MatPath);
 
         MakeRenderAssets();
+        if (!File.Exists("Assets/Resources/Island.prefab")) IslandBaker.Bake();
 
         // Cars: one spec per car in the car-design catalogue (Assets/Cars/Models/cars.json);
         // without it, three primitive-bodied starter cars.
@@ -141,12 +142,27 @@ public static class ApexBuild
             var vp = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(vp, "Assets/Resources/PostProfile.asset");
             var bloom = vp.Add<Bloom>(true); bloom.intensity.Override(0.7f); bloom.threshold.Override(1f);
-            var tm = vp.Add<Tonemapping>(true); tm.mode.Override(TonemappingMode.Neutral);
-            var ca = vp.Add<ColorAdjustments>(true); ca.saturation.Override(14f); ca.contrast.Override(8f); ca.postExposure.Override(0.1f);
+            var tm = vp.Add<Tonemapping>(true); tm.mode.Override(TonemappingMode.ACES);
+            var ca = vp.Add<ColorAdjustments>(true); ca.saturation.Override(12f); ca.contrast.Override(4f); ca.postExposure.Override(0.45f);
             var vg = vp.Add<Vignette>(true); vg.intensity.Override(0.22f);
             foreach (var c in vp.components) AssetDatabase.AddObjectToAsset(c, vp);
             EditorUtility.SetDirty(vp);
         }
+    }
+
+    [MenuItem("Apex Coast/Rebuild Island")]
+    public static void BakeIsland()
+    {
+        IslandBaker.Bake();
+        Debug.Log("[ApexBuild] Result Succeeded, island baked");
+    }
+
+    // Overhead picture of the New Zealand map (Logs/map.png), without baking anything.
+    public static void PreviewMap()
+    {
+        NzMap.Build();
+        NzMap.Preview("Logs/map.png");
+        Debug.Log("[ApexBuild] Result Succeeded, map drawn");
     }
 
     static void MakeCar(string file, string name, string cls, CarSpec.Body body, Color paint, float mass, float track, float front, float rear,
