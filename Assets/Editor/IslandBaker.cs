@@ -138,12 +138,12 @@ public static partial class IslandBaker
         // Native bush: hills and the wet west; a perfect circle of it around Mt Taranaki, as in real life
         float want = big + S(0.12f, 0.45f, l.slope) * 0.16f + l.wet * 0.22f - volcano * 0.3f - dry * 0.2f;
         l.wood = S(0.5f, 0.58f, want + n * 0.12f); l.wood = Mathf.Lerp(l.wood, S(395f, 380f, summit + n * 12f), tara * S(640f, 430f, summit));
-        l.wood *= S(treeLine + 18f, treeLine - 12f, l.y + n * 30f) * S(1.6f, 1.2f, l.slope) * S(0.4f, 1.6f, l.y - Island.SeaY);
+        l.wood *= S(treeLine + 18f, treeLine - 12f, l.y + n * 30f) * S(1.6f + 1.4f * l.wet, 1.2f + 1f * l.wet, l.slope) * S(0.4f, 1.6f, l.y - Island.SeaY);
         l.tussock = Mathf.Max(volcano * 0.95f, dry) * (1f - l.wood); l.tussock = Mathf.Max(l.tussock, S(treeLine - 25f, treeLine + 10f, l.y) * (1f - l.wood));
         l.farm = (1f - l.wood) * S(0.2f, 0.11f, l.slope) * S(85f, 65f, l.y) * (1f - volcano) * (1f - 0.75f * dry) * (1f - fjord) * S(26f, 40f, l.shore);
 
         // Grass: lush in the north and west, golden in the dry south and on the volcanic plateau
-        Color pasture = Color.Lerp(C(92, 116, 44), C(122, 134, 60), big * 1.4f - 0.2f), gold = Color.Lerp(C(164, 140, 84), C(138, 122, 70), n + 0.5f);
+        Color pasture = Color.Lerp(C(92, 116, 44), C(122, 134, 60), big * 1.4f - 0.2f), gold = Color.Lerp(C(162, 148, 112), C(136, 126, 92), n + 0.5f);
         Color ground = Color.Lerp(pasture, gold, l.tussock);
         if (l.farm > 0.4f) // paddocks with hedgerows, hay and ploughed fields
         {
@@ -155,11 +155,11 @@ public static partial class IslandBaker
         }
         ground = Color.Lerp(ground, Color.Lerp(C(52, 66, 32), C(38, 54, 28), l.wet), l.wood * 0.85f);
 
-        Color stone = Color.Lerp(Color.Lerp(C(124, 120, 112), C(104, 106, 104), l.wet), C(78, 68, 64), Mathf.Max(volcano, tara)); stone *= 0.9f + 0.5f * n;
+        Color stone = Color.Lerp(Color.Lerp(C(124, 120, 112), C(78, 92, 70), l.wet), C(78, 68, 64), Mathf.Max(volcano, tara)); stone *= 0.9f + 0.5f * n;
         if (volcano > 0f) stone = Color.Lerp(stone, C(120, 72, 54), volcano * S(0.55f, 0.7f, NzMap.Fbm(x, z + 500f, 120f, 3)) * 0.8f); // red scoria
         float bare = Mathf.Max(S(0.8f, 1.15f, l.slope + n * 0.35f - 0.25f * l.wood), S(treeLine + 8f, treeLine + 55f, l.y + n * 50f) * 0.85f);
         bare = Mathf.Max(bare, Mathf.Max(volcano, tara * S(420f, 250f, summit)) * S(80f, 120f, l.y + n * 35f));
-        if (fjord > 0f) bare *= Mathf.Lerp(1f, Mathf.Clamp01(S(0.95f, 1.6f, l.slope + n * 0.7f) + S(95f, 140f, l.y)), fjord); // rainforest clings to Milford's walls
+        if (fjord > 0f) bare *= Mathf.Lerp(1f, Mathf.Clamp01(0.75f * S(1.7f, 2.9f, l.slope + n * 1.6f) + S(120f, 175f, l.y + n * 40f)), fjord); // rainforest clings to Milford's walls
         bare = Mathf.Clamp01(bare);
 
         // Shores: golden sand, white in the far north, black from Taranaki's iron; grey stones at the lakes
@@ -183,8 +183,8 @@ public static partial class IslandBaker
         }
         float verge = S(5.5f, 1.2f, l.road + n * 3f);
 
-        float line = Mathf.Lerp(Mathf.Lerp(225f, 168f, south), 215f, fjord) - cook * 22f; // snow line
-        l.snow = S(line - 12f, line + 26f, l.y + n * 70f) * S(2.1f, 1.35f, l.slope);
+        float line = Mathf.Lerp(Mathf.Lerp(225f, 168f, south), 215f, fjord) - cook * 22f; line = Mathf.Lerp(line, 162f, tara); // snow line
+        l.snow = S(line - 8f, line + 12f, l.y + n * 80f) * S(2.5f, 1.8f, l.slope + n * 1.2f);
         l.rock = bare * (1f - beach); l.sand = beach; l.soil = Mathf.Max(l.wood, verge * 0.9f) * (1f - l.rock) * (1f - l.sand); l.grass = Mathf.Max(0f, 1f - l.rock - l.sand - l.soil);
         Color col = Color.Lerp(ground, C(128, 120, 104), verge * 0.75f); col = Color.Lerp(col, stone, l.rock); col = Color.Lerp(col, sand, l.sand); col = Color.Lerp(col, C(236, 241, 248), l.snow);
         if (l.snow > 0f) { l.rock *= 1f - l.snow; l.soil *= 1f - l.snow; l.grass *= 1f - l.snow; l.sand = Mathf.Lerp(l.sand, 1f, l.snow); }
@@ -192,7 +192,7 @@ public static partial class IslandBaker
         // Baked shade: hollows darker, ridges brighter
         float close = 0f, wide = 0f; for (int k = 0; k < 8; k++) { float a = k * 0.7854f, dx = Mathf.Cos(a), dz = Mathf.Sin(a); close += Y(x + dx * 11f, z + dz * 11f); wide += Y(x + dx * 48f, z + dz * 48f); }
         col.a = Mathf.Clamp(1f - (close / 8f - l.y) * 0.11f - (wide / 8f - l.y) * 0.016f, 0.45f, 1f) * (1f - 0.25f * l.wood);
-        if (l.snow > 0.4f) col.a = Mathf.Max(col.a, 0.7f);
+        if (l.snow > 0.4f) col.a = Mathf.Max(col.a, 0.88f);
         l.color = col; return l;
     }
     static float Hash(int a, int b) { unchecked { uint k = (uint)a * 374761393u + (uint)b * 668265263u; k = (k ^ (k >> 13)) * 1274126177u; return ((k ^ (k >> 16)) & 0xffff) / 65535f; } }

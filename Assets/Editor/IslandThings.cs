@@ -30,6 +30,7 @@ public static partial class IslandBaker
         bool Free(Vector2 p, float gap, float roadGap, float maxSlope)
         {
             if (p.x < Island.Origin.x + 30f || p.x > Island.Origin.x + Island.Size - 30f || InTown(p.x, p.y) || NzMap.Shore(p.x, p.y) < 16f || RoadAt(p.x, p.y) < roadGap || Slope(p.x, p.y) > maxSlope) return false;
+            if (gap < 30f) for (int k = 0; k < 8; k++) if (Mathf.Abs(Y(p.x + 8f * Mathf.Cos(k * 0.785f), p.y + 8f * Mathf.Sin(k * 0.785f)) - Y(p.x, p.y)) > 2.6f) return false; // no buildings over a drop
             foreach (var u in used) if ((u - p).sqrMagnitude < gap * gap) return false;
             return true;
         }
@@ -91,7 +92,7 @@ public static partial class IslandBaker
         var rng = new System.Random(42 + part); float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
         var trees = new List<TreeInstance>();
         void Add(float x, float z, int kind, float wide, float tall) => trees.Add(new TreeInstance { position = new Vector3((x - Island.Origin.x) / Island.Size, 0f, (z - oz) / Island.Size), prototypeIndex = kind, widthScale = wide, heightScale = tall, rotation = R(0f, 6.28f), color = Color.white, lightmapColor = Color.white });
-        const float cell = 8.5f;
+        const float cell = 6.6f;
         for (float gz = 2f; gz < Island.Size - cell; gz += cell)
             for (float gx = 2f; gx < Island.Size - cell; gx += cell)
             {
@@ -143,7 +144,7 @@ public static partial class IslandBaker
                 if (far < 2.3f || NzMap.Shore(x, z) < 7f || InTown(x, z)) continue;
                 var l = LookAt(x, z); if (l.rock > 0.5f || l.sand > 0.5f || l.snow > 0.2f || l.slope > 0.9f) continue;
                 float k = NzMap.Fbm(x, z, 22f, 2);
-                if (z > 4700f && l.tussock > 0.4f && l.y < 90f && NzMap.Fbm(x + 99f, z, 75f, 2) > 0.5f && (l.shore < 60f || far < 34f)) cover[2][j, i] = k > 0.4f ? 4 : 1; // lupins by the lakes and roads of the Mackenzie country
+                if (z > 4700f && l.wet < 0.3f && l.tussock > 0.4f && l.y < 90f && NzMap.Fbm(x + 99f, z, 75f, 2) > 0.5f && (l.shore < 60f || far < 34f)) cover[2][j, i] = k > 0.4f ? 4 : 1; // lupins by the lakes and roads of the Mackenzie country
                 if (l.wood > 0.5f) cover[3][j, i] = k > 0.46f ? 2 : 0;
                 else if (l.tussock > 0.45f) cover[1][j, i] = Mathf.RoundToInt(S(0.2f, 0.5f, k) * 5f);
                 else cover[0][j, i] = Mathf.RoundToInt(S(0.25f, 0.5f, k) * (l.farm > 0.6f ? 4f : 8f));

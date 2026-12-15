@@ -416,8 +416,8 @@ public static class FoliageMaker
         rock.EnableKeyword("_NORMALMAP"); rock.SetFloat("_Smoothness", 0.1f); rock.enableInstancing = true; EditorUtility.SetDirty(rock);
 
         float[] h3 = { 0.22f, 0.09f, 0.012f };
-        Material native = Mat("NativeLeaf", leafT, new Color(0.62f, 0.74f, 0.58f), 0.5f, 0.55f), red = Mat("PohutukawaLeaf", Flowers("Leaves.png"), new Color(0.82f, 0.85f, 0.72f), 0.5f, 0.3f), gold = Mat("PoplarLeaf", leafT, new Color(2.1f, 1.45f, 0.3f), 0.9f, 0.3f);
-        Material sword = Mat("CabbageLeaf", AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "Grass.png"), new Color(0.75f, 0.95f, 0.65f), 0.5f, 0.3f, 0.35f), tussock = Mat("TussockMat", AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "Grass.png"), new Color(1.65f, 1.08f, 0.85f), 0.7f, 0.25f, 0.35f);
+        Material native = Mat("NativeLeaf", leafT, new Color(0.62f, 0.74f, 0.58f), 0.5f, 0.55f), red = Mat("PohutukawaLeaf", Flowers("Leaves.png"), new Color(1.05f, 0.6f, 0.6f), 0.5f, 0.3f), gold = Mat("PoplarLeaf", leafT, new Color(1.7f, 1.25f, 0.45f), 0.9f, 0.3f);
+        Material sword = Mat("CabbageLeaf", AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "Grass.png"), new Color(0.75f, 0.95f, 0.65f), 0.5f, 0.3f, 0.35f), tussock = Mat("TussockMat", AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "Grass.png"), new Color(1.4f, 1.1f, 1.5f), 0.7f, 0.25f, 0.35f);
         Material lupin = Mat("LupinMat", Lupins(), Color.white, 0.6f, 0.15f, 0.35f), fern = Mat("FernMat", AssetDatabase.LoadAssetAtPath<Texture2D>(Dir + "Frond.png"), new Color(0.75f, 0.95f, 0.6f), 0.6f, 0.4f);
         Mesh tuft = GrassClump();
         GameObject Cover(string name, Mesh mesh, Material m)

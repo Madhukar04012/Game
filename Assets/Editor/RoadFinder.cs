@@ -21,7 +21,7 @@ public static class RoadFinder
         new() { name = "Twin Coast Highway", via = new[] { new Vector2(1000, 500), new(1080, 500), P(-35.95, 174.1), P(-35.3, 173.6), P(-34.95, 173.25) } },
         new() { name = "Alpine Pacific Highway", from = true, lines = new[] { "south" }, via = new[] { P(-41.30, 174.76), new(-560, 3800), P(-42.40, 173.62), P(-43.40, 172.50) } },
         new() { name = "Inland Scenic Route", from = true, lines = new[] { "south", "lakes" }, via = new[] { P(-43.40, 172.50), new(-470, 5900), new(-150, 6230), P(-45.03, 168.74), P(-45.03, 168.66) } },
-        new() { name = "Mount Cook Road", from = true, via = new[] { new Vector2(-150, 6230), P(-43.76, 170.12), P(-43.69, 170.16) } },
+        new() { name = "Mount Cook Road", from = true, via = new[] { new Vector2(-150, 6230), new(0, 5680) } },
         new() { name = "Milford Road", from = true, lines = new[] { "lakes" }, via = new[] { P(-45.03, 168.66), P(-45.07, 168.50), new(700, 7050), P(-44.75, 167.95), P(-44.68, 167.93) } },
         new() { name = "Glacier Highway", from = true, to = true, lines = new[] { "west" }, via = new[] { P(-45.03, 168.66), new(560, 6250), P(-43.46, 170.02), P(-42.75, 171.00), P(-43.40, 172.50) } },
         new() { name = "Northland Trail", width = 10f, dirt = true, via = new[] { new Vector2(1000, 200), new(1070, 200), new(1230, 420), new(1180, 760), new(1070, 900), new(1000, 900) } },
@@ -149,6 +149,14 @@ public static class RoadFinder
     {
         var p = Even(raw, 9f); int keep = plan.from ? 0 : 6, last = p.Count - 1 - (plan.dirt ? 6 : 0);
         for (int n = 0; n < (plan.dirt ? 25 : 70); n++) { var q = new List<Vector2>(p); for (int i = keep + 1; i < last; i++) q[i] = (p[i - 1] + p[i] + p[i + 1]) / 3f; p = q; }
+        for (int n = 0; n < 600; n++) // open up hairpins: no bend tighter than about 40 m, or the road folds onto itself
+        {
+            if (n % 10 == 0) { p = Even(p, 9f); last = p.Count - 1 - (plan.dirt ? 6 : 0); }
+            var soft = new bool[p.Count]; bool any = false;
+            for (int i = keep + 1; i < last; i++) if (Vector2.Angle(p[i] - p[i - 1], p[i + 1] - p[i]) > 12.5f) { any = true; for (int k = -5; k <= 5; k++) if (i + k > keep && i + k < last) soft[i + k] = true; }
+            if (!any) break;
+            var q = new List<Vector2>(p); for (int i = keep + 1; i < last; i++) if (soft[i]) q[i] = (p[i - 1] + p[i] + p[i + 1]) / 3f; p = q;
+        }
         p = Even(p, 18f);
         var c = new List<Vector3>(); int m = p.Count; var goal = new float[m];
         for (int i = 0; i < m; i++)

@@ -26,7 +26,7 @@ public static class NzMap
         new() { name = "Rotorua", lat = -38.12, lon = 176.30, at = new(-820, 380), scale = 26, drop = 9, full = 420, fade = 620, lakeLat = -38.08, lakeLon = 176.27 },
         new() { name = "Taupo", lat = -38.80, lon = 175.90, at = new(-700, 1500), scale = 44, drop = 9, full = 540, fade = 700, lakeLat = -38.80, lakeLon = 175.90 },
         new() { name = "Tongariro", lat = -39.22, lon = 175.60, at = new(-800, 2600), scale = 24, drop = 8, full = 500, fade = 640 },
-        new() { name = "Taranaki", lat = -39.297, lon = 174.063, at = new(330, 2150), scale = 24, drop = 8, full = 470, fade = 640 },
+        new() { name = "Taranaki", lat = -39.297, lon = 174.063, at = new(330, 2150), scale = 24, drop = 11, full = 470, fade = 640 },
         new() { name = "Wellington", lat = -41.29, lon = 174.79, at = new(-1000, 3420), scale = 22, drop = 7, full = 440, fade = 590 },
         new() { name = "Aoraki", lat = -43.62, lon = 170.17, at = new(200, 5600), scale = 20, drop = 8.5f, full = 700, fade = 950 },
         new() { name = "Queenstown", lat = -45.05, lon = 168.66, at = new(60, 7150), scale = 24, drop = 8.5f, full = 520, fade = 700, lakeLat = -45.06, lakeLon = 168.63 },
