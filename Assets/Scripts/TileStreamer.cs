@@ -11,6 +11,7 @@ public class TileStreamer : MonoBehaviour
     public int radius = 1;
     public float density = 1f;
     public System.Func<Color, Material> mat;
+    public Material glow; // windows + lamp heads, lit up at night by DayNight
 
     readonly Dictionary<Vector2Int, GameObject> loaded = new();
     readonly List<Vector2Int> wanted = new();
@@ -29,7 +30,7 @@ public class TileStreamer : MonoBehaviour
             mat(new Color(0.8f, 0.8f, 0.82f)), mat(new Color(0.7f, 0.82f, 0.72f)),
         };
         roofMat = mat(new Color(0.35f, 0.36f, 0.4f));
-        windowMat = mat(new Color(0.2f, 0.3f, 0.42f));
+        windowMat = glow;
         trunkMat = mat(new Color(0.45f, 0.33f, 0.22f));
         leafMat = mat(new Color(0.22f, 0.52f, 0.25f));
         lampMat = mat(new Color(0.25f, 0.25f, 0.27f));
@@ -141,6 +142,7 @@ public class TileStreamer : MonoBehaviour
             {
                 Vector3 p = c + new Vector3(k < 2 ? -o : o, 0f, k % 2 == 0 ? -o : o);
                 mb.Box(p + Vector3.up * 3f, new Vector3(0.25f, 6f, 0.25f), Quaternion.identity, lampMat, true);
+                mb.Box(p + Vector3.up * 6.1f, new Vector3(0.7f, 0.25f, 0.7f), Quaternion.identity, glow);
             }
         }
     }

@@ -17,6 +17,8 @@ public class World : MonoBehaviour
     readonly Dictionary<Color, Material> mats = new();
     Transform staticRoot;
     public TileStreamer Streamer { get; private set; }
+    public DayNight DayNight { get; private set; }
+    public Weather Weather { get; private set; }
 
     void Awake()
     {
@@ -81,6 +83,9 @@ public class World : MonoBehaviour
 
         Streamer = new GameObject("Tiles").AddComponent<TileStreamer>();
         Streamer.mat = Mat;
+        var glow = new Material(Resources.Load<Material>("GlowMat"));
+        glow.EnableKeyword("_EMISSION");
+        Streamer.glow = glow;
         Streamer.Init();
         Streamer.target = Car.transform;
         CarChanged += c => Streamer.target = c.transform;
@@ -88,7 +93,22 @@ public class World : MonoBehaviour
         var tiers = gameObject.AddComponent<TierManager>();
         tiers.cam = cam;
         tiers.sun = sun;
-        tiers.Changed = t => Streamer.Configure(t == Tier.High ? 3 : t == Tier.Mid ? 2 : 1, TierManager.DecorShare[(int)t]);
+        DayNight = gameObject.AddComponent<DayNight>();
+        DayNight.sun = sun; DayNight.cam = cam; DayNight.glow = glow;
+        Weather = gameObject.AddComponent<Weather>();
+        Weather.cam = cam; Weather.dayNight = DayNight; Weather.rainMat = Resources.Load<Material>("RainMat");
+
+        // Colour grading + bloom (only drawn on Mid/High: the camera's post-processing switch is per tier)
+        var vol = new GameObject("Post").AddComponent<UnityEngine.Rendering.Volume>();
+        vol.isGlobal = true;
+        vol.sharedProfile = Resources.Load<UnityEngine.Rendering.VolumeProfile>("PostProfile");
+
+        tiers.Changed = t =>
+        {
+            Streamer.Configure(t == Tier.High ? 3 : t == Tier.Mid ? 2 : 1, TierManager.DecorShare[(int)t]);
+            Weather.SetBudget(t);
+            Weather.SetFogBase(tiers.FogStart, tiers.FogEnd);
+        };
         tiers.Init();
 
         var ui = gameObject.AddComponent<GameUI>();

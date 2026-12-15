@@ -5,6 +5,7 @@ using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 // Menu: Apex Coast > Setup Project / Build Android APK.
 // Command line: Unity.exe -batchmode -quit -projectPath . -buildTarget Android -executeMethod ApexBuild.BuildAndroid
@@ -21,6 +22,8 @@ public static class ApexBuild
         Directory.CreateDirectory("Assets/Resources");
         if (!File.Exists(MatPath))
             AssetDatabase.CreateAsset(new Material(Shader.Find("Universal Render Pipeline/Simple Lit")), MatPath);
+
+        MakeRenderAssets();
 
         // Cars: one spec per car in the car-design catalogue (Assets/Cars/Models/cars.json);
         // without it, three primitive-bodied starter cars.
@@ -103,6 +106,47 @@ public static class ApexBuild
         }
         Debug.Log($"[ApexBuild] Linked {linked} car models");
         return linked > 0;
+    }
+
+    // Night glow (emissive windows/lamps), rain drops, and the post-processing look. Created once.
+    static void MakeRenderAssets()
+    {
+        if (!File.Exists("Assets/Resources/GlowMat.mat"))
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Simple Lit"));
+            m.SetColor("_BaseColor", new Color(0.2f, 0.3f, 0.42f));
+            AssetDatabase.CreateAsset(m, "Assets/Resources/GlowMat.mat");
+            // Non-black emission + keyword set after saving, so Unity keeps the emission shader variant in the build.
+            m.SetColor("_EmissionColor", new Color(0.02f, 0.015f, 0.01f));
+            m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            EditorUtility.SetDirty(m);
+        }
+        if (!File.Exists("Assets/Resources/RainMat.mat"))
+        {
+            var m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            m.SetColor("_BaseColor", new Color(0.8f, 0.85f, 0.95f, 0.5f));
+            AssetDatabase.CreateAsset(m, "Assets/Resources/RainMat.mat");
+        }
+        if (!File.Exists("Assets/Resources/PostProfile.asset"))
+        {
+            var vp = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(vp, "Assets/Resources/PostProfile.asset");
+            var bloom = vp.Add<Bloom>(true); bloom.intensity.Override(0.7f); bloom.threshold.Override(1f);
+            var tm = vp.Add<Tonemapping>(true); tm.mode.Override(TonemappingMode.Neutral);
+            var ca = vp.Add<ColorAdjustments>(true); ca.saturation.Override(14f); ca.contrast.Override(8f); ca.postExposure.Override(0.1f);
+            var vg = vp.Add<Vignette>(true); vg.intensity.Override(0.22f);
+            foreach (var c in vp.components) AssetDatabase.AddObjectToAsset(c, vp);
+            EditorUtility.SetDirty(vp);
+        }
     }
 
     static void MakeCar(string file, string name, string cls, CarSpec.Body body, Color paint, float mass, float track, float front, float rear,

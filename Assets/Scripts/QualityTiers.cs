@@ -13,6 +13,8 @@ public class TierManager : MonoBehaviour
     public System.Action<Tier> Changed;      // scenery streamer listens: draw radius + density per tier
 
     public Tier Current { get; private set; }
+    public float FogStart { get; private set; }
+    public float FogEnd { get; private set; }
     public bool Auto { get; private set; } = true;
     public float Fps { get; private set; }
 
@@ -61,8 +63,10 @@ public class TierManager : MonoBehaviour
         cam.farClipPlane = FarClip[i];
         BlobShadow.On = t <= Tier.Low;
         cam.GetUniversalAdditionalCameraData().renderPostProcessing = t >= Tier.Mid;
-        RenderSettings.fogStartDistance = FarClip[i] * 0.45f;
+        RenderSettings.fogStartDistance = FarClip[i] * 0.45f; // Weather scales these when it is foggy/rainy
         RenderSettings.fogEndDistance = FarClip[i] * 0.95f;
+        FogStart = RenderSettings.fogStartDistance;
+        FogEnd = RenderSettings.fogEndDistance;
         Application.targetFrameRate = TargetFps[i];
 
         Changed?.Invoke(t);

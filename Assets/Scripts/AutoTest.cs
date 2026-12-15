@@ -33,7 +33,8 @@ public class AutoTest : MonoBehaviour
         var ui = FindAnyObjectByType<GameUI>();
         ui.enabled = false; // test drives the car instead of touch / keyboard
 
-        for (int c = 0; c < w.specs.Length; c++)
+        int carCount = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-allcars") >= 0 ? w.specs.Length : 3;
+        for (int c = 0; c < carCount; c++)
         {
             w.SpawnCar(c);
             CarController car = w.Car;
@@ -100,6 +101,20 @@ public class AutoTest : MonoBehaviour
             }
             Log($"{tier} tour: {stops.Count} stops, avg {frames / time:0} FPS, worst frame {worst * 1000f:0} ms, max tiles {maxTiles}");
         }
+        // Looks: night, rain, fog in downtown on High
+        tiers.SetManual(Tier.High);
+        w.Car.SetRespawn(new Vector3(500f, 0f, 380f), Quaternion.identity);
+        w.Car.Respawn();
+        foreach (var (name, time, kind) in new[] { ("noon", 0.5f, Weather.Kind.Clear), ("sunset", 0.73f, Weather.Kind.Clear), ("night", 0.02f, Weather.Kind.Clear), ("rain", 0.55f, Weather.Kind.Rain), ("fog", 0.4f, Weather.Kind.Fog) })
+        {
+            w.DayNight.time = time;
+            w.Weather.Force(kind, true);
+            float t0 = Time.unscaledTime;
+            while (Time.unscaledTime - t0 < 1.5f) { Drive(w.Car, 0f, 0.3f, false); yield return null; }
+            ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"look_{name}.png"));
+            yield return null;
+        }
+        w.Weather.Force(Weather.Kind.Clear, true);
         tiers.SetManual(null);
         yield return null;
 
