@@ -22,6 +22,18 @@ public static class ApexBuild
         if (!File.Exists(MatPath))
             AssetDatabase.CreateAsset(new Material(Shader.Find("Universal Render Pipeline/Simple Lit")), MatPath);
 
+        // Starter cars (only created if missing, so Inspector tweaks are kept).
+        Directory.CreateDirectory("Assets/Resources/Cars");
+        MakeCar("1_KairoHatch", "Kairo Hatch", "D Street", CarSpec.Body.Hatch, new Color(0.95f, 0.75f, 0.1f),
+            mass: 1000f, track: 0.75f, front: 1.15f, rear: -1.15f, drive: 6200f, top: 43f, rearShare: 0f, fGrip: 1.2f, rGrip: 1.2f, spring: 32000f, damp: 3600f);
+        MakeCar("2_VexaCoupe", "Vexa Coupe", "C Sport", CarSpec.Body.Coupe, new Color(0.85f, 0.12f, 0.1f),
+            mass: 1200f, track: 0.8f, front: 1.35f, rear: -1.3f, drive: 8500f, top: 52f, rearShare: 1f, fGrip: 1.15f, rGrip: 1.0f, spring: 38000f, damp: 4200f);
+        MakeCar("3_Bronte69", "Bronte 69", "B Muscle", CarSpec.Body.Muscle, new Color(0.1f, 0.35f, 0.8f),
+            mass: 1450f, track: 0.82f, front: 1.5f, rear: -1.4f, drive: 12500f, top: 58f, rearShare: 1f, fGrip: 1.1f, rGrip: 0.88f, spring: 44000f, damp: 5000f);
+
+        AssetDatabase.SaveAssets();
+        LinkCarModels();
+
         // Empty scene; World.cs builds the level at startup. Fog is saved on so URP keeps its fog shader variants.
         if (!File.Exists(ScenePath))
         {
@@ -53,6 +65,41 @@ public static class ApexBuild
 
         AssetDatabase.SaveAssets();
         Debug.Log("[ApexBuild] Setup done");
+    }
+
+    // Uses the car-design models when they exist: copies their measured game numbers into each spec and links the prefab.
+    [System.Serializable] class G { public float mass, halfTrack, frontAxle, rearAxle, driveForce, topSpeed, rearDriveShare, frontGrip, rearGrip, wheelRadius, springK, damper; }
+    [System.Serializable] class C { public string id, name, paint; public G game; }
+    [System.Serializable] class D { public C[] cars; }
+
+    static void LinkCarModels()
+    {
+        const string json = "Assets/Cars/Models/cars.json";
+        if (!File.Exists(json)) return;
+        var specs = Resources.LoadAll<CarSpec>("Cars");
+        foreach (var c in JsonUtility.FromJson<D>(File.ReadAllText(json)).cars)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Cars/Prefabs/{c.id}.prefab");
+            var spec = System.Array.Find(specs, x => x.displayName == c.name);
+            if (!prefab || !spec) continue;
+            if (c.game != null) JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(c.game), spec);
+            if (ColorUtility.TryParseHtmlString(c.paint, out var paint)) spec.paint = paint;
+            spec.model = prefab;
+            EditorUtility.SetDirty(spec);
+        }
+    }
+
+    static void MakeCar(string file, string name, string cls, CarSpec.Body body, Color paint, float mass, float track, float front, float rear,
+        float drive, float top, float rearShare, float fGrip, float rGrip, float spring, float damp)
+    {
+        string path = $"Assets/Resources/Cars/{file}.asset";
+        if (File.Exists(path)) return;
+        var c = ScriptableObject.CreateInstance<CarSpec>();
+        c.displayName = name; c.carClass = cls; c.body = body; c.paint = paint;
+        c.mass = mass; c.halfTrack = track; c.frontAxle = front; c.rearAxle = rear;
+        c.driveForce = drive; c.topSpeed = top; c.rearDriveShare = rearShare;
+        c.frontGrip = fGrip; c.rearGrip = rGrip; c.springK = spring; c.damper = damp;
+        AssetDatabase.CreateAsset(c, path);
     }
 
     // Windows build for quick laptop testing (run it in a phone-shaped window; mouse works on the touch buttons).

@@ -134,6 +134,7 @@ public class RaceManager : MonoBehaviour
 
     void BankCombo()
     {
+        if (comboMult >= 3) Haptics.Buzz(80); // "perfect drift" buzz
         driftScore += comboPoints * comboMult;
         comboPoints = 0f; comboHold = 0f; comboMult = 1;
     }

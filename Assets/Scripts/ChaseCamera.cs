@@ -9,6 +9,16 @@ public class ChaseCamera : MonoBehaviour
     public float distance = 6.5f;
     public float height = 2.4f;
 
+    static readonly Vector2[] Views = { new(6.5f, 2.4f), new(9f, 3.4f), new(4.5f, 1.7f) }; // (distance, height)
+    int view;
+
+    public void NextView()
+    {
+        view = (view + 1) % Views.Length;
+        distance = Views[view].x;
+        height = Views[view].y;
+    }
+
     Camera cam;
     Vector3 lookDir, smoothVel;
 
@@ -21,6 +31,7 @@ public class ChaseCamera : MonoBehaviour
 
     void LateUpdate()
     {
+        if (!car) return;
         Transform t = car.transform;
         Vector3 fwd = Flat(t.forward);
         Vector3 travel = Flat(car.Velocity);
@@ -31,7 +42,7 @@ public class ChaseCamera : MonoBehaviour
         transform.position = Vector3.SmoothDamp(transform.position, target, ref smoothVel, 0.08f);
         transform.rotation = Quaternion.LookRotation(t.position + Vector3.up - transform.position);
 
-        float fov = 60f + Mathf.Clamp01(car.SpeedKmh / 200f) * 14f;
+        float fov = 60f + Mathf.Clamp01(car.SpeedKmh / 200f) * 14f + (car.NitroActive ? 8f : 0f);
         cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 3f * Time.deltaTime);
     }
 

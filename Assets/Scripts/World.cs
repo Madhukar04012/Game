@@ -13,7 +13,7 @@ public class World : MonoBehaviour
     }
 
     static readonly Color Sky = new(0.62f, 0.80f, 0.95f);
-    static readonly Vector3 SpawnPos = new(0f, 0.6f, -30f);
+    public static readonly Vector3 SpawnPos = new(0f, 0.6f, -30f);
 
     // Sprint route control points (flat coast road, ~1 km)
     static readonly Vector3[] Route =
@@ -21,6 +21,8 @@ public class World : MonoBehaviour
         new(0, 0, -5), new(0, 0, 150), new(60, 0, 260), new(200, 0, 300),
         new(320, 0, 220), new(360, 0, 80), new(300, 0, -60), new(180, 0, -120),
     };
+
+    static readonly Vector3[] Trail = { new(-25, 0, -12), new(-75, 0, 60), new(-60, 0, 150), new(-15, 0, 205) };
 
     static readonly Bounds DriftArea = new(new Vector3(-60f, 0f, -40f), new Vector3(60f, 8f, 60f));
 
@@ -50,8 +52,8 @@ public class World : MonoBehaviour
         RenderSettings.fogColor = Sky;
 
         // Ground, sea, hub plaza
-        Box("Ground", new Vector3(170f, -1f, 95f), new Vector3(560f, 2f, 530f), new Color(0.55f, 0.68f, 0.38f));
-        Box("Beach", new Vector3(170f, -1.02f, 95f), new Vector3(600f, 2f, 570f), new Color(0.9f, 0.83f, 0.6f));
+        Box("Ground", new Vector3(170f, -1f, 95f), new Vector3(560f, 2f, 530f), new Color(0.55f, 0.68f, 0.38f)).GetComponent<Collider>().sharedMaterial = Surfaces.Grass;
+        Box("Beach", new Vector3(170f, -1.02f, 95f), new Vector3(600f, 2f, 570f), new Color(0.9f, 0.83f, 0.6f)).GetComponent<Collider>().sharedMaterial = Surfaces.Sand;
         var sea = GameObject.CreatePrimitive(PrimitiveType.Plane);
         sea.name = "Sea";
         DestroyImmediate(sea.GetComponent<Collider>());
@@ -61,13 +63,12 @@ public class World : MonoBehaviour
         sea.transform.SetParent(staticRoot);
         Asphalt("Plaza", new Vector3(0f, 0f, -30f), new Vector3(44f, 0f, 34f), Quaternion.identity);
 
-        // Road + checkpoints
+        // Road + checkpoints, and a dirt rally trail off the plaza
         List<Vector3> path = SampleSpline(Route, 12);
-        for (int i = 0; i < path.Count - 1; i++)
-        {
-            Vector3 a = path[i], b = path[i + 1];
-            Asphalt("Road", (a + b) * 0.5f, new Vector3(14f, 0f, Vector3.Distance(a, b) + 2f), Quaternion.LookRotation(b - a));
-        }
+        RoadStrip(path, 14f, null, Surfaces.Asphalt);
+        List<Vector3> trail = SampleSpline(Trail, 10);
+        RoadStrip(trail, 9f, new Color(0.55f, 0.4f, 0.25f), Surfaces.Dirt);
+        path.AddRange(trail); // keep scenery off the trail too
 
         var raceGo = new GameObject("Race");
         var race = raceGo.AddComponent<RaceManager>();
@@ -105,9 +106,11 @@ public class World : MonoBehaviour
         // Scenery (thinned by quality tier)
         var decor = Scenery(path);
 
-        // Car, camera, quality tiers, HUD
-        CarController car = BuildCar();
-        race.car = car;
+        // Camera, car, quality tiers, HUD
+        I = this;
+        this.race = race;
+        specs = Resources.LoadAll<CarSpec>("Cars");
+        System.Array.Sort(specs, (a, b) => string.CompareOrdinal(a.name, b.name));
 
         var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
         camGo.tag = "MainCamera";
@@ -115,7 +118,8 @@ public class World : MonoBehaviour
         cam.clearFlags = CameraClearFlags.SolidColor;
         cam.backgroundColor = Sky;
         cam.nearClipPlane = 0.3f;
-        camGo.AddComponent<ChaseCamera>().car = car;
+        chase = camGo.AddComponent<ChaseCamera>();
+        SpawnCar(GameSettings.Car);
 
         var tiers = gameObject.AddComponent<TierManager>();
         tiers.cam = cam;
@@ -124,40 +128,127 @@ public class World : MonoBehaviour
         tiers.Init();
 
         var ui = gameObject.AddComponent<GameUI>();
-        ui.car = car; ui.race = race; ui.tiers = tiers;
+        ui.race = race; ui.tiers = tiers;
         ui.Build();
 
         // Merge static scenery into a few big meshes: far fewer draw calls on weak GPUs.
         StaticBatchingUtility.Combine(staticRoot.gameObject);
+        AutoTest.StartIfRequested(gameObject);
     }
 
-    CarController BuildCar()
-    {
-        var go = new GameObject("Kestrel GT");
-        go.layer = 2; // Ignore Raycast, so the wheel rays never hit the car itself
-        go.transform.SetPositionAndRotation(SpawnPos, Quaternion.identity);
-        go.AddComponent<Rigidbody>();
-        var col = go.AddComponent<BoxCollider>();
-        col.center = new Vector3(0f, 0.6f, 0f);
-        col.size = new Vector3(1.8f, 0.55f, 4.1f);
-        var car = go.AddComponent<CarController>();
+    // ---- cars ----
 
-        Color paint = new(0.85f, 0.12f, 0.1f);
-        Part(go, PrimitiveType.Cube, new Vector3(0f, 0.6f, 0f), new Vector3(1.8f, 0.5f, 4.1f), paint);
-        Part(go, PrimitiveType.Cube, new Vector3(0f, 1.05f, -0.25f), new Vector3(1.5f, 0.45f, 2f), new Color(0.1f, 0.12f, 0.16f));
-        Part(go, PrimitiveType.Cube, new Vector3(0f, 1.0f, -1.95f), new Vector3(1.7f, 0.08f, 0.35f), paint * 0.6f);
-        Part(go, PrimitiveType.Cube, new Vector3(0f, 0.6f, 2.06f), new Vector3(1.4f, 0.12f, 0.02f), new Color(1f, 1f, 0.85f));
+    public static World I { get; private set; }
+    public CarSpec[] specs;
+    public CarController Car { get; private set; }
+    public System.Action<CarController> CarChanged;
+    RaceManager race;
+    ChaseCamera chase;
+
+    // Swap to another car where the current one stands (or at the spawn on first call).
+    public void SpawnCar(int index)
+    {
+        index = Mathf.Clamp(index, 0, specs.Length - 1);
+        GameSettings.Car = index;
+        Vector3 pos = SpawnPos;
+        Quaternion rot = Quaternion.identity;
+        Vector3 rPos = SpawnPos;
+        Quaternion rRot = Quaternion.identity;
+        if (Car)
+        {
+            pos = Car.transform.position + Vector3.up * 0.5f;
+            rot = Quaternion.LookRotation(Vector3.ProjectOnPlane(Car.transform.forward, Vector3.up));
+            rPos = Car.respawnPos; rRot = Car.respawnRot;
+            Destroy(Car.gameObject);
+        }
+        Car = BuildCar(specs[index], pos, rot);
+        Car.SetRespawn(rPos, rRot);
+        Car.assists = GameSettings.Assists;
+        race.car = Car;
+        chase.car = Car;
+        CarChanged?.Invoke(Car);
+    }
+
+    CarController BuildCar(CarSpec s, Vector3 pos, Quaternion rot)
+    {
+        var go = new GameObject(s.displayName);
+        go.layer = 2; // Ignore Raycast, so the wheel rays never hit the car itself
+        go.transform.SetPositionAndRotation(pos, rot);
+        go.AddComponent<Rigidbody>();
+        var car = go.AddComponent<CarController>();
+        car.Init(s);
+
+        float len0 = s.frontAxle - s.rearAxle + 1.4f, wid0 = s.halfTrack * 2f + 0.2f, mid0 = (s.frontAxle + s.rearAxle) * 0.5f;
+        if (s.model)
+        {
+            // Real model: its origin is on the ground at mid-wheelbase, so drop it by the resting ride height.
+            var m = Instantiate(s.model, go.transform, false);
+            m.transform.localPosition = new Vector3(0f, 0.3f - (s.restLength - 0.08f) - s.wheelRadius, mid0);
+            string[] wn = { "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR" };
+            for (int i = 0; i < 4; i++)
+            {
+                Transform w = m.transform.Find(wn[i]);
+                w.SetParent(go.transform, true); // CarController moves wheels in car space
+                car.wheelVisuals[i] = w;
+            }
+            var mc = go.AddComponent<BoxCollider>();
+            mc.center = new Vector3(0f, 0.6f, mid0);
+            mc.size = new Vector3(wid0, 0.55f, len0);
+            AddBlob(go, wid0, len0);
+            return car;
+        }
+
+        // Placeholder bodies: one shape per body style, sized from the axles.
+        float len = s.frontAxle - s.rearAxle + 1.4f, wid = s.halfTrack * 2f + 0.2f, mid = (s.frontAxle + s.rearAxle) * 0.5f;
+        Color glass = new(0.1f, 0.12f, 0.16f), trim = s.paint * 0.55f;
+        float bodyH = s.body == CarSpec.Body.Hatch ? 0.6f : 0.5f;
+        var col = go.AddComponent<BoxCollider>();
+        col.center = new Vector3(0f, 0.6f, mid);
+        col.size = new Vector3(wid, 0.55f, len);
+        Part(go, PrimitiveType.Cube, new Vector3(0f, 0.6f, mid), new Vector3(wid, bodyH, len), s.paint);
+        switch (s.body)
+        {
+            case CarSpec.Body.Hatch: // tall glasshouse running to the back
+                Part(go, PrimitiveType.Cube, new Vector3(0f, 1.15f, mid - 0.35f), new Vector3(wid - 0.15f, 0.55f, len * 0.55f), glass);
+                break;
+            case CarSpec.Body.Coupe: // low cabin + wing
+                Part(go, PrimitiveType.Cube, new Vector3(0f, 1.05f, mid - 0.25f), new Vector3(wid - 0.3f, 0.45f, len * 0.48f), glass);
+                Part(go, PrimitiveType.Cube, new Vector3(0f, 1.0f, s.rearAxle - 0.65f), new Vector3(wid - 0.1f, 0.08f, 0.35f), trim);
+                break;
+            case CarSpec.Body.Muscle: // long hood with a scoop, short cabin set back, stripes
+                Part(go, PrimitiveType.Cube, new Vector3(0f, 1.05f, mid - 0.55f), new Vector3(wid - 0.35f, 0.42f, len * 0.36f), glass);
+                Part(go, PrimitiveType.Cube, new Vector3(0f, 0.9f, s.frontAxle - 0.4f), new Vector3(0.6f, 0.12f, 0.9f), trim);
+                Part(go, PrimitiveType.Cube, new Vector3(0f, 0.86f, mid), new Vector3(0.35f, 0.02f, len - 0.05f), Color.white);
+                break;
+        }
+        Part(go, PrimitiveType.Cube, new Vector3(0f, 0.6f, mid + len * 0.5f + 0.01f), new Vector3(wid - 0.4f, 0.12f, 0.02f), new Color(1f, 1f, 0.85f));
 
         for (int i = 0; i < 4; i++)
         {
             var pivot = new GameObject("Wheel" + i).transform;
             pivot.SetParent(go.transform, false);
-            pivot.localPosition = CarController.Anchors[i];
-            var tyre = Part(pivot.gameObject, PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.68f, 0.13f, 0.68f), new Color(0.08f, 0.08f, 0.08f));
+            pivot.localPosition = car.anchors[i];
+            float d = s.wheelRadius * 2f;
+            var tyre = Part(pivot.gameObject, PrimitiveType.Cylinder, Vector3.zero, new Vector3(d, 0.13f, d), new Color(0.08f, 0.08f, 0.08f));
             tyre.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             car.wheelVisuals[i] = pivot;
         }
+
+        AddBlob(go, wid, len);
         return car;
+    }
+
+    void AddBlob(GameObject go, float wid, float len)
+    {
+        var blob = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        blob.name = "BlobShadow";
+        DestroyImmediate(blob.GetComponent<Collider>());
+        blob.transform.SetParent(go.transform, false); // destroyed with the car
+        blob.transform.localScale = new Vector3(wid + 0.3f, 0.005f, len + 0.3f);
+        var br = blob.GetComponent<Renderer>();
+        br.sharedMaterial = Mat(new Color(0.08f, 0.08f, 0.08f));
+        br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        blob.AddComponent<BlobShadow>().car = go.transform;
     }
 
     Checkpoint Gate(int index, Vector3 pos, Quaternion rot, RaceManager race, out Renderer[] rends)
@@ -233,11 +324,21 @@ public class World : MonoBehaviour
         return outPts;
     }
 
-    void Asphalt(string name, Vector3 center, Vector3 size, Quaternion rot, Color? color = null)
+    void RoadStrip(List<Vector3> pts, float width, Color? color, PhysicsMaterial surface)
+    {
+        for (int i = 0; i < pts.Count - 1; i++)
+        {
+            Vector3 a = pts[i], b = pts[i + 1];
+            Asphalt("Road", (a + b) * 0.5f, new Vector3(width, 0f, Vector3.Distance(a, b) + 2f), Quaternion.LookRotation(b - a), color, surface);
+        }
+    }
+
+    void Asphalt(string name, Vector3 center, Vector3 size, Quaternion rot, Color? color = null, PhysicsMaterial surface = null)
     {
         // Top surface sits 2 cm above the ground so wheels roll on it cleanly.
         var o = Box(name, center + Vector3.up * -0.08f, new Vector3(size.x, 0.2f, size.z), color ?? new Color(0.18f, 0.18f, 0.2f));
         o.transform.rotation = rot;
+        o.GetComponent<Collider>().sharedMaterial = surface ?? Surfaces.Asphalt;
     }
 
     GameObject Box(string name, Vector3 pos, Vector3 scale, Color c, bool collider = true)

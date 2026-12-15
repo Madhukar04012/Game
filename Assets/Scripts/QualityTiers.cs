@@ -60,6 +60,7 @@ public class TierManager : MonoBehaviour
         urp.supportsHDR = t >= Tier.Mid;
         sun.shadows = t switch { Tier.High => LightShadows.Soft, Tier.Mid => LightShadows.Hard, _ => LightShadows.None };
         cam.farClipPlane = FarClip[i];
+        BlobShadow.On = t <= Tier.Low;
         cam.GetUniversalAdditionalCameraData().renderPostProcessing = t >= Tier.Mid;
         RenderSettings.fogStartDistance = FarClip[i] * 0.45f;
         RenderSettings.fogEndDistance = FarClip[i] * 0.95f;
@@ -71,12 +72,12 @@ public class TierManager : MonoBehaviour
         windowTime = 0f; windowFrames = 0; warmup = 3f;
     }
 
-    // Manual override from the HUD button: cycles Lite -> Low -> Mid -> High -> Auto.
-    public void CycleManual()
+    // From the menu: a fixed tier, or null for automatic (also forgets any earlier auto-downgrade).
+    public void SetManual(Tier? t)
     {
-        if (Auto) { Auto = false; Apply(Tier.Lite); }
-        else if (Current == Tier.High) { Auto = true; PlayerPrefs.DeleteKey(CapKey); Apply(Detect()); }
-        else Apply(Current + 1);
+        Auto = t == null;
+        if (Auto) PlayerPrefs.DeleteKey(CapKey);
+        Apply(t ?? Detect());
     }
 
     void Update()
