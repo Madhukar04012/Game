@@ -3,9 +3,9 @@ from core import *
 import bl
 # opaque parts share one material and pick their finish from this table: colour (linear), metal, smoothness, pattern (0 none, 1 carbon, 2 mesh, 3 grain, 4 drilled disc)
 FIN = {'paint': ((.35, .01, .015), .4, .9, 0), 'gloss': ((.008, .008, .009), 0, .92, 0), 'plastic': ((.022, .022, .024), 0, .38, 3), 'carbon': ((.03, .03, .033), .2, .88, 1), 'chrome': ((.75, .76, .78), 1, .93, 0), 'metal': ((.16, .165, .175), 1, .62, 0), 'steel': ((.42, .42, .43), 1, .66, 4),
-       'gap': ((.002, .002, .002), 0, .1, 0), 'mesh': ((.012, .012, .013), .3, .5, 2), 'rubber': ((.012, .012, .012), 0, .3, 0), 'leather': ((.018, .018, .020), 0, .42, 3), 'accent': ((.23, .012, .016), 0, .42, 3), 'cloth': ((.03, .03, .033), 0, .12, 3), 'plate': ((.62, .62, .58), 0, .5, 0), 'ink': ((.02, .02, .025), 0, .4, 0),
-       'caliper': ((.45, .012, .012), .1, .75, 0), 'rim': ((.10, .105, .115), 1, .74, 0), 'rimlip': ((.55, .56, .58), 1, .86, 0), 'tyre': ((.014, .014, .015), 0, .28, 5), 'silver': ((.30, .31, .33), 1, .75, 0), 'mirror': ((.8, .82, .85), 1, .98, 0), 'screen': ((.02, .05, .08), 0, .9, 0), 'under': ((.010, .010, .010), 0, .2, 0),
-       'white': ((.75, .78, .82), .0, .9, 0), 'red': ((.20, .004, .006), 0, .92, 0), 'amber': ((.45, .12, .01), 0, .9, 0), 'glass': ((.012, .016, .020), 0, .97, 0), 'cover': ((.6, .62, .65), 0, .97, 0), 'smoke': ((.03, .006, .008), 0, .97, 0)}
+       'gap': ((.002, .002, .002), 0, .1, 0), 'mesh': ((.012, .012, .013), .3, .5, 2), 'rubber': ((.012, .012, .012), 0, .3, 0), 'leather': ((.050, .049, .050), 0, .42, 3), 'accent': ((.23, .012, .016), 0, .42, 3), 'cloth': ((.085, .084, .086), 0, .12, 3), 'plate': ((.62, .62, .58), 0, .5, 0), 'ink': ((.02, .02, .025), 0, .4, 0),
+       'caliper': ((.45, .012, .012), .1, .75, 0), 'rim': ((.10, .105, .115), 1, .74, 0), 'rimfar': ((.07, .07, .075), .6, .5, 0), 'rimlip': ((.55, .56, .58), 1, .86, 0), 'tyre': ((.014, .014, .015), 0, .28, 5), 'silver': ((.30, .31, .33), 1, .75, 0), 'mirror': ((.8, .82, .85), 1, .98, 0), 'screen': ((.02, .05, .08), 0, .9, 0), 'under': ((.010, .010, .010), 0, .2, 0),
+       'white': ((.75, .78, .82), .0, .9, 0), 'red': ((.20, .004, .006), 0, .92, 0), 'amber': ((.45, .12, .01), 0, .9, 0), 'rglass': ((.012, .016, .020), 0, .97, 0), 'glass': ((.012, .016, .020), 0, .97, 0), 'cover': ((.6, .62, .65), 0, .97, 0), 'smoke': ((.03, .006, .008), 0, .97, 0)}
 LAMP = dict(none=0, drl=1, low=2, high=3, tail=4, brake=5, reverse=6, ind=7, dash=9)      # 7 = left indicator, 8 = right (set when mirrored)
 
 class Build:
@@ -13,6 +13,11 @@ class Build:
         s.car, s.lod, s.parts = car, lod, []; s.f = car.body; s.q = (1, .42, .14, .04, .01)[lod]
     def add(s, V, F, N, mat, lamp='none', both=True, group='Body', uv=None):
         if len(F) == 0: return
+        V, F, N = np.asarray(V, float), np.asarray(F, int), np.array(N, float); bad = ~(np.linalg.norm(N, axis=1) > .5)
+        if bad.any():
+            fn = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]); W = np.zeros_like(V)
+            for k in range(3): np.add.at(W, F[:, k], fn)
+            W += [0, 0, 1e-12]; N[bad] = (W/np.linalg.norm(W, axis=1)[:, None])[bad]
         l = LAMP[lamp]; s.parts.append(dict(V=np.asarray(V, float), F=np.asarray(F, int), N=np.asarray(N, float), mat=mat, lamp=l, group=group, uv=uv))
         if both: s.parts.append(dict(V=V*[1, -1, 1], F=F[:, ::-1], N=N*[1, -1, 1], mat=mat, lamp=8 if l == 7 else l, group=group, uv=uv))
     def solid(s, f, lo, hi, h, tris, mat, lamp='none', both=True, group='Body', half=False, project_=True):
@@ -22,7 +27,7 @@ class Build:
         s.add(V, F, normals(f, V), mat, lamp, both or half, group)
     # ----- skin -----
     def skin(s, tris, h):
-        V, F = surface_nets(s.f, *s.car.BOX, h, half=True); V, F = bl.reduce(V, F, tris, seam=True); V = project(s.f, V, 3); V[V[:, 1] < 1e-4, 1] = 0; s.k = Skin(s.f, V, F); s.h = (.055, .09, .16, .4, 1)[s.lod]; s.k.tol = (.0006, .0015, .004, .012, .03)[s.lod]; return s.k
+        V, F = surface_nets(s.f, *s.car.BOX, h, half=True); V, F = bl.reduce(V, F, tris, seam=True); V = project(s.f, V, 3); V[V[:, 1] < 1e-4, 1] = 0; s.k = Skin(s.f, V, F); s.h = (.06, .11, .2, .5, 1)[s.lod]; s.k.tol = (.0009, .003, .008, .02, .05)[s.lod]; return s.k
     def region(s, g, name, gate=None, only=('skin',), h=None, border=0, border_name=None):
         """Cut a region out of the paint; border keeps a ring of that width under another name (window seals, lamp surrounds)."""
         only = only+(() if not border else ()); gg = lambda k: k.on(*only) & (gate(k.centre(), k) if gate else True); s.k.refine(g, h or s.h, gg)
@@ -76,7 +81,7 @@ def basis(n, up=(0, 0, 1)):
 
 # ---------- wheels (axle = y, outside = +y, centre at the origin) ----------
 # name: spokes, half width at hub and rim, fork (how far each spoke opens into a Y), concave depth, twist, pocket (recess down the face)
-STYLE = dict(split5=(5, .0155, .0115, .30, .045, 0, 0), y7=(7, .0120, .0085, .26, .058, 0, 0), five=(5, .034, .023, 0, .045, 0, 1), multi=(12, .0095, .0080, 0, .035, 0, 0), offroad=(6, .030, .025, 0, .012, 0, 1), mesh=(10, .0080, .0065, .30, .030, 0, 0), aero=(5, .058, .078, 0, .008, 0, 0), track=(9, .0080, .0070, .17, .055, 0, 0), muscle=(5, .030, .038, 0, .020, 0, 1), dish=(8, .0125, .0100, .22, .085, 0, 0))
+STYLE = dict(split5=(5, .0190, .0140, .30, .045, 0, 0), y7=(7, .0120, .0085, .26, .058, 0, 0), five=(5, .034, .023, 0, .045, 0, 1), multi=(12, .0095, .0080, 0, .035, 0, 0), offroad=(6, .030, .025, 0, .012, 0, 1), mesh=(10, .0080, .0065, .30, .030, 0, 0), aero=(5, .058, .078, 0, .008, 0, 0), track=(9, .0080, .0070, .17, .055, 0, 0), muscle=(5, .030, .038, 0, .020, 0, 1), dish=(8, .0125, .0100, .22, .085, 0, 0))
 def spokes(style, R, yo, seg):
     """Forged spokes with a flat face, bevelled edges and real depth, lofted from the hub to the rim."""
     n, w0, w1, fork, dish, twist, pocket = STYLE[style]; V, F, N = [], [], []; k = 0; r0 = .050; hb = .16 if fork else 0
@@ -99,22 +104,22 @@ def spokes(style, R, yo, seg):
     V, F, N = np.concatenate(V), np.concatenate(F), np.concatenate(N); a = (np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]])*N[F].mean(1)).sum(1); F[a < 0] = F[a < 0][:, ::-1]; return V, F, N
 def wheel(style='split5', Rw=.34, Rr=.262, Tw=.256, lod=0, rim='rim', offroad=False, disc=.19):
     """Returns (spinning parts, fixed parts) for one left-hand wheel."""
-    b = Build.__new__(Build); b.parts = []; b.lod = lod; b.q = 1; h = Tw/2; yo = h-.014; n = (44, 28, 18, 12, 8)[lod]; A = lambda p, m, k=n, uv=None: b.add(*lathe(p, k), m, both=False, uv=uv)
+    b = Build.__new__(Build); b.parts = []; b.lod = lod; b.q = 1; h = Tw/2; yo = h-.014; n = (40, 24, 14, 10, 6)[lod]; A = lambda p, m, k=n, uv=None: b.add(*lathe(p, k), m, both=False, uv=uv)
     s = Rw-Rr; g = .0075 if not offroad else .012; sh = .022 if not offroad else .014
     if lod < 2:
         T = [(Rr-.006, -h+.020), (Rr+.006, -h+.006), (Rr+s*.45, -h-.004), (Rw-sh, -h+.004), (Rw-sh*.35, -h+sh*.5), (Rw, -h+sh*1.2)]
-        for c in (-.52, -.17, .17, .52) if lod == 0 else (): T += [(Rw, (c-.045)*h*1.0), (Rw, (c-.045)*h), (Rw-g, (c-.035)*h), (Rw-g, (c+.035)*h), (Rw, (c+.045)*h), (Rw, (c+.045)*h)]
+        for c in (-.40, 0, .40) if lod == 0 else (): T += [(Rw, (c-.045)*h*1.0), (Rw, (c-.045)*h), (Rw-g, (c-.035)*h), (Rw-g, (c+.035)*h), (Rw, (c+.045)*h), (Rw, (c+.045)*h)]
         T += [(Rw, h-sh*1.2), (Rw-sh*.35, h-sh*.5), (Rw-sh, h-.004), (Rr+s*.45, h+.004), (Rr+.012, h-.002), (Rr+.006, h-.008), (Rr-.006, h-.020)]
-    else: T = [(Rr, -h), (Rw-.02, -h), (Rw, -h+.03), (Rw, h-.03), (Rw-.02, h), (Rr, h)][:: 1 if lod < 4 else 1]
-    A(T, 'tyre')
-    if lod >= 3: A([(.0, yo-.03), (Rr, yo-.008)], rim); return b.parts, []
+    else: T = [(Rr, -h), (Rw-.02, -h), (Rw, -h+.03), (Rw, h-.03), (Rw-.02, h), (Rr, h)] if lod < 4 else [(Rw, -h), (Rw, h), (Rr, h)]
+    A(T[::-1], 'tyre')
+    if lod >= 3: A([(.0, yo-.03), (Rr, yo-.008)], 'rimfar'); return b.parts, []
     A([(Rr-.002, yo+.004), (Rr-.004, yo+.004), (Rr-.010, yo-.001), (Rr-.012, yo-.010), (Rr-.018, yo-.04), (Rr-.030, yo-.07), (Rr-.034, -h+.03), (Rr-.012, -h+.015)][::-1], 'rimlip' if not offroad else rim)                    # barrel
     dish = STYLE[style][4]; yh = yo-dish; b.add(*spokes(style, Rr-.020, yo, (6, 4, 2)[lod]), rim, both=False)
     A([(Rr-.008, yo-.030), (Rr-.026, yo-.030), (Rr-.026, yo-.030), (Rr-.028, yo-.010), (Rr-.028, yo-.010), (Rr-.024, yo-.004), (Rr-.024, yo-.004), (Rr-.014, yo-.002)][::-1], rim)                                  # inner ring the spokes land on
     A([(.030, yh-.002), (.030, yh-.002), (.062, yh+.001), (.062, yh+.001), (.067, yh-.005), (.067, yh-.005), (.069, yh-.034)], rim, max(n//2, 10)); A([(0, yh+.005), (.022, yh+.004), (.0275, yh-.001), (.0275, yh-.001), (.0300, yh-.006)], 'gloss', max(n//2, 8))
     if lod == 0:
         for i in range(5): a = 2*np.pi*(i+.5)/5; V, F, N = lathe([(0, .004), (.0058, .004), (.0058, .004), (.0070, .001), (.0070, .001), (.0075, -.004)], 6); b.add(V+[.047*np.cos(a), yh+.002, .047*np.sin(a)], F, N, 'chrome', both=False)
-    yd = -.012 if not offroad else -.02; D = disc; k = (36, 24, 14)[lod]
+    yd = -.012 if not offroad else -.02; D = disc; k = (32, 20, 10)[lod]
     A([(.07, yd+.012), (.085, yd+.012), (.085, yd+.014), (D, yd+.014), (D, yd+.014), (D-.002, yd+.005), (D-.002, yd+.005), (D-.002, yd-.005), (D-.002, yd-.005), (D, yd-.014), (D, yd-.014), (.085, yd-.014)], 'steel', k); A([(.0, yd+.045), (.066, yd+.045), (.070, yd+.040), (.070, yd+.010)], 'metal', max(k//2, 12))
     spin = b.parts; b.parts = []
     if lod < 2:
@@ -124,12 +129,40 @@ def wheel(style='split5', Rw=.34, Rr=.262, Tw=.256, lod=0, rim='rim', offroad=Fa
         v, t = surface_nets(cal, (-D-.04, yd-.05, -.13), (-.02, yd+.05, .14), .0045); v, t = bl.reduce(v, t, (380, 120)[lod]); v = project(cal, v, 2, .004); b.add(v, t, normals(cal, v), 'caliper', both=False)
     return spin, b.parts
 
+def thin(p, n):
+    from mathutils.kdtree import KDTree
+    u, inv = np.unique(p['V'].round(4), axis=0, return_inverse=True); F = inv.ravel()[p['F']]; F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 2] != F[:, 0])]; V, F = bl.reduce(u, F, n); V = np.clip(V, u.min(0), u.max(0)); t = KDTree(len(p['F'])); C = p['V'][p['F']].mean(1); N = p['N'][p['F']].mean(1)
+    for i, c in enumerate(C): t.insert(c, i)
+    t.balance(); fn = np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]]); W = np.zeros_like(V)
+    for k in range(3): np.add.at(W, F[:, k], fn)
+    near = np.array([N[t.find(v)[1]] for v in V]); near = np.where(np.linalg.norm(near, axis=1)[:, None] > 1e-6, near, [0, 0, 1.]); l = np.linalg.norm(W, axis=1); W = np.where((l > 1e-12)[:, None], W/np.maximum(l, 1e-12)[:, None], near); W[(W*near).sum(1) < -.2] *= -1; p['V'], p['F'], p['N'], p['uv'] = V, F, W, None
+
+def slim(parts, lod):
+    """Thin out what is barely seen (arch liners, roof lining, seats) by edge collapse, keeping the original normals."""
+    R = [dict(under=.35, cloth=.50, leather=.60, plastic=.85), dict(under=.30, cloth=.30, leather=.55, accent=.5, metal=.6, plastic=.5), dict(under=.18, metal=.5), dict(under=.12), dict(under=.5, plastic=.45)][lod]
+    for p in parts:
+        if p['mat'] in R and len(p['F']) >= 40: thin(p, int(len(p['F'])*R[p['mat']]))
+    return parts
+
+CAP = (73500, 34300, 14700, 3900, 780)                       # whole-car triangle budget at each level, wheels included
+def fit(parts, lod, wheels):
+    """Hold the budget: thin the least noticed large parts until the car fits."""
+    soft = {'cloth': 3, 'leather': 3, 'carbon': 1, 'plastic': 1, 'metal': 2, 'steel': 2, 'rimlip': 1} if lod < 4 else {'plastic': 1, 'gloss': 1, 'paint': 1, 'under': 3, 'carbon': 1}
+    for _ in range(4):
+        over = sum(len(p['F']) for p in parts)+wheels-CAP[lod]
+        if over <= 0: break
+        q = [p for p in parts if p['mat'] in soft and len(p['F']) >= 60]; w = np.array([len(p['F'])*soft[p['mat']] for p in q], float)
+        for p, x in zip(q, w/w.sum()*over*1.1): thin(p, max(int(len(p['F'])-x), int(len(p['F'])*.45), 20))
+    return parts
+
 # ---------- interiors ----------
 def interior(b, seat_x=-.36, floor=.20, seat_y=.37, belt=.90, style='sport', roof=1.2, dash_x=.46, back=-.95, rear_seats=False, width=.74):
     """Modular cabin: tub, seats, dash, wheel, console. Left-hand drive, because the game drives on the right."""
     if b.lod > 1: return
     ac = dict(sport='accent', super='cloth', offroad='leather')[style]; q = 1 if b.lod == 0 else .4; W = width
-    c = np.array([[back, 0, floor], [dash_x+.45, 0, floor], [dash_x+.45, W, floor], [back, W, floor], [back, 0, belt], [dash_x+.45, 0, belt], [dash_x+.45, W, belt], [back, W, belt]], float)
+    xf = dash_x+.45
+    while xf > dash_x+.05 and min(hit(b.f, (xf, y, 2.5), (0, 0, -1), 2.4)[2] for y in (0, .4, W)) < belt+.02: xf -= .03                                   # stop the cabin box where the bonnet drops below it
+    c = np.array([[back, 0, floor], [xf, 0, floor], [xf, W, floor], [back, W, floor], [back, 0, belt], [xf, 0, belt], [xf, W, belt], [back, W, belt]], float)
     for f, n, m in (((0, 1, 2, 3), (0, 0, 1), 'cloth'), ((3, 2, 6, 7), (0, -1, 0), 'leather'), ((1, 5, 6, 2), (-1, 0, 0), 'cloth'), ((0, 3, 7, 4), (1, 0, 0), 'cloth')):
         V = c[list(f)]; F = np.array([[0, 1, 2], [0, 2, 3]]); s = np.cross(V[1]-V[0], V[2]-V[0])@np.array(n, float); b.add(V, F if s > 0 else F[:, ::-1], np.tile(np.array(n, float), (4, 1)), m)
     def seat(P, x0=seat_x):
@@ -141,7 +174,7 @@ def interior(b, seat_x=-.36, floor=.20, seat_y=.37, belt=.90, style='sport', roo
     for k in (-1, 1): b.solid(box((seat_x-.275, seat_y+k*.085, floor+.48), (.012, .03, .20), .010, rot('y', -16.7)), (seat_x-.45, seat_y-.16, floor+.2), (seat_x-.12, seat_y+.16, floor+.75), .009, 60, ac)
     def dash(P):
         x, y, z = P[:, 0]-dash_x, np.abs(P[:, 1]), P[:, 2]-belt; t = -.005-.06*step(-.02, -.22, x)+.045*bell(P[:, 1], seat_y, .17)*bell(x, -.10, .10); return rmax(rmax(rmax(y-W+.005, z-t, .03), -.24-x-.10*step(-.05, -.22, z), .03), np.maximum(x-.40, -.30-z-.35*np.maximum(x+.1, 0)), .03)
-    b.solid(dash, (dash_x-.40, 0, belt-.40), (dash_x+.45, W+.03, belt+.08), .018, 700*q/b.q if b.lod else 700, 'leather', half=False, both=False, project_=False) if False else b.solid(lambda P: np.minimum(dash(P), dash(P*[1, -1, 1])), (dash_x-.40, -W-.03, belt-.40), (dash_x+.45, W+.03, belt+.08), .018, 900, 'leather', both=False)
+    b.solid(dash, (dash_x-.40, 0, belt-.40), (dash_x+.45, W+.03, belt+.08), .018, 700*q/b.q if b.lod else 700, 'leather', half=False, both=False, project_=False) if False else b.solid(lambda P: np.maximum(np.minimum(dash(P), dash(P*[1, -1, 1])), b.f(P)+.03), (dash_x-.40, -W-.03, belt-.40), (dash_x+.45, W+.03, belt+.08), .018, 900, 'leather', both=False)
     b.solid(rbox3((dash_x-.12, 0, floor+.16), (.60, .095, .155), .03, -6), (dash_x-.80, -.12, floor), (dash_x+.55, .12, floor+.45), .015, 260, 'leather', both=False); b.solid(box((dash_x-.50, 0, floor+.335), (.022, .018, .05), .012), (dash_x-.54, -.03, floor+.27), (dash_x-.46, .03, floor+.41), .006, 80, 'metal', both=False)
     R = rot('y', 12); sc = (dash_x-.275, 0, belt-.055); b.solid(box(sc, (.008, .13, .065), .006, R), (sc[0]-.04, -.15, sc[2]-.09), (sc[0]+.04, .15, sc[2]+.09), .008, 60, 'gloss', both=False); V = np.array([[-.0095, y, z] for y, z in ((-.12, -.056), (.12, -.056), (.12, .056), (-.12, .056))])@R+sc; b.add(V, np.array([[0, 2, 1], [0, 3, 2]]), np.tile(np.array([-1., 0, 0])@R, (4, 1)), 'screen', 'dash', both=False)
     V = np.array([[0, y, z] for y, z in ((-.115, -.04), (.115, -.04), (.115, .04), (-.115, .04))])@rot('y', 18)+[dash_x-.205, seat_y, belt+.000]; b.add(V, np.array([[0, 2, 1], [0, 3, 2]]), np.tile(np.array([-1., 0, 0])@rot('y', 18), (4, 1)), 'screen', 'dash', both=False)
@@ -157,10 +190,11 @@ def interior(b, seat_x=-.36, floor=.20, seat_y=.37, belt=.90, style='sport', roo
 def rbox3(c, s, r, deg): return box(c, s, r, rot('y', deg))
 def rings(r): V, F, N = lathe([(0, .004), (r*.3, .004), (r*.3, .012), (r*.45, .012), (r*.45, 0), (r*.85, 0), (r*.85, .008), (r, .008), (r, -.01)], 14); R = np.array([[0, 0, 1], [-1, 0, 0], [0, 1, 0.]]); return V@R, F if np.linalg.det(R) > 0 else F[:, ::-1], N@R
 
-def liner(b, names=('skin', 'frit'), z0=.93, d=.022, mat='cloth', keep=()):
+def liner(b, names=('skin', 'frit', 'gap'), z0=.93, d=.022, mat='cloth', keep=()):
     """Inside of the roof and pillars, so the cabin has thickness behind the glass."""
     if b.lod > 1: return
-    m = b.k.on(*names) & (b.k.centre()[:, 2] > z0); F = b.k.F[m]; u, i = np.unique(F, return_inverse=True); V = b.k.V[u]; N = normals(b.k.f, V); b.add(V-N*d, i.reshape(-1, 3)[:, ::-1], -N, mat)
+    m = b.k.on(*names) & (b.k.V[b.k.F][:, :, 2].max(1) > z0); F = b.k.F[m]; u, i = np.unique(F, return_inverse=True); V = b.k.V[u]; N = normals(b.k.f, V); V = V-N*d; V[:, 2] = np.where(V[:, 2] < z0, z0-.035, V[:, 2])   # one straight lower edge, tucked behind the cabin walls
+    b.add(V, i.reshape(-1, 3)[:, ::-1], -N, mat)
 def text(b, s, size, at, R, mat='chrome', depth=.003, font=None):
     """Raised lettering. R rows = reading direction, up, outward."""
     import bpy
@@ -170,6 +204,17 @@ def text(b, s, size, at, R, mat='chrome', depth=.003, font=None):
     V, F = V[F].reshape(-1, 3), np.arange(3*len(F)).reshape(-1, 3); b.add(V@R+at, F, np.repeat(n, 3, 0)@R, mat, both=False)
 
 # ---------- small shapes ----------
+def shelf(b, f, O, D, out, z, th, mat, depth=.16, half=False):
+    """Thin carbon shelf that follows the body's plan outline (splitter, side blades): a clean swept strip. O, D = rays in plan that find the outline."""
+    g = lambda P: f(np.stack([P[:, 0], P[:, 1], 0*P[:, 2]+.21], 1))-out; E = np.array([hit(g, (o[0]+3*d[0], o[1]+3*d[1], z), (-d[0], -d[1], 0), 3) for o, d in zip(O, D)]); I = E-np.array([[d[0], d[1], 0] for d in D])*depth
+    T = np.gradient(E, axis=0); n = np.stack([T[:, 1], -T[:, 0], 0*T[:, 0]], 1); n /= np.linalg.norm(n, axis=1)[:, None]; n[(n*(E-I)).sum(1) < 0] *= -1; u = np.array([0, 0, 1.]); k = len(E); c = th*.5; i = np.arange(k-1)
+    for A, B, N in ((I+u*th, E-n*c+u*th, 0*n+u), (E-n*c+u*th, E+u*.2*th, n*.7+u*.7), (E+u*.2*th, E-u*th, n), (E-n*c-u*th, I-u*th, 0*n-u), (E-u*th, E-n*c-u*th, n*.5-u*.8)):
+        N = N/np.linalg.norm(N, axis=1)[:, None]; V = np.concatenate([A, B]); F = np.concatenate([np.stack([i, i+1, i+1+k], 1), np.stack([i, i+1+k, i+k], 1)]); N = np.concatenate([N, N]); a = (np.cross(V[F[:, 1]]-V[F[:, 0]], V[F[:, 2]]-V[F[:, 0]])*N[F].mean(1)).sum(1); F[a < 0] = F[a < 0][:, ::-1]; b.add(V, F, N, mat)
+    if not half: e = [(I[j]+u*th, E[j]+u*th, E[j]-u*th, I[j]-u*th, T[j]*s) for j, s in ((0, -1), (k-1, 1))]; [b.add(np.array(q[:4]), orient(np.array(q[:4]), np.array([[0, 1, 2], [0, 2, 3]]), q[4]), np.tile(q[4]/np.linalg.norm(q[4]), (4, 1)), mat) for q in e]
+def splitter(b, f, ox, out, z, th=.0065):
+    """Front shelf from the centre line round to just ahead of the wheel."""
+    n = (22, 14, 8, 5, 3)[b.lod]; a = np.linspace(0, np.pi/2, n); shelf(b, f, [(ox, 0)]*n, np.stack([np.cos(a), np.sin(a)], 1), out, z, th, 'carbon')
+def blades(b, f, x0, x1, out, z, th=.0065): n = (14, 8, 5, 3, 2)[b.lod]; shelf(b, f, [(x, 0) for x in np.linspace(x0, x1, n)], [(0, 1)]*n, out, z, th, 'carbon')
 def place(m, p, R):
     """Put a lathe (axis y) at p with its outward end along R[2]."""
     V, F, N = m; M = np.stack([R[0], R[2], -R[1]]); return V@M+np.array(p), F if np.linalg.det(M) > 0 else F[:, ::-1], N@M

@@ -117,6 +117,7 @@ class Skin:
             new = -np.ones(len(E), int); new[m] = s._add((A[m]+B[m])/2, False); fg = fg[s._split(inv, new, None)]; E, inv = s.edges(); ok = np.zeros(len(E), bool); ok[inv[fg].ravel()] = True
         l = np.linalg.norm(s.V[E[:, 0]]-s.V[E[:, 1]], axis=1); ml = np.full(len(s.V), 9.); np.minimum.at(ml, E[ok, 0], l[ok]); np.minimum.at(ml, E[ok, 1], l[ok])
         G = g(s.V)-value; near = (np.abs(G) < snap*ml) & (ml < 9) & ~s.lock
+        a, b = np.full(len(s.V), 999), np.full(len(s.V), -1); np.minimum.at(a, s.F.ravel(), np.repeat(s.L, 3)); np.maximum.at(b, s.F.ravel(), np.repeat(s.L, 3)); near &= a == b       # never drag points that already outline another cut
         if near.any():
             P = s.V[near]; seam = P[:, 1] < 1e-7; gg = lambda q: g(q)-value
             for _ in range(2):

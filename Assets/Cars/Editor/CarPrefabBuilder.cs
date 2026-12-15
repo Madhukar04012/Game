@@ -19,7 +19,7 @@ public static class CarPrefabBuilder
     {
         var data = JsonUtility.FromJson<Data>(File.ReadAllText(Models + "/cars.json"));
         Directory.CreateDirectory(Prefabs);
-        foreach (var c in data.cars) BuildCar(c);
+        foreach (var c in data.cars) if (!CarV2Builder.Has(c.id)) BuildCar(c); // redesigned cars come from CarV2Builder
         AssetDatabase.SaveAssets();
         Debug.Log($"CarPrefabBuilder: built {data.cars.Length} car prefabs in {Prefabs}");
     }
