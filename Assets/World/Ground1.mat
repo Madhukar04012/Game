@@ -47,6 +47,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _SnowMap:
+        m_Texture: {fileID: 2800000, guid: 48a347dabd634c149b69fe9f96361071, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Splat0:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -66,9 +70,10 @@ Material:
     m_Ints: []
     m_Floats: []
     m_Colors:
-    - _Mean0: {r: 0.3912496, g: 0.4380936, b: 0.20368189, a: 1}
-    - _Mean1: {r: 0.60980016, g: 0.58884007, b: 0.36738595, a: 1}
-    - _Mean2: {r: 0.6122635, g: 0.5455174, b: 0.4318392, a: 1}
-    - _Mean3: {r: 0.32090113, g: 0.31027678, b: 0.28416443, a: 1}
+    - _Mean0: {r: 0.39784592, g: 0.4435089, b: 0.20905426, a: 1}
+    - _Mean1: {r: 0.6216115, g: 0.60353124, b: 0.38609022, a: 1}
+    - _Mean2: {r: 0.61590725, g: 0.55002, b: 0.43731192, a: 1}
+    - _Mean3: {r: 0.32699755, g: 0.31601912, b: 0.29003417, a: 1}
+    - _SnowMean: {r: 0.6588358, g: 0.6746927, b: 0.65053916, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

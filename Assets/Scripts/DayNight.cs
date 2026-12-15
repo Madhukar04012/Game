@@ -26,7 +26,8 @@ public class DayNight : MonoBehaviour
         time = (time + Time.deltaTime / dayLengthSec) % 1f;
         float elev = Mathf.Sin((time - 0.25f) * Mathf.PI * 2f);        // -1..1, sun height
         float day = Mathf.Clamp01(elev * 4f + 0.5f);                    // 0 night .. 1 day, quick twilight
-        float golden = Mathf.Clamp01(1f - Mathf.Abs(elev) * 3.5f) * (elev > -0.15f ? 1f : 0f);
+        float golden = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.18f, 0f, elev))
+                     * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.48f, elev)));
         Darkness = 1f - day;
 
         // Sun (or moon when the sun is down: same light, dim and blue, from above)
@@ -57,7 +58,8 @@ public class DayNight : MonoBehaviour
         Shader.SetGlobalFloat("_ApexNight", Mathf.Clamp01(Darkness * 1.4f - 0.2f));
         float night = Mathf.Clamp01(Darkness * 1.4f - 0.2f);
         foreach (var f in facades) f.SetColor("_EmissionColor", Color.white * (night * 1.3f));
-        if (headlight) { headlight.enabled = headlights && night > 0.05f; headlight.intensity = 60f * night; }
+        float beam = Mathf.Max(night, grey * 0.7f);
+        if (headlight) { headlight.enabled = headlights && beam > 0.05f; headlight.intensity = 60f * beam; }
         if (glow) glow.SetColor("_EmissionColor", GlowColor * Mathf.Lerp(0f, 1.5f, Mathf.Clamp01(Darkness * 1.4f - 0.2f)));
     }
 }

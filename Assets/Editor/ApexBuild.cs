@@ -148,6 +148,21 @@ public static class ApexBuild
             foreach (var c in vp.components) AssetDatabase.AddObjectToAsset(c, vp);
             EditorUtility.SetDirty(vp);
         }
+        // Screen reflections on wet roads, only in the PC pipeline (Ultra)
+        var pcRenderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Settings/PC_Renderer.asset");
+        if (!pcRenderer.rendererFeatures.Exists(f => f is ScreenSpaceReflectionRendererFeature))
+        {
+            var f = ScriptableObject.CreateInstance<ScreenSpaceReflectionRendererFeature>(); f.name = "Reflections"; f.Create();
+            AssetDatabase.AddObjectToAsset(f, pcRenderer); pcRenderer.rendererFeatures.Add(f); EditorUtility.SetDirty(f); EditorUtility.SetDirty(pcRenderer);
+            AssetDatabase.SaveAssets();
+        }
+        var post = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Resources/PostProfile.asset");
+        if (!post.Has<ScreenSpaceReflectionVolumeSettings>())
+        {
+            var v = post.Add<ScreenSpaceReflectionVolumeSettings>(true); AssetDatabase.AddObjectToAsset(v, post);
+            v.maxRayLength.Override(140f); v.maxRaySteps.Override(72); v.minimumSmoothness.Override(0.35f); v.smoothnessFadeStart.Override(0.5f); v.screenEdgeFadeDistance.Override(0.25f);
+            EditorUtility.SetDirty(v); EditorUtility.SetDirty(post); AssetDatabase.SaveAssets();
+        }
     }
 
     [MenuItem("Apex Coast/Rebuild Island")]

@@ -5,7 +5,7 @@ public class CarAudio : MonoBehaviour
 {
     const int Rate = 22050;
     static AudioClip engineClip, noiseClip;
-    static readonly float[] GearTop = { 0.16f, 0.3f, 0.47f, 0.67f, 1f }; // share of top speed per gear
+
 
     public CarController car;
     AudioSource engine, tyres, wind;
@@ -24,10 +24,7 @@ public class CarAudio : MonoBehaviour
     void Update()
     {
         float speed = Mathf.Abs(car.Speed), share = Mathf.Clamp01(speed / car.spec.topSpeed);
-        int g = 0;
-        while (g < GearTop.Length - 1 && share > GearTop[g]) g++;
-        float low = g == 0 ? 0f : GearTop[g - 1];
-        float target = Mathf.Lerp(g == 0 ? 0.15f : 0.45f, 1f, (share - low) / (GearTop[g] - low));
+        float target = car.EngineRev;
         rpm = Mathf.MoveTowards(rpm, target, 2.5f * Time.deltaTime); // quick drop on a gear change
         engine.pitch = Mathf.Lerp(0.5f, 2.2f, rpm) * Mathf.Lerp(1.15f, 0.85f, Mathf.InverseLerp(900f, 1700f, car.spec.mass)); // heavy cars sound deeper
         engine.volume = 0.18f + 0.22f * car.throttleInput + (car.NitroActive ? 0.15f : 0f);

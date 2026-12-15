@@ -15,7 +15,10 @@ public class TileStreamer : MonoBehaviour
 
     readonly Dictionary<Vector2Int, GameObject> loaded = new();
     readonly List<Vector2Int> wanted = new();
-    Material[] buildingMats;
+    readonly List<Vector2Int> drop = new();
+    Vector2Int lastCentre;
+    int lastRadius = -1;
+    Material[] buildingMats, awnings;
     Material roofMat, lampMat, pavement, paint, pool;
     readonly Dictionary<Vector2Int, GameObject> farCity = new(); // plain buildings shown where the detailed tile is not loaded
     public Material[] Facades => buildingMats; // lit windows at night (DayNight)
@@ -39,6 +42,8 @@ public class TileStreamer : MonoBehaviour
         roofMat = mat(new Color(0.35f, 0.36f, 0.4f));
         lampMat = mat(new Color(0.25f, 0.25f, 0.27f));
         pool = Resources.Load<Material>("PoolMat");
+        awnings = new[] { mat(new Color(0.08f, 0.38f, 0.41f)), mat(new Color(0.70f, 0.28f, 0.13f)),
+                          mat(new Color(0.14f, 0.22f, 0.34f)), mat(new Color(0.82f, 0.61f, 0.26f)) };
         BuildFarCity();
     }
 
@@ -65,6 +70,7 @@ public class TileStreamer : MonoBehaviour
     // Called on tier change: new settings, rebuild everything around the car right away.
     public void Configure(int newRadius, float newDensity)
     {
+        if (radius == newRadius && density == newDensity && loaded.Count > 0) return;
         radius = newRadius;
         density = newDensity;
         foreach (var go in loaded.Values) Unload(go);
@@ -84,7 +90,7 @@ public class TileStreamer : MonoBehaviour
         CollectWanted();
         // Drop tiles well outside the radius (+1 tile of slack so driving along a border doesn't thrash)
         Vector2Int c = TileOf(target.position);
-        var drop = new List<Vector2Int>();
+        drop.Clear();
         foreach (var t in loaded.Keys)
             if (Mathf.Abs(t.x - c.x) > radius + 1 || Mathf.Abs(t.y - c.y) > radius + 1) drop.Add(t);
         foreach (var t in drop) { Unload(loaded[t]); loaded.Remove(t); }
@@ -101,11 +107,18 @@ public class TileStreamer : MonoBehaviour
 
     void CollectWanted()
     {
-        wanted.Clear();
         Vector2Int c = TileOf(target.position);
+        if (lastCentre == c && lastRadius == radius) return;
+        lastCentre = c;
+        lastRadius = radius;
+        wanted.Clear();
         for (int dx = -radius; dx <= radius; dx++)
             for (int dz = -radius; dz <= radius; dz++)
-                wanted.Add(new Vector2Int(c.x + dx, c.y + dz));
+            {
+                var tile = new Vector2Int(c.x + dx, c.y + dz);
+                // Only city blocks are generated here. Terrain is managed by Unity.
+                if (farCity.ContainsKey(tile)) wanted.Add(tile);
+            }
         wanted.Sort((a, b) => (a - c).sqrMagnitude.CompareTo((b - c).sqrMagnitude));
     }
 
@@ -164,6 +177,10 @@ public class TileStreamer : MonoBehaviour
                     Tower(mb, lc, 4.2f, h1, w - 0.6f, d - 0.6f, m, far);
                     if (h1 < h) { Tower(mb, lc, h1, h - h1, w * 0.72f, d * 0.72f, m, far); if (h > 90f) Tower(mb, lc, h, 16f, w * 0.42f, d * 0.42f, m, far); }
                     if (far || density <= 0.5f) continue;
+                    int district = (bx / 3 + 2 * (bz / 3) + i + j) % awnings.Length;
+                    Vector3 outward = (i == j) ? Vector3.forward * (2 * j - 1) : Vector3.right * (2 * i - 1);
+                    Vector3 door = lc + outward * ((i == j ? d : w) * 0.5f);
+                    Shop(mb, door, outward, awnings[district], style);
                     float top = h + (h1 < h && h > 90f ? 20.2f : 4.2f) - (h1 < h ? 4.2f : 0f);
                     for (int k = 0; k < 3; k++)
                         mb.Box(new Vector3(lc.x + Rand(deco, -w, w) * 0.14f, top + 1f, lc.z + Rand(deco, -d, d) * 0.14f), new Vector3(Rand(deco, 1.5f, 4f), 2f, Rand(deco, 1.5f, 4f)), Quaternion.identity, roofMat);
@@ -183,6 +200,29 @@ public class TileStreamer : MonoBehaviour
             mb.Box(p + new Vector3(sx * 2.2f, 6.9f, 0f), new Vector3(0.9f, 0.1f, 0.32f), Quaternion.identity, glow);
             mb.Patch(p + new Vector3(sx * 3f, 0.16f, 0f), 18f, Quaternion.identity, pool);
         }
+    }
+
+    void Shop(MeshBuilder mb, Vector3 door, Vector3 outward, Material accent, int style)
+    {
+        Quaternion facing = Quaternion.LookRotation(outward);
+        void Part(float x, float y, float z, float width, float height, float depth, Material material)
+            => mb.Box(door + facing * new Vector3(x, y, z), new Vector3(width, height, depth), facing, material);
+        float span = 5f + style % 4;
+        Part(0, 3.3f, 0.9f, span, 0.18f, 1.9f, accent);
+        Part(0, 3.1f, 1.76f, span, 0.28f, 0.12f, accent);
+        Part(0, 1.52f, 0.05f, 2.9f, 2.8f, 0.17f, lampMat);
+        if (density < 0.8f) return;
+        Part(0, 3.18f, 0.62f, 2.8f, 0.08f, 0.14f, glow);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Part(side * 1.58f, 1.65f, 0.23f, 0.27f, 3.06f, 0.5f, pavement);
+            Part(side * 0.16f, 1.34f, 0.17f, 0.055f, 0.74f, 0.09f, paint);
+        }
+        // Bench on the building side of the footpath, clear of the tree line.
+        Part(7, 0.58f, 1.2f, 2.4f, 0.12f, 0.56f, roofMat);
+        Part(7, 0.91f, 0.95f, 2.4f, 0.62f, 0.09f, accent);
+        for (int side = -1; side <= 1; side += 2)
+            Part(7 + side * 0.9f, 0.32f, 1.2f, 0.14f, 0.4f, 0.46f, lampMat);
     }
 
     void Tower(MeshBuilder mb, Vector3 at, float y, float h, float w, float d, Material m, bool far)

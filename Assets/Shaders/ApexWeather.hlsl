@@ -8,6 +8,13 @@ float _ApexPuddle;  // 0 none .. 1 full puddles (fill and dry slower than the fi
 float _ApexRain;    // falling now
 TEXTURE2D(_ApexNoise); SAMPLER(sampler_ApexNoise); // tiling, smooth; Weather.PuddleAt reads the same picture for the tyres
 
+half3 ApexHaze(half3 c, float fog, float3 w) // MixFog with the sun's glow in it
+{
+    float3 d = normalize(w - GetCameraPositionWS()); Light s = GetMainLight(); float a = saturate(dot(d, s.direction));
+    half3 haze = unity_FogColor.rgb + s.color * (pow(a, 8) * 0.22 + pow(a, 60) * 0.25) * (1 - 0.8 * _ApexWet);
+    return lerp(haze, c, ComputeFogIntensity(fog));
+}
+
 float ApexPuddle(float2 p) // same formula as Weather.PuddleAt
 {
     float n = SAMPLE_TEXTURE2D_LOD(_ApexNoise, sampler_ApexNoise, p / 48, 0).r * 0.7 + SAMPLE_TEXTURE2D_LOD(_ApexNoise, sampler_ApexNoise, p / 11, 0).r * 0.3;

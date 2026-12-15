@@ -123,7 +123,7 @@ public class World : MonoBehaviour
         tiers.Changed = t =>
         {
             Traffic.SetCount(t switch { Tier.Lite => 3, Tier.Low => 5, Tier.Mid => 8, _ => 12 });
-            Streamer.Configure(t == Tier.High ? 3 : t == Tier.Mid ? 2 : 1, TierManager.DecorShare[(int)t]);
+            Streamer.Configure(t >= Tier.High ? 3 : t == Tier.Mid ? 2 : 1, TierManager.DecorShare[(int)t]);
             Weather.SetBudget(t);
             DayNight.headlights = t > Tier.Lite;
             Weather.SetFogBase(tiers.FogStart, tiers.FogEnd);

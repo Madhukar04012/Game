@@ -37,8 +37,12 @@ public class CarController : MonoBehaviour
 
     Rigidbody rb;
     const float AntiRoll = 9000f; // N per metre of left/right difference: keeps the body flat but lets it lean a little
+    readonly float[] lateralSlip = new float[4];
     readonly float[] wheelspin = new float[4];
     readonly float[] lastCompression = new float[4];
+    readonly Ground[] wheelGround = new Ground[4];
+    readonly float[] loads = new float[4];
+    readonly RaycastHit[] wheelHits = new RaycastHit[4];
     readonly float[] spin = new float[4];
     float steer, flippedTimer, sinceHandbrake = 9f, frontSlip;
     bool driftMode; // true from a handbrake flick until the car straightens out
@@ -58,6 +62,40 @@ public class CarController : MonoBehaviour
         anchors[3] = new Vector3(s.halfTrack, 0.3f, s.rearAxle);
         respawnPos = transform.position;
         respawnRot = transform.rotation;
+    }
+
+    // Effective gearing calibrated to each catalogue top speed. Shift hysteresis
+    // prevents hunting when the driver holds a constant speed on a slope.
+    static readonly float[] GearLimit = { 0.16f, 0.30f, 0.47f, 0.67f, 1f };
+    int gearIndex;
+    float shiftLeft;
+    public float EngineRev { get; private set; } = 0.15f;
+    public int Gear { get; private set; } = 1;
+
+    float Transmission(float dt, bool reverse)
+    {
+        if (reverse || Speed < -1f)
+        {
+            gearIndex = 0;
+            shiftLeft = 0f;
+            Gear = -1;
+            EngineRev = Mathf.Clamp(Mathf.Abs(Speed) / ReverseTopSpeed, 0.15f, 1f);
+            return 1f;
+        }
+        float fraction = Mathf.Max(0f, Speed) / Mathf.Max(1f, spec.topSpeed);
+        shiftLeft = Mathf.Max(0f, shiftLeft - dt);
+        if (shiftLeft <= 0f)
+        {
+            int old = gearIndex;
+            if (gearIndex < GearLimit.Length - 1 && fraction > GearLimit[gearIndex]) gearIndex++;
+            else if (gearIndex > 0 && fraction < 0.78f * GearLimit[gearIndex - 1]) gearIndex--;
+            if (old != gearIndex) shiftLeft = 0.16f;
+        }
+        Gear = gearIndex + 1;
+        EngineRev = Mathf.Clamp(fraction / GearLimit[gearIndex], 0.15f, 1f);
+        float offPeak = EngineRev - 0.65f;
+        float torque = 1.035f - 0.32f * offPeak * offPeak;
+        return torque * (1f - 0.32f * Mathf.Sin(Mathf.PI * shiftLeft / 0.16f));
     }
 
     void FixedUpdate()
@@ -97,6 +135,8 @@ public class CarController : MonoBehaviour
         float top = reversing ? ReverseTopSpeed : spec.topSpeed * (NitroActive ? 1.15f : 1f);
         float sr = Mathf.Abs(Speed) / top;
         float power = Mathf.Clamp01(1f - sr * sr) * (NitroActive ? 1f + spec.nitroBoost : 1f);
+        power *= Transmission(dt, reversing);
+        float coast = !reversing && Speed > 2f && throttleInput < 0.05f ? EngineRev * 0.055f : 0f;
         float quarterMassPerStep = rb.mass * 0.25f / dt; // force that stops a wheel's share of mass in one step
 
         WheelsGrounded = 0;
@@ -107,23 +147,44 @@ public class CarController : MonoBehaviour
             bool front = i < 2;
             Vector3 origin = transform.TransformPoint(anchors[i]);
 
-            if (!Physics.Raycast(origin, -up, out RaycastHit hit, maxLen, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            if (!Physics.Raycast(origin, -up, out wheelHits[i], maxLen, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                lastCompression[i] = 0f; Contacts[i].on = false;
+                lastCompression[i] = lateralSlip[i] = 0f; Contacts[i].on = false;
                 UpdateWheelVisual(i, spec.restLength, front ? steerAngle : 0f, Speed, dt);
                 continue;
             }
             WheelsGrounded++;
 
-            // Suspension
-            Ground kind = Surfaces.Kind(hit); var feel = Surfaces.Get(kind);
+            RaycastHit hit = wheelHits[i];
+            wheelGround[i] = Surfaces.Kind(hit); var feel = Surfaces.Get(wheelGround[i]);
             float bump = (Mathf.PerlinNoise(hit.point.x * 0.45f + 900f, hit.point.z * 0.45f + 900f) - 0.5f) * 2f * feel.rough; // the small bumps the terrain mesh is too coarse to have
             float compression = Mathf.Max(0f, maxLen - hit.distance + bump);
             float compVel = (compression - lastCompression[i]) / dt;
             lastCompression[i] = compression;
-            float load = Mathf.Max(0f, compression * spec.springK + compVel * spec.damper);
-            float other = lastCompression[i ^ 1]; // the wheel on the other side of the same axle
-            if (other > 0f) load = Mathf.Max(0f, load + (compression - other) * AntiRoll);
+            Contacts[i].on = true;
+            // Progressive bump stops near full travel and slower rebound.
+            float travel = compression / Mathf.Max(0.01f, spec.restLength);
+            float bottom = Mathf.InverseLerp(0.76f, 1f, travel);
+            float spring = compression * spec.springK * (1f + 0.32f * bottom * bottom);
+            float damping = spec.damper * (compVel < 0f ? 1.11f : 0.96f);
+            loads[i] = Mathf.Max(0f, spring + compVel * damping);
+        }
+
+        // Sample both sides before transferring load. Never transfer more than
+        // the unloading wheel carries, or the bar adds energy on sharp bumps.
+        for (int i = 0; i < 4; i++)
+        {
+            if (!Contacts[i].on) continue;
+            int other = i ^ 1;
+            float transfer = Contacts[other].on
+                ? Mathf.Clamp((lastCompression[i] - lastCompression[other]) * AntiRoll, -loads[i], loads[other])
+                : 0f;
+            float load = loads[i] + transfer;
+            bool front = i < 2;
+            Vector3 origin = transform.TransformPoint(anchors[i]);
+            RaycastHit hit = wheelHits[i];
+            Ground kind = wheelGround[i];
+            var feel = Surfaces.Get(kind);
             rb.AddForceAtPosition(up * load, origin);
 
             // Tyre frame on the ground plane
@@ -142,7 +203,14 @@ public class CarController : MonoBehaviour
             // Loose ground peaks later and lets go gently; tarmac bites early and drops off.
             float mu = (front ? spec.frontGrip : (handbrake ? spec.rearGrip * 0.35f : spec.rearGrip)) * surfGrip;
             float peak = spec.peakSlip * (1f + 0.7f * feel.loose), slide = Mathf.Lerp(spec.slideGrip, 0.95f, feel.loose);
-            float slipDeg = Mathf.Atan2(Mathf.Abs(vLat), Mathf.Max(Mathf.Abs(vLong), 0.5f)) * Mathf.Rad2Deg;
+            // Contact patch takes distance to develop side force, especially on gravel.
+            // Release at a direction change so stale grip never pulls the car sideways.
+            float slipTarget = Mathf.Atan2(vLat, Mathf.Max(Mathf.Abs(vLong), 0.5f)) * Mathf.Rad2Deg;
+            if (lateralSlip[i] * slipTarget <= 0f) lateralSlip[i] = 0f;
+            float relaxation = Mathf.Lerp(0.24f, 0.52f, Mathf.Clamp01(feel.loose));
+            float response = 1f - Mathf.Exp(-dt * Mathf.Max(8f, Mathf.Abs(vLong)) / relaxation);
+            lateralSlip[i] = Mathf.Lerp(lateralSlip[i], slipTarget, response);
+            float slipDeg = Mathf.Abs(lateralSlip[i]);
             if (front) frontSlip = Mathf.Max(frontSlip, slipDeg * spec.peakSlip / peak);
             float curve = slipDeg < peak ? slipDeg / peak
                         : Mathf.Lerp(1f, slide, (slipDeg - peak) / 25f);
@@ -152,9 +220,15 @@ public class CarController : MonoBehaviour
             float share = front ? 1f - spec.rearDriveShare : spec.rearDriveShare;
             float lng = drive * spec.driveForce * 0.5f * share * power;
             float stopForce = Mathf.Abs(vLong) * quarterMassPerStep; // never brake past zero
-            if (brake > 0f) lng -= Mathf.Sign(vLong) * Mathf.Min(BrakeForce * 0.25f * brake, stopForce);
-            if (handbrake && !front) lng -= Mathf.Sign(vLong) * Mathf.Min(HandbrakeForce * 0.5f, stopForce);
-            lng -= Mathf.Clamp(vLong, -1f, 1f) * load * (feel.roll + water * 0.0025f * Mathf.Abs(vLong)); // puddles drag; rolling resistance (fades to zero at a stop)
+            // Cap the combined resistance once so overlapping brakes cannot reverse a slow wheel.
+            // Lift-off drag acts through the driven axle. Shift service braking
+            // toward the front on grippy surfaces and relax the bias on gravel.
+            float bias = Mathf.Lerp(0.58f, 0.52f, Mathf.Clamp01(feel.loose));
+            float resistance = BrakeForce * 0.5f * brake * (front ? bias : 1f - bias)
+                             + spec.driveForce * 0.5f * share * coast;
+            if (handbrake && !front) resistance += HandbrakeForce * 0.5f;
+            resistance += Mathf.Clamp01(Mathf.Abs(vLong)) * load * (feel.roll + water * 0.0025f * Mathf.Abs(vLong));
+            lng -= Mathf.Sign(vLong) * Mathf.Min(resistance, stopForce);
 
             // Friction circle: drive + cornering share the same grip budget
             Vector2 f = new(lat, lng);
@@ -225,6 +299,10 @@ public class CarController : MonoBehaviour
     public void Respawn()
     {
         Respawns++; TotalRespawns++;
+        gearIndex = 0; Gear = 1; shiftLeft = 0f; EngineRev = 0.15f;
+        System.Array.Clear(lastCompression, 0, lastCompression.Length);
+        System.Array.Clear(wheelspin, 0, wheelspin.Length);
+        System.Array.Clear(lateralSlip, 0, lateralSlip.Length);
         Debug.Log($"[respawn] {name} at {transform.position} up {transform.up.y:0.00} speed {Speed:0}");
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;

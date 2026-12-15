@@ -6,6 +6,7 @@ using UnityEngine;
 // Draws the leaf/grass textures and builds the tree, bush, rock and grass prefabs used by IslandBaker.
 public static class FoliageMaker
 {
+    const int Px = 1024; // plant pictures
     const string Dir = "Assets/World/Foliage/", Tex = "Assets/World/Textures/";
     static System.Random rng;
     static float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
@@ -59,7 +60,7 @@ public static class FoliageMaker
     static Texture2D Frond()
     {
         Color green = new(0.25f, 0.42f, 0.13f);
-        var c = new Canvas(512, green);
+        var c = new Canvas(Px, green);
         for (int i = 0; i < 62; i++)
             for (int s = -1; s <= 1; s += 2)
             {
@@ -74,7 +75,7 @@ public static class FoliageMaker
     static Texture2D Needles()
     {
         Color green = new(0.13f, 0.28f, 0.12f);
-        var c = new Canvas(512, green);
+        var c = new Canvas(Px, green);
         void Twig(Vector2 a, Vector2 b)
         {
             c.Blade(a, b, Vector2.zero, 0.007f, new Color(0.3f, 0.22f, 0.14f));
@@ -100,7 +101,7 @@ public static class FoliageMaker
     static Texture2D Grass()
     {
         Color green = new(0.33f, 0.46f, 0.15f);
-        var c = new Canvas(512, green);
+        var c = new Canvas(Px, green);
         for (int i = 0; i < 95; i++)
         {
             float x = R(0.06f, 0.94f), h = R(0.35f, 0.96f) * (1f - Mathf.Abs(x - 0.5f) * 0.7f);
@@ -136,14 +137,14 @@ public static class FoliageMaker
         }
         avg /= Mathf.Max(1, cnt);
         Debug.Log($"[Foliage] {leaves.Count} leaves found, average colour {avg}");
-        var c = new Canvas(512, new Color(avg.x, avg.y, avg.z));
+        var c = new Canvas(Px, new Color(avg.x, avg.y, avg.z));
         for (int i = 0; i < 9; i++) { float a = R(0f, 6.28f); c.Blade(new Vector2(0.5f, 0.5f), new Vector2(0.5f + Mathf.Cos(a) * 0.36f, 0.5f + Mathf.Sin(a) * 0.36f), Vector2.zero, 0.006f, new Color(0.28f, 0.2f, 0.12f)); }
         for (int i = 0; i < 150; i++)
         {
             var lf = leaves[rng.Next(leaves.Count)];
             float ang = R(0f, 6.28f), rad = Mathf.Sqrt(R(0f, 1f)) * 0.41f * (1f - i / 150f * 0.25f), rot = ang + R(-0.9f, 0.9f) - 1.57f;
-            float size = R(0.09f, 0.14f) * 512f / Mathf.Max(lf.width, lf.height), shade = R(0.65f, 1.15f) * Mathf.Lerp(0.6f, 1f, i / 150f);
-            Vector2 at = new Vector2(0.5f + Mathf.Cos(ang) * rad, 0.5f + Mathf.Sin(ang) * rad) * 512f;
+            float size = R(0.09f, 0.14f) * (float)Px / Mathf.Max(lf.width, lf.height), shade = R(0.65f, 1.15f) * Mathf.Lerp(0.6f, 1f, i / 150f);
+            Vector2 at = new Vector2(0.5f + Mathf.Cos(ang) * rad, 0.5f + Mathf.Sin(ang) * rad) * (float)Px;
             float cs = Mathf.Cos(rot), sn = Mathf.Sin(rot); int ext = (int)(Mathf.Max(lf.width, lf.height) * size * 0.75f) + 1;
             for (int dy = -ext; dy <= ext; dy++)
                 for (int dx = -ext; dx <= ext; dx++)
@@ -303,7 +304,7 @@ public static class FoliageMaker
 
     static Texture2D Lupins() // spikes of purple, pink and white flowers over green leaves
     {
-        Color green = new(0.28f, 0.42f, 0.2f); var c = new Canvas(512, green);
+        Color green = new(0.28f, 0.42f, 0.2f); var c = new Canvas(Px, green);
         for (int i = 0; i < 46; i++) { float x = R(0.05f, 0.95f); c.Blade(new Vector2(x, 0f), new Vector2(x + R(-0.12f, 0.12f), R(0.2f, 0.45f)), Vector2.zero, R(0.01f, 0.018f), Vary(green)); }
         Color[] petals = { new(0.42f, 0.26f, 0.72f), new(0.85f, 0.36f, 0.6f), new(0.35f, 0.4f, 0.85f), new(0.93f, 0.8f, 0.9f), new(0.6f, 0.25f, 0.65f) };
         for (int i = 0; i < 11; i++)
@@ -316,7 +317,7 @@ public static class FoliageMaker
 
     static Texture2D Flowers(string leaves) // the leaf picture with red pohutukawa brushes over it
     {
-        var src = Read(Dir + leaves); var c = new Canvas(512, new Color(0.3f, 0.2f, 0.12f)); System.Array.Copy(src.GetPixels(), c.px, c.px.Length); Object.DestroyImmediate(src);
+        var src = Read(Dir + leaves); var c = new Canvas(Px, new Color(0.3f, 0.2f, 0.12f)); System.Array.Copy(src.GetPixels(), c.px, c.px.Length); Object.DestroyImmediate(src);
         for (int i = 0; i < 46; i++)
         {
             float a = R(0f, 6.28f), r = Mathf.Sqrt(R(0f, 1f)) * 0.4f; var at = new Vector2(0.5f + Mathf.Cos(a) * r, 0.5f + Mathf.Sin(a) * r); Color red = Color.Lerp(new Color(0.75f, 0.06f, 0.07f), new Color(0.93f, 0.16f, 0.12f), R(0f, 1f));
@@ -369,7 +370,7 @@ public static class FoliageMaker
 
     static Texture2D Daisies() // white, yellow and a few blue flowers on thin stalks between short grass
     {
-        Color green = new(0.3f, 0.43f, 0.16f); var c = new Canvas(512, green);
+        Color green = new(0.3f, 0.43f, 0.16f); var c = new Canvas(Px, green);
         for (int i = 0; i < 55; i++) { float x = R(0.04f, 0.96f); c.Blade(new Vector2(x, 0f), new Vector2(x + R(-0.1f, 0.1f), R(0.2f, 0.5f)), Vector2.zero, R(0.006f, 0.011f), Vary(green)); }
         for (int i = 0; i < 15; i++)
         {
@@ -433,7 +434,7 @@ public static class FoliageMaker
     public static GameObject[] MakeAll()
     {
         Directory.CreateDirectory(Dir); rng = new System.Random(1);
-        Texture2D bark = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "Bark012_1K-JPG_Color.jpg");
+        Texture2D bark = AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "Bark012_4K-JPG_Color.jpg");
         Material barkM = Mat("Bark", bark, new Color(0.85f, 0.8f, 0.75f), 0f, 0.1f, 0f), palmBark = Mat("PalmBark", bark, new Color(1.15f, 1.05f, 0.9f), 0f, 0.1f, 0f);
         Texture2D leafT = LeafCluster();
         Material leaf = Mat("Leaf", leafT, Color.white, 0.7f, 0.6f), bushM = Mat("BushLeaf", leafT, new Color(0.85f, 0.95f, 0.75f), 0.5f, 0.6f);
@@ -441,8 +442,8 @@ public static class FoliageMaker
         Material grass = Mat("GrassMat", Grass(), new Color(0.72f, 0.74f, 0.62f), 0.5f, 0.35f, 0.35f);
         string rp = Dir + "RockMat.mat"; var rock = AssetDatabase.LoadAssetAtPath<Material>(rp);
         if (!rock) { rock = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(rock, rp); }
-        rock.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "Rock030_1K-JPG_Color.jpg"));
-        rock.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "Rock030_1K-JPG_NormalGL.jpg"));
+        rock.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "Rock030_4K-JPG_Color.jpg"));
+        rock.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "Rock030_4K-JPG_NormalGL.jpg"));
         rock.EnableKeyword("_NORMALMAP"); rock.SetFloat("_Smoothness", 0.1f); rock.enableInstancing = true; EditorUtility.SetDirty(rock);
 
         string pp = Dir + "PebbleMat.mat"; var pebble = AssetDatabase.LoadAssetAtPath<Material>(pp);

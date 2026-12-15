@@ -90,6 +90,7 @@ public static class Level
         }
         // Harbour plaza, Crew HQ forecourt, drift pad
         roads.Box(new Vector3(Harbour.center.x, -0.085f, Harbour.center.y), new Vector3(Harbour.width + Street, 0.2f, Harbour.height), Quaternion.identity, plaza, true, Surfaces.Asphalt);
+        PaintForecourt(root, paint, orange);
         Vector3 dc = DriftArea.center; float hx = DriftArea.extents.x, hz = DriftArea.extents.z;
         roads.Box(dc + new Vector3(0, -0.07f, 0), new Vector3(hx * 2, 0.2f, hz * 2), Quaternion.identity, mat(new Color(0.22f, 0.22f, 0.26f)), true, Surfaces.Asphalt);
         roads.Box(dc + new Vector3(0, 0.045f, hz), new Vector3(hx * 2, 0.02f, 1f), Quaternion.identity, orange);
@@ -153,6 +154,36 @@ public static class Level
                         l.Add(s);
                     }
             }
+    }
+
+    // A short pit lane frames the first view and points toward the city.
+    // One local mesh, two reused materials, no shadows or extra contact surfaces.
+    static void PaintForecourt(Transform root, Material white, Material amber)
+    {
+        var marks = new MeshBuilder();
+        void Stripe(float x, float z, float width, float length, float yaw, Material colour)
+        {
+            marks.Box(new Vector3(SpawnPos.x + x, 0.026f, SpawnPos.z + z),
+                new Vector3(width, 0.008f, length), Quaternion.Euler(0f, yaw, 0f), colour);
+        }
+        for (int side = -1; side <= 1; side += 2)
+        {
+            Stripe(side * 5f, 7f, 0.16f, 70f, 0f, white);
+            Stripe(side * 5.45f, 7f, 0.09f, 70f, 0f, amber);
+            // Box markings for crew parking, with a clear service aisle.
+            for (int row = 0; row < 2; row++)
+            {
+                float start = row * 32f - 23f;
+                Stripe(side * 17f, start + 12f, 0.12f, 24f, 0f, white);
+                for (int i = 0; i <= 8; i++)
+                    Stripe(side * 14.2f, start + i * 3f, 5.4f, 0.11f, 0f, white);
+            }
+            for (int i = 0; i < 3; i++)
+                Stripe(side * 0.85f, 17f + i * 4f, 0.34f, 2.15f, -side * 48f, amber);
+            for (int i = 0; i < 5; i++)
+                Stripe(side * 5f, 44f + i * 1.65f, 0.16f, 0.85f, 0f, white);
+        }
+        marks.Build("Crew HQ pit markings", root, false);
     }
 
     // Road mesh in pieces of 48 samples (so far pieces are culled), with sloping shoulders and a smooth collider.

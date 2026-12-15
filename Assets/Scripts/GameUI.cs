@@ -191,7 +191,7 @@ public class GameUI : MonoBehaviour
             i => (int)GameSettings.Scheme == i, i => { GameSettings.Scheme = (ControlScheme)i; ApplyScheme(); });
         Row(panel, -430, "Assists", new[] { "On", "Off" }, i => GameSettings.Assists == (i == 0),
             i => { GameSettings.Assists = i == 0; Car.assists = GameSettings.Assists; });
-        Row(panel, -570, "Quality", new[] { "Auto", "Lite", "Low", "Mid", "High" },
+        Row(panel, -570, "Quality", new[] { "Auto", "Lite", "Low", "Mid", "High", "Ultra" },
             i => i == 0 ? tiers.Auto : !tiers.Auto && (int)tiers.Current == i - 1, i => tiers.SetManual(i == 0 ? null : (Tier)(i - 1)));
         Row(panel, -710, "Vibration", new[] { "On", "Off" }, i => GameSettings.Haptics == (i == 0), i => GameSettings.Haptics = i == 0);
 

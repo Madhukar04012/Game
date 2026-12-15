@@ -19,6 +19,7 @@ Shader "ApexCoast/Sky"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile _ APEX_PLAIN
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
             float4 _Top, _Low, _SunCol, _CloudCol, _SunDir; float _Cover, _Night;
@@ -47,10 +48,18 @@ Shader "ApexCoast/Sky"
                 if (d.y > 0.02)
                 {
                     float2 p = d.xz / (d.y + 0.12) * 1.1 + _Time.y * 0.004;
-                    float c = fbm(p), c2 = fbm(p + _SunDir.xz * 0.16);
+                    float c = fbm(p);
+                    #ifdef APEX_PLAIN
+                    float c2 = c;
+                    #else
+                    float c2 = fbm(p + _SunDir.xz * 0.16);
+                    #endif
                     float cover = smoothstep(1 - _Cover - 0.12, 1 - _Cover + 0.22, c);
                     float shade = saturate(0.62 + (c - c2) * 2.6);          // lit edge toward the sun
                     float3 cloud = lerp(lerp(_Low.rgb, _Top.rgb, 0.45) * 0.75, _CloudCol.rgb, shade);
+                    // Forward scattering through thin cloud near the sun.
+                    float rim = (1 - cover) * s * s * s * s;
+                    cloud += _SunCol.rgb * rim * (0.35 + 0.85 * shade);
                     col = lerp(col, cloud, cover * 0.92 * smoothstep(0.02, 0.2, d.y));
                 }
                 return half4(col, 1);

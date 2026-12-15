@@ -23,9 +23,34 @@ Shader "ApexCoast/Water"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma target 3.5
             #pragma multi_compile_fog
+            #pragma multi_compile_fragment _ APEX_ULTRA
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #ifdef APEX_ULTRA
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+            float3 Mirror(float3 w, float3 r, float3 sky, float jitter) // walks along the reflected ray until it goes behind something on screen
+            {
+                float t = 1.2 + jitter, prev = 0;
+                for (int k = 0; k < 26; k++)
+                {
+                    float3 q = w + r * t; float4 c = TransformWorldToHClip(q); if (c.w < 0.1) break;
+                    float2 uv = ComputeNormalizedDeviceCoordinates(q, UNITY_MATRIX_VP); if (any(uv < 0) || any(uv > 1)) break;
+                    float gap = c.w - LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+                    if (gap > 0 && gap < (t - prev) * 1.5 + 1)
+                    {
+                        float a = prev, b = t;
+                        for (int j = 0; j < 5; j++) { float m = (a + b) * 0.5; q = w + r * m; uv = ComputeNormalizedDeviceCoordinates(q, UNITY_MATRIX_VP); if (TransformWorldToHClip(q).w > LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams)) b = m; else a = m; }
+                        float2 edge = smoothstep(0, 0.12, uv) * smoothstep(0, 0.12, 1 - uv);
+                        return lerp(sky, SampleSceneColor(uv), edge.x * edge.y);
+                    }
+                    prev = t; t *= 1.3;
+                }
+                return sky;
+            }
+            #endif
             TEXTURE2D(_DepthMap); SAMPLER(sampler_DepthMap);
             CBUFFER_START(UnityPerMaterial)
             float4 _DepthMap_ST, _Deep, _Shallow, _SkyTop, _SkyLow, _Area; float _Lake;
@@ -42,6 +67,8 @@ Shader "ApexCoast/Water"
                 float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
                 return lerp(lerp(hash(i), hash(i + float2(1,0)), f.x), lerp(hash(i + float2(0,1)), hash(i + 1), f.x), f.y);
             }
+            float4 _ApexWind;
+            float _ApexRain;
             float waves(float2 p)
             {
                 float t = _Time.y;
@@ -52,7 +79,9 @@ Shader "ApexCoast/Water"
                 float2 p = i.w.xz;
                 float3 view = GetCameraPositionWS() - i.w; float dist = length(view); view /= dist;
                 float fade = saturate(1 - dist / 1400) * 0.85 + 0.15;
-                float calm = lerp(1, 0.45, _Lake), h = waves(p), e = 0.6;
+                float chop = saturate(_ApexWind.z * 0.65 + _ApexRain * 0.35);
+                float calm = lerp(0.74, 1.36, chop) * lerp(1, 0.45, _Lake);
+                float h = waves(p), e = 0.6;
                 float3 n = normalize(float3((h - waves(p + float2(e, 0))) * fade * calm, e * 1.6, (h - waves(p + float2(0, e))) * fade * calm));
 
                 float2 uv = (p - _Area.xy) / _Area.zw;
@@ -65,13 +94,20 @@ Shader "ApexCoast/Water"
                 float fresnel = 0.03 + 0.97 * pow(1 - saturate(dot(n, view)), 5);
                 float3 r = reflect(-view, n);
                 float3 sky = lerp(_SkyLow.rgb, _SkyTop.rgb, saturate(r.y * 2));
+                #ifdef APEX_ULTRA
+                float3 m = normalize(lerp(n, float3(0, 1, 0), 0.72)), mr = reflect(-view, m); mr.y = abs(mr.y);
+                float visibility = smoothstep(0.04, 0.19, fresnel) * (1 - smoothstep(110, 320, dist))
+                                 * (1 - 0.55 * chop);
+                if (visibility > 0.01)
+                    sky = lerp(sky, Mirror(i.w, mr, sky, hash(i.pos.xy) * 0.5), visibility);
+                #endif
                 float3 col = lerp(body, sky, fresnel * 0.85);
                 float s = saturate(dot(r, sun.direction));
-                col += sun.color * (pow(s, 350) * 2.5 + pow(s, 40) * 0.12);
+                col += sun.color * (pow(s, lerp(420, 135, chop)) * lerp(2.8, 0.85, chop) + pow(s, 40) * 0.12);
 
                 float band = sin(depth * 4.2 + _Time.y * 1.1 + noise(p * 0.12) * 5) * 0.5 + 0.5;
                 float foam = saturate(1 - depth / 1.6) * smoothstep(0.35, 0.8, band * 0.6 + noise(p * 1.4 + _Time.y * 0.3) * 0.6);
-                col = lerp(col, (lit + _SkyLow.rgb * 0.4) * 0.85, foam * 0.85 * calm);
+                col = lerp(col, (lit + _SkyLow.rgb * 0.4) * 0.85, saturate(foam * 0.85 * calm));
                 float alpha = saturate(max(saturate(depth * 0.45 + 0.25), max(fresnel, foam))) * lerp(1, saturate(depth * 4), _Lake);
                 return half4(MixFog(col, i.fog), alpha);
             }

@@ -14,7 +14,7 @@ public static class CityMaker
     public static void Make()
     {
         Directory.CreateDirectory(Out);
-        var src = new Texture2D(2, 2); src.LoadImage(File.ReadAllBytes("Assets/World/Textures/Concrete034_1K-JPG_Color.jpg"));
+        var src = new Texture2D(2, 2); src.LoadImage(File.ReadAllBytes("Assets/World/Textures/Concrete034_4K-JPG_Color.jpg"));
         Color[] grain = src.GetPixels(); Object.DestroyImmediate(src);
         for (int style = 0; style < 5; style++) One(style, grain);
         AssetDatabase.SaveAssets();
@@ -32,7 +32,7 @@ public static class CityMaker
                     for (int x = 0; x < P; x++)
                     {
                         int gx = cx * P + x, gy = cy * P + y;
-                        px[gy * N + gx] = Cell(style, (x + 0.5f) / P, (y + 0.5f) / P, cx, cy, lit, tone, blind, hue, grain[(gy * 1024 + gx) % grain.Length].grayscale / 0.6f);
+                        px[gy * N + gx] = Cell(style, (x + 0.5f) / P, (y + 0.5f) / P, cx, cy, lit, tone, blind, hue, grain[(gy * 4 * 4096 + gx * 4) % grain.Length].grayscale / 0.6f);
                     }
             }
         var c = new Color[N * N]; var g = new Color[N * N]; var s = new Color[N * N]; var b = new Color[N * N];

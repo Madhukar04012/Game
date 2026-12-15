@@ -103,10 +103,12 @@ public class AutoTest : MonoBehaviour
         foreach (var r in Level.Roads) // every highway, a stop about every 400 m
             for (int k = 6; k < r.coarse.Count - 1; k += 22)
                 stops.Add((r.coarse[k] + Vector3.up * 0.6f, new Vector3(r.coarse[k + 1].x - r.coarse[k].x, 0f, r.coarse[k + 1].z - r.coarse[k].z), null));
-        foreach (Tier tier in new[] { Tier.High, Tier.Lite })
+        foreach (Tier tier in new[] { Tier.Ultra, Tier.High, Tier.Mid, Tier.Low, Tier.Lite })
         {
             tiers.SetManual(tier);
             yield return new WaitForSeconds(1f);
+            var durations = new System.Collections.Generic.List<float>(8192);
+            long maxAllocated = 0;
             int frames = 0; float time = 0f, worst = 0f; int maxTiles = 0;
             foreach (var (pos, dir, shot) in stops)
             {
@@ -117,16 +119,24 @@ public class AutoTest : MonoBehaviour
                 {
                     Drive(w.Car, 0f, 0.5f, false);
                     yield return null;
+                    durations.Add(Time.unscaledDeltaTime);
                     frames++; time += Time.unscaledDeltaTime; worst = Mathf.Max(worst, Time.unscaledDeltaTime);
                     if (Time.unscaledDeltaTime > 0.1f) Log($"  slow frame {Time.unscaledDeltaTime * 1000f:0} ms at {pos} ({Time.unscaledTime - t0:0.0} s after teleport), tiles {w.Streamer.LoadedCount}");
                     maxTiles = Mathf.Max(maxTiles, w.Streamer.LoadedCount);
                 }
+                maxAllocated = System.Math.Max(maxAllocated, UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong());
                 if (shot != null) { ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"{tier}_{shot}.png")); yield return null; yield return null; } // keep PNG saving out of the timing
+            }
+            if (durations.Count > 0)
+            {
+                durations.Sort();
+                float p95 = durations[Mathf.CeilToInt(durations.Count * 0.95f) - 1] * 1000f;
+                Log($"{tier} timing: p95 {p95:0.0} ms, highest sampled Unity allocation {maxAllocated / 1048576f:0.0} MiB");
             }
             Log($"{tier} tour: {stops.Count} stops, avg {frames / time:0} FPS, worst frame {worst * 1000f:0} ms, max tiles {maxTiles}, traffic {w.Traffic.Count}");
         }
         // Looks: night, rain, fog in downtown on High
-        tiers.SetManual(Tier.High);
+        tiers.SetManual(Tier.Ultra);
         w.Car.SetRespawn(new Vector3(500f, 0f, 380f), Quaternion.identity);
         w.Car.Respawn();
         foreach (var (name, time, kind) in new[] { ("noon", 0.5f, Weather.Kind.Clear), ("sunset", 0.73f, Weather.Kind.Clear), ("night", 0.02f, Weather.Kind.Clear), ("rain", 0.55f, Weather.Kind.Rain), ("fog", 0.4f, Weather.Kind.Fog) })
@@ -231,7 +241,7 @@ public class AutoTest : MonoBehaviour
     // Postcards: fixed camera spots around the island, car parked in view where it makes sense, HUD hidden.
     IEnumerator Views()
     {
-        var w = World.I; var tiers = FindAnyObjectByType<TierManager>(); tiers.SetManual(Tier.High);
+        var w = World.I; var tiers = FindAnyObjectByType<TierManager>(); var args = System.Environment.GetCommandLineArgs(); int ti = System.Array.IndexOf(args, "-tier"); tiers.SetManual(ti > 0 ? System.Enum.Parse<Tier>(args[ti + 1]) : Tier.Ultra); // -tier Lite
         var cam = Camera.main; cam.GetComponent<ChaseCamera>().enabled = false;
         foreach (var c in FindObjectsByType<Canvas>()) c.enabled = false;
         w.DayNight.dayLengthSec = 1e9f;

@@ -51,7 +51,7 @@ public static partial class IslandBaker
 
             string tm = Out + $"Ground{part}.mat"; var mat = AssetDatabase.LoadAssetAtPath<Material>(tm);
             if (!mat) { mat = new Material(Shader.Find("ApexCoast/Ground")); AssetDatabase.CreateAsset(mat, tm); }
-            mat.SetTexture("_ColorMap", colors); mat.enableInstancing = true;
+            mat.SetTexture("_ColorMap", colors); mat.SetTexture("_SnowMap", Load("Snow015_4K-JPG_Color.jpg")); mat.SetColor("_SnowMean", Mean("Snow015")); mat.enableInstancing = true;
             string[] photos = { "Grass004", "Ground037", "Ground054", "Rock030" }; for (int i = 0; i < 4; i++) mat.SetColor("_Mean" + i, Mean(photos[i]));
             EditorUtility.SetDirty(mat);
             var go = Terrain.CreateTerrainGameObject(data);
@@ -237,7 +237,7 @@ public static partial class IslandBaker
         string path = Out + id + ".terrainlayer";
         var l = AssetDatabase.LoadAssetAtPath<TerrainLayer>(path);
         if (!l) { l = new TerrainLayer(); AssetDatabase.CreateAsset(l, path); }
-        l.diffuseTexture = Load(id + "_1K-JPG_Color.jpg"); l.normalMapTexture = Load(id + "_1K-JPG_NormalGL.jpg");
+        l.diffuseTexture = Load(id + "_4K-JPG_Color.jpg"); l.normalMapTexture = Load(id + "_4K-JPG_NormalGL.jpg");
         l.tileSize = Vector2.one * size; l.smoothness = 0f; l.metallic = 0f;
         EditorUtility.SetDirty(l);
         return l;
@@ -252,8 +252,10 @@ public static partial class IslandBaker
         {
             var imp = (TextureImporter)AssetImporter.GetAtPath(f.Replace('\\', '/'));
             var type = f.Contains("Normal") ? TextureImporterType.NormalMap : TextureImporterType.Default;
-            if (imp.textureType == type && imp.anisoLevel == 6) continue;
-            imp.textureType = type; imp.anisoLevel = 6; imp.maxTextureSize = 1024; imp.SaveAndReimport();
+            if (imp.textureType == type && imp.anisoLevel == 8 && imp.maxTextureSize == 4096) continue;
+            imp.textureType = type; imp.anisoLevel = 8; imp.maxTextureSize = 4096;
+            imp.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = 2048, format = type == TextureImporterType.NormalMap ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6 });
+            imp.SaveAndReimport();
         }
         var sky = (TextureImporter)AssetImporter.GetAtPath(Tex + "Sky.hdr");
         if (sky.textureShape != TextureImporterShape.TextureCube)
@@ -271,7 +273,7 @@ public static partial class IslandBaker
         File.WriteAllBytes(path, t.EncodeToPNG()); Object.DestroyImmediate(t);
         AssetDatabase.ImportAsset(path);
         var imp = (TextureImporter)AssetImporter.GetAtPath(path);
-        imp.sRGBTexture = !linear; imp.wrapMode = clamp ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; imp.anisoLevel = 8; imp.ignoreMipmapLimit = clamp; imp.SaveAndReimport(); // painted maps stay sharp on every phone
+        imp.sRGBTexture = !linear; imp.wrapMode = clamp ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; imp.anisoLevel = 8; imp.ignoreMipmapLimit = clamp; imp.maxTextureSize = 4096; imp.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = 2048, format = TextureImporterFormat.ASTC_6x6 }); imp.SaveAndReimport(); // painted maps stay sharp on every phone
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
@@ -306,7 +308,7 @@ public static partial class IslandBaker
     static void Materials()
     {
         // Road: asphalt photo repeated 4x across 18 m, with painted lines baked in (no flicker, no extra draw)
-        const int W = 1024; var src = Pixels("Asphalt012_1K-JPG_Color.jpg"); var px = new Color[W * W];
+        const int W = 4096; var src = Pixels("Asphalt012_4K-JPG_Color.jpg"); var px = new Color[W * W];
         for (int y = 0; y < W; y++)
             for (int x = 0; x < W; x++)
             {
@@ -314,7 +316,7 @@ public static partial class IslandBaker
                 for (int k = 0; k < 4; k++) c += src[(y * 4 + k) % W * W + (x * 4 + k) % W] * 0.25f;
                 c = Color.Lerp(c, new Color(c.grayscale, c.grayscale, c.grayscale), 0.4f) * 1.3f;
                 float m = Mathf.Abs((x + 0.5f) / W - 0.5f) * 18f, v = y / (float)W * 18f;
-                float wear = 0.75f + 0.25f * Mathf.PerlinNoise(x * 0.06f, y * 0.06f), track = Mathf.Exp(-Mathf.Pow((Mathf.Abs(m - 4.5f) - 0.85f) / 0.4f, 2f));
+                float wear = 0.75f + 0.25f * Mathf.PerlinNoise(x * 0.015f, y * 0.015f), track = Mathf.Exp(-Mathf.Pow((Mathf.Abs(m - 4.5f) - 0.85f) / 0.4f, 2f));
                 c *= 1f - track * 0.14f; // darker wheel tracks
                 if (m > 8.15f && m < 8.35f) c = Color.Lerp(c, new Color(0.88f, 0.88f, 0.85f), wear);
                 if (m < 0.11f && v % 9f < 4f) c = Color.Lerp(c, new Color(0.95f, 0.72f, 0.2f), wear);
@@ -325,13 +327,13 @@ public static partial class IslandBaker
         {
             var m = Mat(name, "ApexCoast/Road"); m.shaderKeywords = new string[0];
             m.SetTexture("_BaseMap", col); m.SetTextureScale("_BaseMap", tile); m.SetColor("_BaseColor", tint);
-            m.SetTexture("_GrainMap", Load(grain + "_1K-JPG_Color.jpg")); m.SetTexture("_BumpMap", Load(grain + "_1K-JPG_NormalGL.jpg")); m.SetColor("_GrainMean", Mean(grain)); m.SetTexture("_SideMap", Load("Ground037_1K-JPG_Color.jpg")); m.SetColor("_SideMean", Mean("Ground037"));
+            m.SetTexture("_GrainMap", Load(grain + "_4K-JPG_Color.jpg")); m.SetTexture("_BumpMap", Load(grain + "_4K-JPG_NormalGL.jpg")); m.SetColor("_GrainMean", Mean(grain)); m.SetTexture("_SideMap", Load("Gravel041_4K-JPG_Color.jpg")); m.SetColor("_SideMean", Mean("Gravel041"));
             m.SetFloat("_Grain", size); m.SetFloat("_Cracks", cracks); m.SetFloat("_Verge", verge);
         }
         RoadLike("RoadMat", roadTex, "Asphalt012", 2.2f, Vector2.one, Color.white, 1f, 1f);
-        RoadLike("AsphaltMat", Load("Asphalt012_1K-JPG_Color.jpg"), "Asphalt012", 2.2f, Vector2.one * 0.2f, new Color(1.3f, 1.3f, 1.32f), 1f, 0f);
-        RoadLike("DirtMat", Load("Ground037_1K-JPG_Color.jpg"), "Ground037", 2.6f, new Vector2(2f, 3f), new Color(1.15f, 0.95f, 0.75f), 0f, 0f);
-        RoadLike("ConcreteMat", Load("Concrete034_1K-JPG_Color.jpg"), "Concrete034", 2.4f, new Vector2(0.25f, 0.5f), new Color(0.82f, 0.82f, 0.8f), 0f, 0f);
+        RoadLike("AsphaltMat", Load("Asphalt012_4K-JPG_Color.jpg"), "Asphalt012", 2.2f, Vector2.one * 0.2f, new Color(1.3f, 1.3f, 1.32f), 1f, 0f);
+        RoadLike("DirtMat", Load("Ground037_4K-JPG_Color.jpg"), "Ground037", 2.6f, new Vector2(2f, 3f), new Color(1.15f, 0.95f, 0.75f), 0f, 0f);
+        RoadLike("ConcreteMat", Load("Concrete034_4K-JPG_Color.jpg"), "Concrete034", 2.4f, new Vector2(0.25f, 0.5f), new Color(0.82f, 0.82f, 0.8f), 0f, 0f);
 
         var w = Mat("WaterMat", "ApexCoast/Water");
         w.SetTexture("_DepthMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Out + "SeaDepth.png"));

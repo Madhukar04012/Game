@@ -1,3 +1,3 @@
 All CC0 (public domain, free for commercial use).
-ambientCG.com: Grass004, Ground037, Ground054, Rock030, Asphalt012, Concrete034, Bark012, LeafSet024 (1K JPG)
+ambientCG.com: Grass004, Ground037, Ground054, Rock030, Asphalt012, Concrete034, Bark012, Snow015, Gravel041 (4K JPG), LeafSet024 (1K JPG)
 Poly Haven: Sky.hdr = kloofendal_48d_partly_cloudy_puresky (2K)

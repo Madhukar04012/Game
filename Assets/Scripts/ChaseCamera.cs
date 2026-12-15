@@ -21,6 +21,9 @@ public class ChaseCamera : MonoBehaviour
 
     Camera cam;
     Vector3 lookDir, smoothVel;
+    float previousSpeed, pullback;
+    CarController tracked;
+    int respawns;
 
     void Start()
     {
@@ -31,20 +34,38 @@ public class ChaseCamera : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!car) return;
+        if (!car || Time.deltaTime <= 0f) return;
         Transform t = car.transform;
         Vector3 fwd = Flat(t.forward);
+        if (fwd == Vector3.zero) fwd = lookDir;
+        bool snap = tracked != car || respawns != car.Respawns ||
+                    (transform.position - t.position).sqrMagnitude > 900f;
+        if (snap)
+        {
+            tracked = car;
+            respawns = car.Respawns;
+            lookDir = fwd;
+            previousSpeed = car.Speed;
+            pullback = 0f;
+            smoothVel = Vector3.zero;
+        }
         Vector3 travel = Flat(car.Velocity);
         Vector3 desired = car.Speed > 3f && travel != Vector3.zero ? Vector3.Slerp(fwd, travel, 0.35f) : fwd;
         lookDir = Vector3.Slerp(lookDir, desired, 1f - Mathf.Exp(-4f * Time.deltaTime));
 
-        Vector3 target = t.position - lookDir * distance + Vector3.up * height;
-        if ((target - transform.position).sqrMagnitude > 900f) { transform.position = target; lookDir = fwd; } // respawn/teleport: snap
-        transform.position = Vector3.SmoothDamp(transform.position, target, ref smoothVel, 0.08f);
-        transform.rotation = Quaternion.LookRotation(t.position + Vector3.up - transform.position);
+        // Filter physics ticks before applying a bounded acceleration cue.
+        float response = 1f - Mathf.Exp(-6f * Time.deltaTime);
+        previousSpeed = Mathf.Lerp(previousSpeed, car.Speed, response);
+        float cue = Mathf.Clamp((car.Speed - previousSpeed) * 0.19f, -0.28f, 0.4f);
+        pullback = Mathf.Lerp(pullback, cue, response);
+        float pace = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(car.Speed / 50f));
+        Vector3 target = t.position - lookDir * (distance + pullback) + Vector3.up * height;
+        transform.position = snap ? target : Vector3.SmoothDamp(transform.position, target, ref smoothVel, 0.08f);
+        Vector3 focus = t.position + Vector3.up + travel * (pace * 1.35f);
+        transform.rotation = Quaternion.LookRotation(focus - transform.position);
 
         float fov = 60f + Mathf.Clamp01(car.SpeedKmh / 200f) * 14f + (car.NitroActive ? 8f : 0f);
-        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 3f * Time.deltaTime);
+        cam.fieldOfView = snap ? fov : Mathf.Lerp(cam.fieldOfView, fov, 1f - Mathf.Exp(-3f * Time.deltaTime));
     }
 
     static Vector3 Flat(Vector3 v)

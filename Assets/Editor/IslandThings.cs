@@ -84,6 +84,23 @@ public static partial class IslandBaker
 
     // ---- plants ----
     // Trees: 0 tree fern, 1-2 native broadleaf, 3 beech/pine, 4 bush, 5 rock, 6 pohutukawa (red flowers), 7 golden poplar, 8 cabbage tree. Ground cover: grass, tussock, lupin, fern
+    // Keep spacing and random seeds stable. Only shrink crowns so existing
+    // road clearances remain valid. Scale rocks according to terrain slope.
+    internal static void ShapeGrove(TerrainData data, float oz, TreeInstance[] trees)
+    {
+        for (int i = 0; i < trees.Length; i++)
+        {
+            Vector3 pos = trees[i].position;
+            float x = Island.Origin.x + pos.x * Island.Size, z = oz + pos.z * Island.Size;
+            if (InTown(x, z)) continue;
+            float scale = trees[i].prototypeIndex == 5
+                ? Mathf.Lerp(0.8f, 1.08f, data.GetSteepness(pos.x, pos.z) / 45f)
+                : Mathf.Lerp(0.72f, 1f, Mathf.PerlinNoise((x + 6140f) / 95f, (z + 7290f) / 95f));
+            trees[i].widthScale *= scale;
+            trees[i].heightScale *= scale;
+        }
+    }
+
     static void Plant(TerrainData data, float oz, GameObject[] prefabs, int part)
     {
         const int kinds = FoliageMaker.Trees; var protos = new TreePrototype[kinds];
@@ -130,7 +147,9 @@ public static partial class IslandBaker
                     if ((bx == 4 && bz == 3) || (bx == 7 && bz == 7) || (bx == 2 && bz == 6))
                         for (int k = 0; k < 45; k++) City(cx + R(-34f, 34f), cz + R(-34f, 34f), k % 5 == 0 ? 0 : k % 5 == 1 ? 4 : k % 5 == 2 ? 6 : 1 + k % 2, R(0.7f, 1.2f));
                 }
-        data.SetTreeInstances(trees.ToArray(), true);
+        var instances = trees.ToArray();
+        ShapeGrove(data, oz, instances);
+        data.SetTreeInstances(instances, true);
 
         const int D = 2048; data.SetDetailResolution(D, 32); data.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
         DetailPrototype Cover(int i, float w0, float w1, float t0, float t1) => new() { prototype = prefabs[kinds + i], usePrototypeMesh = true, useInstancing = true, renderMode = DetailRenderMode.VertexLit, minWidth = w0, maxWidth = w1, minHeight = t0, maxHeight = t1, noiseSpread = 0.2f, alignToGround = 0.6f, positionJitter = 1f, healthyColor = Color.white, dryColor = Color.white, useDensityScaling = true };
@@ -164,7 +183,7 @@ public static partial class IslandBaker
 
     static Color Mean(string id) // average colour of a photo, for the ground shader
     {
-        var p = Pixels(id + "_1K-JPG_Color.jpg"); Vector3 m = Vector3.zero; int n = 0; for (int i = 0; i < p.Length; i += 7, n++) { var c = p[i].linear; m += new Vector3(c.r, c.g, c.b); }
+        var p = Pixels(id + "_4K-JPG_Color.jpg"); Vector3 m = Vector3.zero; int n = 0; for (int i = 0; i < p.Length; i += 7, n++) { var c = p[i].linear; m += new Vector3(c.r, c.g, c.b); }
         m /= n; return new Color(m.x, m.y, m.z, 1f).gamma; // stored like any colour; Unity turns it back to linear
     }
 
