@@ -16,9 +16,9 @@ def sq(P, a): return ((np.abs(P[:, 0]-a)**3+np.abs(P[:, 2]-WR)**3)+1e-9)**(1/3) 
 def tub(P):
     x, y, z = P[:, 0], np.abs(P[:, 1]), P[:, 2]; hood = step(.70, 1.0, x)*step(2.35, 2.0, x)
     t = top(x)-.018*(y/.9)**2+hood*(.026*step(.50, .40, y)-.006)+hood*.020*step(.66, .74, y)                    # raised centre panel and raised fender edges
-    s = plan_w(x)-sabs(z-.985, .012)*np.where(z > .985, .22, .035)-.016*bell(z, .62, .10)*step(1.0, .8, x)*step(-.95, -.8, x)
+    s = plan_w(x)-sabs(z-.985, .040)*np.where(z > .985, .22, .035)-.016*bell(z, .62, .10)*step(1.0, .8, x)*step(-.95, -.8, x)
     f = nose_z(z)-.075*(y/.8)**2-.12*(y/.9)**6; r = tail_z(z)+.030*(y/.8)**2+.09*(y/.9)**7; b = .272+.09*step(1.75, 2.35, x)+.09*step(-1.75, -2.33, x)
-    g = rmax(y-s, z-t, .045); g = rmax(g, x-f, .05); g = rmax(g, r-x, .045); g = rmax(g, b-z, .025)
+    g = rmax(y-s, z-t, .065); g = rmax(g, x-f, .06); g = rmax(g, r-x, .070); g = rmax(g, b-z, .025)
     for a in (FA, RA): g = rmin(g, rmax(rmax(sq(P, a)-FL, y-.957, .022), np.maximum(b-z, .60-y), .02), .012)      # cladding lip stands out from the body
     return g
 def cab_side(x, z): return .845-.155*(z-BELT)-.10*np.maximum(z-1.60, 0)-.012*step(-1.4, -2.2, x)
@@ -27,7 +27,7 @@ def rear_x(y, z): return -2.235+.085*(z-BELT)+.05*(y/.8)**4
 def cabin(P):
     x, y, z = P[:, 0], np.abs(P[:, 1]), P[:, 2]; t = 1.752-.030*(y/.75)**2-.028*((x+.75)/1.2)**2
     g = rmax(y-cab_side(x, z), z-t, .065); g = rmax(g, (x-screen_x(y, z))*.86, .045); return rmax(rmax(g, rear_x(y, z)-x, .05), .95-z, .02)
-def body(P): return smin(tub(P), cabin(P), .030)
+def body(P): return smin(tub(P), cabin(P), .050)
 BOX = ((-2.42, 0, .2), (2.44, 1.02, 1.82))
 
 # ---------- details ----------
@@ -45,7 +45,7 @@ CLAD = lambda P: P[:, 2]-.475-.245*step(1.885, 1.925, P[:, 0])-.225*step(-1.885,
 FLARE = lambda P: np.minimum(sq(P, FA), sq(P, RA))-FL-.014
 
 def build(b):
-    q = b.lod; b.skin((4600, 1300, 700, 270, 50)[q], .0135); k = b.k; b.h *= 2;                # flat panels need few triangles
+    q = b.lod; b.skin((5200, 1300, 700, 270, 50)[q], .0135); k = b.k; b.h *= 2;                # flat panels need few triangles
     for a in (FA, RA): b.region(lambda P, a=a: sq(P, a)-AR, 'arch', lambda c, k: (c[:, 1] > .5) & (c[:, 2] < .90))
     W = b.rim_edges('arch'); up = W[(k.V[W][:, :, 2] > .285).all(1) & (np.abs(np.minimum(sq(k.V[W].reshape(-1, 3), FA), sq(k.V[W].reshape(-1, 3), RA)).reshape(-1, 2)-AR) < .006).all(1)]
     b.walls(up, lambda P: np.stack([P[:, 0], 0*P[:, 1]+.56, P[:, 2]], 1), 'under'); k.drop('arch')
@@ -58,7 +58,7 @@ def build(b):
     if q == 4: b.finish(dict(sglass='gloss', wglass='gloss', rglass='gloss', frit='gloss', flare='plastic', clad='plastic')); return
     b.region(front(LAMP_F), 'lampf', fr, border=.007, border_name='edge'); b.region(front(GRILLE), 'grille', fr, border=.009, border_name='edge'); b.region(front(LAMP_R), 'lampr', rr, border=.007, border_name='edge')
     if q < 3: b.region(front(LOWER), 'lower', fr, only=('skin', 'clad')); b.region(front(FOG), 'fog', fr, only=('skin', 'clad')); b.region(front(PLATE), 'plate', rr, only=('skin', 'clad'))
-    b.h = min(b.h, .11 if q == 0 else .3); b.gap(side(D1), lambda c, k: (c[:, 1] > .6) & (c[:, 2] < 1.69)); b.gap(side(D2), lambda c, k: (c[:, 1] > .6) & (c[:, 2] < 1.69) & (c[:, 0] < -.275)); b.gap(plan(HOOD), lambda c, k: (c[:, 2] > 1.0) & (c[:, 0] > .75)); b.gap(front(GATE), lambda c, k: (c[:, 0] < -2.1) & (c[:, 2] < 1.70)); b.gap(lambda P: sd(outline((-1.40, 1.035), (-1.56, 1.035), (-1.56, .905), (-1.40, .905), r=.03), P[:, 0], P[:, 2]), lambda c, k: c[:, 1] > .7)
+    b.h = min(b.h, .11 if q == 0 else .3); b.gap(side(D1), lambda c, k: (c[:, 1] > .6) & (c[:, 2] < 1.69)); b.gap(side(D2), lambda c, k: (c[:, 1] > .6) & (c[:, 2] < 1.69) & (c[:, 0] < -.275)); b.gap(plan(HOOD), lambda c, k: (c[:, 2] > 1.0) & (c[:, 0] > .75)); b.gap(front(GATE), lambda c, k: (c[:, 0] < -2.1) & (c[:, 2] < 1.70))
     n = (20, 10, 6)[q] if q < 3 else 6
     if q < 3:
         # front: square lamps, two projectors, corner brackets of light, amber bar; mesh grille with the name across it

@@ -108,13 +108,16 @@ class Skin:
             if not m.any(): break
             new = -np.ones(len(E), int); new[m] = s._add((A[m]+B[m])/2, False); s._split(inv, new, None)
         return s
-    def smooth(s, tris, it=8):
-        """Spend triangles where the true normal strays most from the interpolated one: that is what bends reflections."""
+    def smooth(s, tris, it=8, inner=False):
+        """Spend triangles where the true normal strays most from the interpolated one: that is what bends reflections.
+        inner=True, for use after the cuts: only edges between two paint faces, so outlines and recess walls stay joined."""
         for k in range(it):
             n = int((tris-len(s.F))/2/(it-k))
             if n < 8: break
             E, inv = s.edges(); A, B = s.V[E[:, 0]], s.V[E[:, 1]]; M = project(s.f, (A+B)/2, 1); a = normals(s.f, A)+normals(s.f, B); a /= np.maximum(np.linalg.norm(a, axis=1), 1e-9)[:, None]; l = np.linalg.norm(A-B, axis=1)
-            e = np.linalg.norm(normals(s.f, M)-a, axis=1)*l; e[l < .02] = 0; w = np.argsort(-e)[:n]; w = w[e[w] > 0]
+            e = np.linalg.norm(normals(s.f, M)-a, axis=1)*l; e[l < .02] = 0
+            if inner: e[(np.bincount(inv[s.L == 0].ravel(), minlength=len(E)) < 2) | s.lock[E].all(1)] = 0
+            w = np.argsort(-e)[:n]; w = w[e[w] > 0]
             new = -np.ones(len(E), int); new[w] = s._add((A[w]+B[w])/2, False); s._split(inv, new, None)
         return s
     def trim(s, g, name, gate=None, snap=0.16, value=0.0):

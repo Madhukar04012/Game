@@ -45,6 +45,7 @@ class Build:
         F = s.k.F[s.k.on(*names)]; E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); S = set(map(tuple, E)); B = np.array([e for e in S if (e[1], e[0]) not in S]); y = s.k.V[B][:, :, 1]; return B[~(y < 1e-6).all(1)]
     def walls(s, B, move, mat, inward=True, **kw):
         """Side walls from an outline to where move() sends it: gives openings real thickness."""
+        if len(B) == 0: return                                                                                                     # far levels can be too coarse to have the edge
         A, C = s.k.V[B[:, 0]], s.k.V[B[:, 1]]; A2, C2 = move(A), move(C); n = np.cross(C-A, A2-A); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; m = len(B); V = np.concatenate([A, C, C2, A2]); i = np.arange(m)
         vn = {}                                                                                                                    # smooth the wall along the outline
         for k in range(m):
@@ -63,6 +64,7 @@ class Build:
         return c, mv
     def finish(s, labels):
         """Turn the remaining labelled skin into parts."""
+        if s.lod == 0: s.k.smooth(len(s.k.F)+1300, inner=True)                                      # the cuts leave long triangles in the paint
         for n in s.k.names:
             V, F, N = s.k.take(n)
             if len(F): s.add(V, F, N, labels.get(n, 'paint'))
@@ -141,7 +143,7 @@ def thin(p, n):
 
 def slim(parts, lod):
     """Thin out what is barely seen (arch liners, roof lining, seats) by edge collapse, keeping the original normals."""
-    R = [dict(under=.35, cloth=.50, leather=.60, plastic=.85), dict(under=.30, cloth=.30, leather=.55, accent=.5, metal=.6, plastic=.5), dict(under=.18, metal=.5), dict(under=.12), dict(under=.5, plastic=.45)][lod]
+    R = [dict(under=.35, cloth=.22, leather=.60, plastic=.85), dict(under=.30, cloth=.30, leather=.55, accent=.5, metal=.6, plastic=.5), dict(under=.18, metal=.5), dict(under=.12), dict(under=.5, plastic=.45)][lod]
     for p in parts:
         if p['mat'] in R and len(p['F']) >= 40: thin(p, int(len(p['F'])*R[p['mat']]))
     return parts
