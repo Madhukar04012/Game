@@ -25,7 +25,7 @@ def tub(P):
     s = s-.105*step(.85, -.50, x)*step(-.80, -.58, x)*bell(z, .625-.05*step(.6, -.5, x), .115)                          # channel that deepens along the door and ends in the intake
     s = s+mid*.055*bell(z, .17, .075)
     for a in (FA, RA): s = s+.010*bell(np.hypot(x-a, z-WR), AR+.005, .032)
-    f = nose_z(z)-.10*(y/.8)**2-.20*(y/.95)**5; r = tail_z(z)+.035*(y/.8)**2+.10*(y/.95)**6; b = .108+.02*step(1.8, 1.4, x)+.20*step(-1.65, -2.35, x)
+    f = nose_z(z)-.10*(y/.8)**2-.20*(y/.95)**5; r = tail_z(z)+.035*(y/.8)**2+.10*(y/.95)**6; b = .108+.02*step(1.8, 1.4, x)+.060*step(-1.65, -2.35, x)
     g = rmax(y-s, z-t, .050+.04*step(1.5, 2.0, x)); g = rmax(g, x-f, .06); g = rmax(g, r-x, .022); return rmax(g, b-z, .03)
 def xs_(P): return P[:, 0]+.34*P[:, 1]**2*np.tanh((P[:, 0]+.15)/.35)
 def cab_side(x, z): d = z-BELT; return glass_w(x)-.38*d-.60*np.maximum(d, 0)**2
@@ -57,7 +57,7 @@ ENG = outline((-.79, -.1), (-.79, .425, .03), (-1.75, .375, .05), (-2.28, .60, .
 FBUMP = outline((1.55, -.1), (1.610, .53, .03), (1.86, .600, .05), (2.6, .600), (2.6, -.1)); RBUMP = outline((-1.56, -.1), (-1.655, .565, .03), (-2.8, .565), (-2.8, -.1))
 
 def build(b):
-    q = b.lod; b.skin((3500, 1150, 720, 300, 60)[q], .013); k = b.k
+    q = b.lod; b.skin((5600, 1500, 720, 300, 60)[q], .013); k = b.k
     for a in (FA, RA): b.region(lambda P, a=a: np.hypot(P[:, 0]-a, P[:, 2]-WR)-AR, 'arch', lambda c, k: (c[:, 1] > .5) & (c[:, 2] < .78))
     W = b.rim_edges('arch'); up = W[(k.V[W][:, :, 2] > .115).all(1) & (np.abs(np.hypot(np.abs(k.V[W][:, :, 0])-FA, k.V[W][:, :, 2]-WR)-AR) < .004).all(1)]
     b.walls(up, lambda P: np.stack([P[:, 0], 0*P[:, 1]+.52, P[:, 2]], 1), 'under'); k.drop('arch')
@@ -69,7 +69,7 @@ def build(b):
     b.region(side(INTAKE), 'intake', lambda c, k: c[:, 1] > .7, border=.006, border_name='gedge')
     if q < 3:
         b.region(front(GRILLE), 'grille', fr, border=.009, border_name='gedge'); b.region(front(DUCT), 'duct', fr, border=.008, border_name='gedge'); b.region(front(PLATE), 'plate', rr); b.region(front(DIFF), 'diff', rr)
-    b.region(lambda P: P[:, 2]-.185-.03*step(-1.2, -2.2, P[:, 0]), 'sill', h=.2)
+    b.region(lambda P: P[:, 2]-.185-.175*step(-1.70, -2.10, P[:, 0]), 'sill', h=.2)
     b.gap(side(DOOR), lambda c, k: (c[:, 1] > .6) & (c[:, 2] < .93)); b.gap(plan(HOOD), lambda c, k: (c[:, 2] > .5) & (c[:, 0] > .95)); b.gap(plan(ENG), lambda c, k: (c[:, 2] > .8) & (c[:, 0] < -.7))
     b.gap(side(FBUMP), lambda c, k: c[:, 0] > 1.5); b.gap(side(RBUMP), lambda c, k: (c[:, 0] < -1.5) & (c[:, 1] > .5)); b.gap(lambda P: np.hypot(P[:, 0]+1.05, P[:, 2]-.835)-.055, lambda c, k: (c[:, 1] > .7) & (c[:, 2] < .95))
     if q < 3:
@@ -91,7 +91,7 @@ def build(b):
         n = (6, 6, 4, 1)[q]; x = -.885-.64*i/(n-1); w = .345-.050*i/(n-1); p = [hit(b.f, (x, y, 2.5), (0, 0, -1), 2.4)+[0, 0, -.006] for y in np.linspace(-w, w, (9, 5, 3)[q])]; b.add(*blade(p, .036, .004, up=(-.42, 0, .90)), 'carbon', both=False)
     if q < 2:
         for y in (-.14, .14): b.solid(box((-1.2, y, .835), (.26, .055, .03), .012), (-1.50, y-.08, .78), (-.90, y+.08, .88), .016, 110, 'red', both=False)
-    splitter(b, tub, 1.62, .034, .108); blades(b, tub, -.91, .91, .028, .112)
+    splitter(b, tub, 1.62, .022, .108); blades(b, tub, -.91, .91, .014, .112)
     # low wing on two pylons (the catalogue gives this car a small wing)
     wing = lambda P: rmax(rmax(np.abs(P[:, 2]-1.010-.030*step(.72, .86, P[:, 1])*-1-.16*(-2.30-P[:, 0])-.0)-.010*step(-2.46, -2.30, P[:, 0])-.0035, np.abs(P[:, 0]+2.315)-.105, .006), P[:, 1]-.84, .02)
     b.solid(wing, (-2.45, 0, .94), (-2.18, .95, 1.10), .010, 420, 'carbon', half=True); b.solid(box((-2.28, .52, .975), (.055, .006, .065), .004), (-2.36, .49, .89), (-2.20, .55, 1.06), .008, 70, 'carbon')
@@ -101,19 +101,19 @@ def build(b):
         ln = lambda p0, p1, o, m: [pt(p0[0]+(p1[0]-p0[0])*t, p0[1]+(p1[1]-p0[1])*t, o) for t in np.linspace(0, 1, m)]
         b.add(*blade(ln((.300, .822), (.900, .812), .010, n), .016, .0075), 'red', 'tail'); b.add(*blade(ln((.500, .632), (.890, .722), .010, n), .016, .0075), 'red', 'tail')                                           # two light blades closing towards the corner
         b.add(*blade(ln((.500, .746), (.850, .768), .018, n), .014, .022), 'red', 'brake'); b.add(*blade(ln((.500, .688), (.635, .712), .018, 4), .012, .0095), 'white', 'reverse'); b.add(*blade(ln((.655, .716), (.850, .742), .018, 5), .012, .0080), 'amber', 'ind')
-        for y in (.105,): b.add(*place(lathe([(0, -.16), (.052, -.16), (.052, -.16), (.054, -.006), (.056, 0), (.061, 0), (.064, -.007), (.064, -.16)], (30, 16, 8)[q]), np.array([-2.425, y, .655]), basis((-1, 0, .02))), 'rimlip'); b.add(*disc_((-2.300, y, .655), (-1, 0, 0), .052, 14), 'gap')
+        for y in (.105,): b.add(*place(lathe([(0, -.16), (.052, -.16), (.052, -.16), (.054, -.006), (.056, 0), (.061, 0), (.064, -.007), (.064, -.16)], (30, 16, 8)[q]), np.array([-2.392, y, .655]), basis((-1, 0, .02))), 'rimlip'); b.add(*disc_((-2.355, y, .655), (-1, 0, 0), .052, 14), 'gap')
         b.recess('plate', (1, 0, 0), .020, 'gloss', 'gloss'); p = b.at(0, .455, 'rear')+[.014, 0, 0]; R = basis(b.n_at(b.at(0, .455, 'rear'))*[1, 0, 1]); b.add(*quad(p, R, .245, .050), 'plate', both=False); text(b, 'APX 702', .060, p+R[2]*.002, R, 'ink', .001)
         b.recess('diff', (1, 0, .12), .20, 'carbon', 'carbon')
         for y in (.09, .27, .45): b.solid(box((-2.10, y, .222), (.18, .0055, .080), .003, rot('y', 15)), (-2.36, y-.02, .06), (-1.90, y+.02, .35), .008, 70, 'carbon')
-        b.add(*blade([b.at(y, .375, 'rear')+[-.004, 0, 0] for y in np.linspace(.62, .80, 6)], .003, .011), 'red'); b.add(*tube([np.array([hit(b.f, (-3.3, y, .872), (1, 0, 0))[0]-.0025, y, .872]) for y in np.linspace(-.20, .20, 9)], .0045, 5), 'red', 'brake', both=False)
+        b.add(*blade([b.at(y, .378, 'rear')+b.n_at(b.at(y, .378, 'rear'))*.003 for y in np.linspace(.62, .80, 9)], .005, .011), 'red'); b.add(*tube([np.array([hit(b.f, (-3.3, y, .872), (1, 0, 0))[0]-.003, y, .872]) for y in np.linspace(-.20, .20, 13)], .0075, 6), 'red', 'brake', both=False)
         for z, s, sz in ((.548, 'ORIN', .040),): p = b.at(0, z, 'rear'); text(b, s, sz, p, basis(b.n_at(p)), 'chrome')
         # mirrors on slim arms, flush handle, wiper, fuel cap
         mir = lambda P: smin(rmax(ell(P, (.585, 1.000, .935), (.090, .105, .055)), (P[:, 0]-.585)*-1-.045+.15*(P[:, 1]-1.0), .006), capsule((.66, .78, .850), (.61, .945, .920), .011)(P), .025); b.solid(mir, (.46, .74, .80), (.75, 1.12, 1.01), .0075, 600, 'carbon'); V = np.array([[.538+.15*(y-1.0), y, z] for y, z in oval(1.0, .935, .090, .043, 18)]); V = np.concatenate([[V.mean(0)], V]); i = np.arange(1, 19); F = np.stack([0*i, i, i % 18+1], 1); n = np.array([-1, .15, 0])/1.011; b.add(V, orient(V, F, n), np.tile(n, (19, 1)), 'mirror')
         b.add(*tube([(.655, 1.050, .935), (.635, 1.088, .935)], .004, 5), 'amber', 'ind'); b.add(*blade([b.at(x, .770, 'side')+[0, .002, 0] for x in np.linspace(-.28, -.46, 6)], .008, .008), 'gloss'); b.add(*blade([wipe(b, 1.02-.34*y*y, y) for y in np.linspace(-.10, .58, 9)], .006, .009), 'plastic', both=False)
-    interior(b, seat_x=-.10, floor=.150, belt=.83, dash_x=.66, back=-.58, width=.73, style='super'); liner(b, z0=.88)
+    interior(b, seat_x=-.10, floor=.150, belt=.83, dash_x=.66, back=-.58, width=.73, style='super'); liner(b, z0=.88, x0=-1.0)
     k.L[k.on('sill') & (k.fnormal()[:, 2] < -.75)] = k.lab('under')
     b.finish(dict(sglass='glass', wglass='glass', rglass='rglass', frit='gloss', gap='gap', lampf='white', lampf_edge='gloss', band='red', band_edge='gloss', louv='gap', louv_edge='carbon', gedge='carbon', intake='gap', sill='carbon', under='under', grille='gloss', duct='gloss', plate='gloss', diff='carbon'))
 WHEEL = dict(style='y7', Rw=WR, Rr=.266, Tw=TW, disc=.198)
 PAINT = (.62, .085, .004)
 FINISH = 'metallic'
-SOCKETS = dict(Spoiler=(-2.28, 0, .93), FrontBumper=(2.05, 0, .35), RearBumper=(-2.36, 0, .45), Splitter=(2.05, 0, .108), SkirtL=(0, .94, .112), SkirtR=(0, -.94, .112), Diffuser=(-2.12, 0, .20), Bonnet=(1.45, 0, .70), EngineCover=(-1.2, 0, .93), Roof=(-.1, 0, 1.17), MirrorL=(.585, 1.0, .935), MirrorR=(.585, -1.0, .935), ExhaustL=(-2.425, .105, .655), ExhaustR=(-2.425, -.105, .655), PlateRear=(-2.37, 0, .455), PlateFront=(2.12, 0, .30), HeadlampL=(1.95, .69, .54), HeadlampR=(1.95, -.69, .54))
+SOCKETS = dict(Spoiler=(-2.28, 0, .93), FrontBumper=(2.05, 0, .35), RearBumper=(-2.36, 0, .45), Splitter=(2.05, 0, .108), SkirtL=(0, .94, .112), SkirtR=(0, -.94, .112), Diffuser=(-2.12, 0, .20), Bonnet=(1.45, 0, .70), EngineCover=(-1.2, 0, .93), Roof=(-.1, 0, 1.17), MirrorL=(.585, 1.0, .935), MirrorR=(.585, -1.0, .935), ExhaustL=(-2.392, .105, .655), ExhaustR=(-2.392, -.105, .655), PlateRear=(-2.37, 0, .455), PlateFront=(2.12, 0, .30), HeadlampL=(1.95, .69, .54), HeadlampR=(1.95, -.69, .54))

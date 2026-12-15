@@ -39,7 +39,7 @@ public static class CarV2Builder
     public static (Material detail, Material glass) Shared()
     {
         var pat = Tex("CarPattern", true); var d = Mat($"{Root}/Shared/CarDetail.mat", "ApexCoast/CarDetail"); d.SetTexture("_Pattern", pat); d.SetTexture("_Tyre", Tex("CarTyre", true)); d.enableInstancing = false;
-        var g = Mat($"{Root}/Shared/CarGlass.mat", "ApexCoast/CarGlass"); g.SetTexture("_Pattern", pat); g.SetColor("_Tint", new Color(.012f, .018f, .022f, .30f)); EditorUtility.SetDirty(d); EditorUtility.SetDirty(g); return (d, g);
+        var g = Mat($"{Root}/Shared/CarGlass.mat", "ApexCoast/CarGlass"); g.SetTexture("_Pattern", pat); g.SetColor("_Tint", new Color(.012f, .018f, .022f, .42f)); EditorUtility.SetDirty(d); EditorUtility.SetDirty(g); return (d, g);
     }
     // metal, base smoothness, coat, coat smoothness, flakes, weave
     public static readonly Dictionary<string, float[]> Finishes = new()

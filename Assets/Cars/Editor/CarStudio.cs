@@ -36,6 +36,10 @@ public static class CarStudio
 
     public static void Before() => Shoot("before"); // run before the first build of a car
     public static void After() => Shoot("after");
+    public static void BuildGame() // the game as it stands, next to the normal build, for carshow.ps1
+    {
+        var r = BuildPipeline.BuildPlayer(new[] { "Assets/Scenes/Main.unity" }, "Builds/Cars/ApexCoast.exe", BuildTarget.StandaloneWindows64, BuildOptions.None); Debug.Log($"[Cars] test build {r.summary.result}, {r.summary.totalErrors} errors, {r.summary.totalSize / 1048576} MB"); if (r.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
+    }
     public static void BuildAndRender() { CarV2Builder.Build(); Shoot("after"); CarValidator.Run(); }
 
     static void Shoot(string tag)

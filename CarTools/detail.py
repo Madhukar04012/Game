@@ -27,7 +27,9 @@ class Build:
         s.add(V, F, normals(f, V), mat, lamp, both or half, group)
     # ----- skin -----
     def skin(s, tris, h):
-        V, F = surface_nets(s.f, *s.car.BOX, h, half=True); V, F = bl.reduce(V, F, tris, seam=True); V = project(s.f, V, 3); V[V[:, 1] < 1e-4, 1] = 0; s.k = Skin(s.f, V, F); s.h = (.06, .11, .2, .5, 1)[s.lod]; s.k.tol = (.0009, .003, .008, .02, .05)[s.lod]; return s.k
+        V, F = surface_nets(s.f, *s.car.BOX, h, half=True); V, F = bl.reduce(V, F, int(tris*.6) if s.lod < 3 else tris, seam=True); V = project(s.f, V, 3); V[V[:, 1] < 1e-4, 1] = 0; s.k = Skin(s.f, V, F); s.h = (.06, .11, .2, .5, 1)[s.lod]; s.k.tol = (.0012, .003, .008, .02, .05)[s.lod]
+        if s.lod < 3: s.k.smooth(tris)
+        return s.k
     def region(s, g, name, gate=None, only=('skin',), h=None, border=0, border_name=None):
         """Cut a region out of the paint; border keeps a ring of that width under another name (window seals, lamp surrounds)."""
         only = only+(() if not border else ()); gg = lambda k: k.on(*only) & (gate(k.centre(), k) if gate else True); s.k.refine(g, h or s.h, gg)
@@ -165,6 +167,9 @@ def interior(b, seat_x=-.36, floor=.20, seat_y=.37, belt=.90, style='sport', roo
     c = np.array([[back, 0, floor], [xf, 0, floor], [xf, W, floor], [back, W, floor], [back, 0, belt], [xf, 0, belt], [xf, W, belt], [back, W, belt]], float)
     for f, n, m in (((0, 1, 2, 3), (0, 0, 1), 'cloth'), ((3, 2, 6, 7), (0, -1, 0), 'leather'), ((1, 5, 6, 2), (-1, 0, 0), 'cloth'), ((0, 3, 7, 4), (1, 0, 0), 'cloth')):
         V = c[list(f)]; F = np.array([[0, 1, 2], [0, 2, 3]]); s = np.cross(V[1]-V[0], V[2]-V[0])@np.array(n, float); b.add(V, F if s > 0 else F[:, ::-1], np.tile(np.array(n, float), (4, 1)), m)
+    xs = np.linspace(back-.55, xf, 12); yo = np.array([max(hit(b.f, (x, 1.6, belt), (0, -1, 0), 1.6)[1]-.018, W) for x in xs]); zt = np.array([min(belt, hit(b.f, (x, W, 2.5), (0, 0, -1), 2.4)[2]-.02) for x in xs]); i = np.arange(11); up = np.tile([0, 0, 1.], (24, 1))
+    b.add(np.concatenate([np.stack([xs, 0*xs+W, zt], 1), np.stack([xs, yo, zt], 1)]), np.concatenate([np.stack([i, i+1, i+13], 1), np.stack([i, i+13, i+12], 1)]), up, 'leather')           # door tops: close the cabin up to the body
+    j = xs <= back+.02; xb = np.append(xs[j], back); zb = np.append(zt[j], belt); k = len(xb); i = np.arange(k-1); b.add(np.concatenate([np.stack([xb, 0*xb, zb], 1), np.stack([xb, 0*xb+W, zb], 1)]), np.concatenate([np.stack([i, i+1, i+1+k], 1), np.stack([i, i+1+k, i+k], 1)]), np.tile([0, 0, 1.], (2*k, 1)), 'cloth')   # rear shelf
     def seat(P, x0=seat_x):
         x, y, z = P[:, 0]-x0, P[:, 1]-seat_y, P[:, 2]-floor-.10; ay = np.abs(y); rake = .30
         cu = rmax(rmax(np.abs(x-.02)-.27, ay-.235, .05), np.abs(z-.10-.10*x-.065*step(.11, .22, ay))-.065, .04)
@@ -190,10 +195,10 @@ def interior(b, seat_x=-.36, floor=.20, seat_y=.37, belt=.90, style='sport', roo
 def rbox3(c, s, r, deg): return box(c, s, r, rot('y', deg))
 def rings(r): V, F, N = lathe([(0, .004), (r*.3, .004), (r*.3, .012), (r*.45, .012), (r*.45, 0), (r*.85, 0), (r*.85, .008), (r, .008), (r, -.01)], 14); R = np.array([[0, 0, 1], [-1, 0, 0], [0, 1, 0.]]); return V@R, F if np.linalg.det(R) > 0 else F[:, ::-1], N@R
 
-def liner(b, names=('skin', 'frit', 'gap'), z0=.93, d=.022, mat='cloth', keep=()):
+def liner(b, names=('skin', 'frit', 'gap'), z0=.93, d=.022, mat='cloth', x0=-9):
     """Inside of the roof and pillars, so the cabin has thickness behind the glass."""
     if b.lod > 1: return
-    m = b.k.on(*names) & (b.k.V[b.k.F][:, :, 2].max(1) > z0); F = b.k.F[m]; u, i = np.unique(F, return_inverse=True); V = b.k.V[u]; N = normals(b.k.f, V); V = V-N*d; V[:, 2] = np.where(V[:, 2] < z0, z0-.035, V[:, 2])   # one straight lower edge, tucked behind the cabin walls
+    m = b.k.on(*names) & (b.k.centre()[:, 0] > x0) & (b.k.V[b.k.F][:, :, 2].max(1) > z0) & ((b.k.centre()[:, 2] > z0) | (b.k.centre()[:, 1] > .55)); F = b.k.F[m]; u, i = np.unique(F, return_inverse=True); V = b.k.V[u]; N = normals(b.k.f, V); V = V-N*d; V[:, 2] = np.where(V[:, 2] < z0, z0-.035, V[:, 2])   # one straight lower edge, tucked behind the cabin walls
     b.add(V, i.reshape(-1, 3)[:, ::-1], -N, mat)
 def text(b, s, size, at, R, mat='chrome', depth=.003, font=None):
     """Raised lettering. R rows = reading direction, up, outward."""

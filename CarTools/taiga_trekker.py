@@ -17,7 +17,7 @@ def tub(P):
     x, y, z = P[:, 0], np.abs(P[:, 1]), P[:, 2]; hood = step(.70, 1.0, x)*step(2.35, 2.0, x)
     t = top(x)-.018*(y/.9)**2+hood*(.026*step(.50, .40, y)-.006)+hood*.020*step(.66, .74, y)                    # raised centre panel and raised fender edges
     s = plan_w(x)-sabs(z-.985, .012)*np.where(z > .985, .22, .035)-.016*bell(z, .62, .10)*step(1.0, .8, x)*step(-.95, -.8, x)
-    f = nose_z(z)-.075*(y/.8)**2-.12*(y/.9)**6; r = tail_z(z)+.030*(y/.8)**2+.09*(y/.9)**7; b = .272+.17*step(1.75, 2.35, x)+.15*step(-1.75, -2.33, x)
+    f = nose_z(z)-.075*(y/.8)**2-.12*(y/.9)**6; r = tail_z(z)+.030*(y/.8)**2+.09*(y/.9)**7; b = .272+.09*step(1.75, 2.35, x)+.09*step(-1.75, -2.33, x)
     g = rmax(y-s, z-t, .045); g = rmax(g, x-f, .05); g = rmax(g, r-x, .045); g = rmax(g, b-z, .025)
     for a in (FA, RA): g = rmin(g, rmax(rmax(sq(P, a)-FL, y-.957, .022), np.maximum(b-z, .60-y), .02), .012)      # cladding lip stands out from the body
     return g
@@ -45,7 +45,7 @@ CLAD = lambda P: P[:, 2]-.475-.245*step(1.885, 1.925, P[:, 0])-.225*step(-1.885,
 FLARE = lambda P: np.minimum(sq(P, FA), sq(P, RA))-FL-.014
 
 def build(b):
-    q = b.lod; b.skin((3200, 900, 700, 270, 50)[q], .0135); k = b.k; b.h *= 2;                # flat panels need few triangles
+    q = b.lod; b.skin((4600, 1300, 700, 270, 50)[q], .0135); k = b.k; b.h *= 2;                # flat panels need few triangles
     for a in (FA, RA): b.region(lambda P, a=a: sq(P, a)-AR, 'arch', lambda c, k: (c[:, 1] > .5) & (c[:, 2] < .90))
     W = b.rim_edges('arch'); up = W[(k.V[W][:, :, 2] > .285).all(1) & (np.abs(np.minimum(sq(k.V[W].reshape(-1, 3), FA), sq(k.V[W].reshape(-1, 3), RA)).reshape(-1, 2)-AR) < .006).all(1)]
     b.walls(up, lambda P: np.stack([P[:, 0], 0*P[:, 1]+.56, P[:, 2]], 1), 'under'); k.drop('arch')
@@ -96,8 +96,8 @@ def build(b):
         b.recess('plate', (1, 0, 0), .020, 'plastic', 'plastic'); p = b.at(0, .543, 'rear')+[.014, 0, 0]; R = basis((-1, 0, 0)); b.add(*quad(p, R, .250, .052), 'plate', both=False); text(b, 'APX 703', .062, p+R[2]*.002, R, 'ink', .001)
         b.solid(box((-2.283, .515, .990), (.014, .070, .018), .008), (-2.31, .43, .96), (-2.25, .60, 1.02), .006, 70, 'gloss', both=False)
         for z in (.80, 1.06): b.solid(box((-2.285, -.645, z), (.018, .050, .022), .008), (-2.32, -.71, z-.03), (-2.25, -.58, z+.03), .007, 50, 'plastic', both=False)
-        b.add(*blade([b.at(y, .640, 'rear')+[-.001, 0, 0] for y in np.linspace(.60, .78, 5)], .004, .013), 'red'); b.solid(lambda P: rmax(rmax(np.abs(P[:, 0]+2.215)-.085, np.abs(P[:, 2]-1.712-.10*(P[:, 0]+2.2))-.014, .010), np.abs(P[:, 1])-.60, .03), (-2.32, 0, 1.67), (-2.11, .63, 1.75), .010, 200, 'paint', half=True)
-        b.add(*blade([(-2.301, y, 1.703) for y in np.linspace(-.17, .17, 5)], .004, .007), 'red', 'brake', both=False); b.add(*place(lathe([(0, -.12), (.030, -.12), (.030, -.12), (.031, 0), (.036, 0), (.037, -.12)], (18, 10, 6)[q]), np.array([-2.335, -.60, .395]), basis((-1, 0, -.1))), 'rimlip', both=False)
+        b.add(*blade([b.at(y, .640, 'rear')+b.n_at(b.at(y, .640, 'rear'))*.004 for y in np.linspace(.60, .78, 9)], .005, .013), 'red'); b.solid(lambda P: rmax(rmax(np.abs(P[:, 0]+2.215)-.085, np.abs(P[:, 2]-1.712-.10*(P[:, 0]+2.2))-.014, .010), np.abs(P[:, 1])-.60, .03), (-2.32, 0, 1.67), (-2.11, .63, 1.75), .010, 200, 'paint', half=True)
+        b.add(*blade([(-2.301, y, 1.703) for y in np.linspace(-.17, .17, 5)], .004, .007), 'red', 'brake', both=False); b.add(*place(lathe([(0, -.12), (.030, -.12), (.030, -.12), (.031, 0), (.036, 0), (.037, -.12)], (18, 10, 6)[q]), np.array([-2.250, -.60, .350]), basis((-1, 0, -.1))), 'rimlip', both=False)
         # squared mirrors, strap handles, wipers, bonnet latches
         mir = lambda P: smin(rmax(box((.612, 1.000, 1.245), (.058, .098, .092), .034)(P), (P[:, 0]-.600)*-1-.040+.12*(P[:, 1]-1.0), .006), capsule((.63, .82, 1.150), (.61, .955, 1.185), .020)(P), .03); b.solid(mir, (.48, .78, 1.10), (.72, 1.13, 1.37), .0085, 520, 'plastic'); V = np.array([[.5575+.12*(y-1.0), y, z] for y, z in oval(1.0, 1.245, .086, .079, 18)]); V = np.concatenate([[V.mean(0)], V]); i = np.arange(1, 19); F = np.stack([0*i, i, i % 18+1], 1); m = np.array([-1, .12, 0])/1.0072; b.add(V, orient(V, F, m), np.tile(m, (19, 1)), 'mirror'); b.add(*tube([(.665, 1.04, 1.235), (.645, 1.090, 1.235)], .005, 5), 'amber', 'ind')
         for x in (-.05, -.93): p = [b.at(u, 1.035, 'side')+[0, o, 0] for u, o in ((x, .002), (x-.02, .030), (x-.15, .030), (x-.17, .002))]; b.add(*blade(p, .009, .013), 'plastic')

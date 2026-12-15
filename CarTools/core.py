@@ -108,6 +108,15 @@ class Skin:
             if not m.any(): break
             new = -np.ones(len(E), int); new[m] = s._add((A[m]+B[m])/2, False); s._split(inv, new, None)
         return s
+    def smooth(s, tris, it=8):
+        """Spend triangles where the true normal strays most from the interpolated one: that is what bends reflections."""
+        for k in range(it):
+            n = int((tris-len(s.F))/2/(it-k))
+            if n < 8: break
+            E, inv = s.edges(); A, B = s.V[E[:, 0]], s.V[E[:, 1]]; M = project(s.f, (A+B)/2, 1); a = normals(s.f, A)+normals(s.f, B); a /= np.maximum(np.linalg.norm(a, axis=1), 1e-9)[:, None]; l = np.linalg.norm(A-B, axis=1)
+            e = np.linalg.norm(normals(s.f, M)-a, axis=1)*l; e[l < .02] = 0; w = np.argsort(-e)[:n]; w = w[e[w] > 0]
+            new = -np.ones(len(E), int); new[w] = s._add((A[w]+B[w])/2, False); s._split(inv, new, None)
+        return s
     def trim(s, g, name, gate=None, snap=0.16, value=0.0):
         """Cut along g=value; faces inside (g<value) that pass the gate get the label."""
         fg = gate(s) if gate else np.ones(len(s.F), bool); E, inv = s.edges(); ok = np.zeros(len(E), bool); ok[inv[fg].ravel()] = True

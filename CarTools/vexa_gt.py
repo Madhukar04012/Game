@@ -27,7 +27,7 @@ def tub(P):
     for a in (FA, RA): r = np.hypot(x-a, z-WR); s = s+.010*bell(r, AR+.005, .035)                       # rolled arch lip
     f = nose_z(z)-.085*(y/.8)**2-.24*(np.maximum(y, 0)/.92)**5
     r = tail_z(z)+.055*(y/.8)**2+.16*(y/.92)**5
-    b = .115+.02*step(1.9, 1.5, x)+.17*step(-1.75, -2.4, x)
+    b = .115+.02*step(1.9, 1.5, x)+.055*step(-1.75, -2.4, x)
     g = rmax(y-s, z-t, .055+.05*step(1.5, 2.1, x)+.03*step(-1.0, 0, x)*step(1.0, .2, x))
     g = rmax(g, x-f, .075); g = rmax(g, r-x, .028)
     return rmax(g, b-z, .03)
@@ -65,7 +65,7 @@ HATCH = outline((-.885, -.1), (-.86, .52, .06), (-1.5, .555, .3), (-2.0, .60, .2
 FBUMP = outline((1.60, -.1), (1.655, .55, .02), (1.80, .645, .05), (2.7, .645), (2.7, -.1)); RBUMP = outline((-1.60, -.1), (-1.695, .60, .02), (-1.95, .700, .05), (-2.8, .700), (-2.8, -.1))
 
 def build(b):
-    q = b.lod; b.skin((4300, 1780, 690, 300, 60)[q], .013); k = b.k
+    q = b.lod; b.skin((6200, 2000, 690, 300, 60)[q], .013); k = b.k
     for a in (FA, RA): b.region(lambda P, a=a: np.hypot(P[:, 0]-a, P[:, 2]-WR)-AR, 'arch', lambda c, k: (c[:, 1] > .5) & (c[:, 2] < .78))
     W = b.rim_edges('arch'); up = W[(k.V[W][:, :, 2] > .12).all(1) & (np.abs(np.hypot(np.abs(k.V[W][:, :, 0])-FA, k.V[W][:, :, 2]-WR)-AR) < .004).all(1)]
     b.walls(up, lambda P: np.stack([P[:, 0], 0*P[:, 1]+.52, P[:, 2]], 1), 'under'); k.drop('arch')
@@ -74,7 +74,7 @@ def build(b):
     if q == 4: b.finish(dict(sglass='gloss', wglass='gloss', rglass='gloss', frit='gloss')); return
     fr = lambda c, k: c[:, 0] > 1.5; rr = lambda c, k: c[:, 0] < -1.95
     b.region(front(LAMP_F), 'lampf', fr, border=.006, border_name='lampf_edge'); b.region(front(BAND), 'band', rr, border=.007, border_name='band_edge')
-    lowz = lambda P: P[:, 2]-.178-.02*step(1.6, 2.1, P[:, 0]); 
+    lowz = lambda P: P[:, 2]-.178-.02*step(1.6, 2.1, P[:, 0])-.190*step(-1.80, -2.15, P[:, 0])   # dark lower bumper at the back
     if q < 3:
         b.region(front(GRILLE), 'grille', fr, border=.010, border_name='gedge'); b.region(front(DUCT), 'duct', fr, border=.006, border_name='gedge'); b.region(front(PLATE), 'plate', rr); b.region(front(DIFF), 'diff', rr); b.region(front(SLIT), 'slit', rr, h=.022, border=.005, border_name='gedge')
         b.region(side(VENT), 'vent', lambda c, k: c[:, 1] > .7, border=.005, border_name='gedge')
@@ -94,7 +94,7 @@ def build(b):
         for z in (.30, .36): b.add(*blade([b.at(y, z)+[-.04, 0, 0] for y in np.linspace(.62+.55*(z-.24), .84, 5)], .018, .004), 'gloss')
         b.solid(shield((b.at(0, .535)+[.002, 0, 0]), basis(b.n_at(b.at(0, .535))), .030, .038), b.at(0, .535)-.05, b.at(0, .535)+.05, .0032, 320, 'chrome', both=False)
     # splitter, side blades
-    splitter(b, tub, 1.66, .030, .113); blades(b, tub, -.93, .93, .026, .118)
+    splitter(b, tub, 1.66, .020, .113); blades(b, tub, -.93, .93, .013, .118)
     # rear: black band with three slanted light blocks a side, light line between them, plate pocket, diffuser, quad pipes
     if q < 3:
         c = b.recess('band', (1, 0, 0), .040, 'gloss', 'gloss'); dx = np.array([.012, 0, 0])
@@ -105,16 +105,16 @@ def build(b):
         for y in (-.1, .1): b.solid(box(b.at(y, .574, 'rear')+[.010, 0, 0], (.012, .022, .006), .003), b.at(y, .574, 'rear')-.04, b.at(y, .574, 'rear')+.04, .004, 30, 'white', 'reverse', both=False)
         b.recess('diff', (1, 0, .10), .16, 'carbon', 'carbon')
         for y in (0, .16, .32): b.solid(box((-2.15, y, .205), (.15, .0055, .080), .003, rot('y', 14)), (-2.34, y-.02, .08), (-1.96, y+.02, .33), .008, 60, 'carbon', both=y > 0)
-        for y in (.455, .565): b.add(*place(lathe([(.0, -.15), (.037, -.15), (.037, -.15), (.039, -.006), (.041, 0), (.0445, 0), (.047, -.006), (.047, -.15)], (28, 14, 8)[q]), np.array([-2.318, y, .262]), basis((-1, 0, .03))), 'rimlip'); b.add(*disc_((-2.215, y, .262), (-1, 0, 0), .037, 14), 'gap')
-        b.add(*blade([b.at(y, .405, 'rear')+[-.005, 0, 0] for y in np.linspace(.56, .74, 6)], .003, .013), 'red'); b.at
-        b.add(*tube([np.array([hit(b.f, (-3.3, y, .917), (1, 0, 0))[0]-.0005, y, .917]) for y in np.linspace(-.22, .22, 9)], .0045, 5), 'red', 'brake', both=False)                                                # high brake light in the deck edge
+        for y in (.455, .565): b.add(*place(lathe([(.0, -.15), (.037, -.15), (.037, -.15), (.039, -.006), (.041, 0), (.0445, 0), (.047, -.006), (.047, -.15)], (28, 14, 8)[q]), np.array([-2.318, y, .262]), basis((-1, 0, .03))), 'rimlip'); b.add(*disc_((-2.285, y, .262), (-1, 0, 0), .037, 14), 'gap')
+        b.add(*blade([b.at(y, .405, 'rear')+b.n_at(b.at(y, .405, 'rear'))*.003 for y in np.linspace(.56, .74, 9)], .005, .013), 'red')
+        b.add(*tube([np.array([hit(b.f, (-3.3, y, .917), (1, 0, 0))[0]-.003, y, .917]) for y in np.linspace(-.22, .22, 13)], .0075, 6), 'red', 'brake', both=False)                                                # high brake light in the deck edge
         p = b.at(0, .655, 'rear'); R = basis(b.n_at(p)); text(b, 'VEXA GT', .052, p, R, 'chrome')
         # mirrors, handles, wipers, antenna fin, cap badge
         mir = lambda P: smin(rmax(ell(P, (.335, .985, .985), (.095, .115, .068)), (P[:, 0]-.335)*-1-.048+.15*(P[:, 1]-.985), .006), capsule((.38, .80, .925), (.36, .93, .965), .013)(P), .03); b.solid(mir, (.2, .76, .88), (.47, 1.12, 1.07), .0075, 620, 'paint'); V = np.array([[.285+.15*(y-.985), y, z] for y, z in oval(.985, .985, .100, .055, 18)]); V = np.concatenate([[V.mean(0)], V]); i = np.arange(1, 19); F = np.stack([0*i, i, i % 18+1], 1); n = np.array([-1, .15, 0])/1.011; b.add(V, orient(V, F, n), np.tile(n, (19, 1)), 'mirror')
         b.add(*tube([(.415, 1.045, .985), (.395, 1.088, .985)], .004, 5), 'amber', 'ind')
         h = [b.at(x, z, 'side')+[0, .010, 0] for x, z in zip(np.linspace(-.40, -.60, 6), np.linspace(.742, .752, 6))]; b.add(*blade(h, .012, .010, up=(0, 0, 1)), 'paint')
         for y0, y1 in ((-.02, .56), (-.60, -.06)): b.add(*blade([wipe(b, .60-.31*y*y, y) for y in np.linspace(y0, y1, 9)], .004, .006, up=(0, 0, 1)), 'plastic', both=False)
-    interior(b, seat_x=-.46, floor=.19, belt=.90, dash_x=.36, back=-1.0, width=.75); liner(b)
+    interior(b, seat_x=-.46, floor=.19, belt=.90, dash_x=.36, back=-1.0, width=.75); liner(b, x0=-1.95)
     under = k.on('sill') & (k.fnormal()[:, 2] < -.75); k.L[under] = k.lab('under')
     b.finish(dict(sglass='glass', wglass='glass', rglass='rglass', frit='gloss', gap='gap', lampf='white', lampf_edge='gloss', band='red', band_edge='gloss', gedge='gloss', sill='carbon', under='under', grille='gloss', duct='gloss', plate='gloss', diff='plastic', slit='gap', vent='gap'))
 WHEEL = dict(style='split5', Rw=WR, Rr=.262, Tw=TW, disc=.192)

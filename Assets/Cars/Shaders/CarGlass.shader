@@ -3,7 +3,7 @@ Shader "ApexCoast/CarGlass"
 {
     Properties
     {
-        _Tint ("Tint", Color) = (0.012,0.018,0.022,0.30)
+        _Tint ("Tint", Color) = (0.012,0.018,0.022,0.42)
         _Pattern ("Car patterns", 2D) = "grey" {}
     }
     SubShader
