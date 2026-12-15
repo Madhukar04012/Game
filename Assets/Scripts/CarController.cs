@@ -199,8 +199,13 @@ public class CarController : MonoBehaviour
         respawnRot = rot;
     }
 
+    public int Respawns { get; private set; }
+    public static int TotalRespawns;
+
     public void Respawn()
     {
+        Respawns++; TotalRespawns++;
+        Debug.Log($"[respawn] {name} at {transform.position} up {transform.up.y:0.00} speed {Speed:0}");
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
         Vector3 p = respawnPos + Vector3.up * 0.8f;

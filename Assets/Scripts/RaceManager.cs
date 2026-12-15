@@ -7,7 +7,7 @@ public class Checkpoint : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.attachedRigidbody && other.attachedRigidbody.GetComponent<CarController>()) race.HitCheckpoint(index);
+        if (race.IsPlayer(other)) race.HitCheckpoint(index);
     }
 }
 
@@ -17,12 +17,12 @@ public class DriftZone : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (other.attachedRigidbody && other.attachedRigidbody.GetComponent<CarController>()) race.EnterDrift();
+        if (race.IsPlayer(other)) race.EnterDrift();
     }
 
     void OnTriggerExit(Collider other)
     {
-        if (other.attachedRigidbody && other.attachedRigidbody.GetComponent<CarController>()) race.EndDrift();
+        if (race.IsPlayer(other)) race.EndDrift();
     }
 }
 
@@ -35,6 +35,13 @@ public class RaceManager : MonoBehaviour
     public CarController car;
     public Checkpoint[] checkpoints;
     public Renderer[][] gateRenderers;
+    public System.Collections.Generic.List<Vector3> path; // the sprint route (rivals follow it)
+    public const int Rivals = 3;
+
+    readonly System.Collections.Generic.List<AIDriver> rivals = new();
+    int playerIdx, finishedRivals;
+
+    public bool IsPlayer(Collider c) => car && c.attachedRigidbody && c.attachedRigidbody.gameObject == car.gameObject;
 
     Mode mode;
     int next;
@@ -48,7 +55,7 @@ public class RaceManager : MonoBehaviour
 
     public string Status => mode switch
     {
-        Mode.Sprint => $"SPRINT  {Fmt(raceTime)}   CP {next}/{checkpoints.Length - 1}" + (bestTime > 0 ? $"\nBest {Fmt(bestTime)}" : ""),
+        Mode.Sprint => $"SPRINT  {Fmt(raceTime)}   POS {Place()}/{rivals.Count + 1}   CP {next}/{checkpoints.Length - 1}" + (bestTime > 0 ? $"\nBest {Fmt(bestTime)}" : ""),
         Mode.Drift => $"DRIFT  {driftScore:0}" + (comboPoints > 0 ? $"  +{comboPoints:0} x{comboMult}" : "") + $"\n{driftLeft:0}s left   Best {bestDrift:0}",
         _ => "Green gate = SPRINT   Orange zone = DRIFT",
     };
@@ -69,6 +76,7 @@ public class RaceManager : MonoBehaviour
         {
             if (i != 0) return;
             mode = Mode.Sprint; next = 1; raceTime = 0f;
+            SpawnRivals();
             Show("SPRINT! GO GO GO");
         }
         else if (i == next)
@@ -79,8 +87,11 @@ public class RaceManager : MonoBehaviour
             {
                 bool record = bestTime <= 0f || raceTime < bestTime;
                 if (record) { bestTime = raceTime; PlayerPrefs.SetFloat("bestSprint", bestTime); }
-                Show($"FINISH  {Fmt(raceTime)}" + (record ? "\nNEW BEST!" : ""));
+                int place = finishedRivals + 1;
+                Show($"FINISH {Ordinal(place)}  {Fmt(raceTime)}" + (record ? "\nNEW BEST!" : ""));
+                LastPlace = place; LastTime = raceTime;
                 mode = Mode.Free;
+                Invoke(nameof(ClearRivals), 4f);
             }
             else
             {
@@ -114,7 +125,13 @@ public class RaceManager : MonoBehaviour
         float dt = Time.deltaTime;
         flashTime -= dt;
 
-        if (mode == Mode.Sprint) raceTime += dt;
+        if (mode == Mode.Sprint)
+        {
+            raceTime += dt;
+            playerIdx = AIDriver.Advance(path, playerIdx, car.transform.position);
+            finishedRivals = 0;
+            foreach (var r in rivals) if (r.Finished) finishedRivals++;
+        }
         if (mode != Mode.Drift) return;
 
         driftLeft -= dt;
@@ -153,6 +170,53 @@ public class RaceManager : MonoBehaviour
             }
         }
     }
+
+    public int LastPlace { get; private set; }
+    public float LastTime { get; private set; }
+
+    // Three rivals from the player's class, starting a few metres ahead at the player's speed.
+    void SpawnRivals()
+    {
+        ClearRivals();
+        CancelInvoke(nameof(ClearRivals));
+        playerIdx = AIDriver.Advance(path, 0, car.transform.position);
+        var pool = new System.Collections.Generic.List<CarSpec>();
+        foreach (var s in World.I.specs) if (s.carClass == car.spec.carClass && s != car.spec) pool.Add(s);
+        if (pool.Count == 0) pool.AddRange(World.I.specs);
+        float[] lanes = { -4.5f, 4.5f, 0f };
+        float[] ahead = { 12f, 12f, 24f };
+        Vector3 dir = (path[playerIdx + 1] - path[playerIdx]).normalized;
+        Vector3 right = Vector3.Cross(Vector3.up, dir).normalized;
+        float along = Vector3.Dot(car.transform.position - path[playerIdx], dir);
+        for (int i = 0; i < Rivals; i++)
+        {
+            var spec = pool[Random.Range(0, pool.Count)];
+            Vector3 pos = path[playerIdx] + dir * (along + ahead[i]) + right * lanes[i] + Vector3.up * 0.6f;
+            var rc = World.I.SpawnRival(spec, pos, Quaternion.LookRotation(new Vector3(dir.x, 0f, dir.z)));
+            rc.GetComponent<Rigidbody>().linearVelocity = dir * Mathf.Max(car.Speed, 8f);
+            var ai = rc.gameObject.AddComponent<AIDriver>();
+            ai.car = rc; ai.path = path; ai.lane = lanes[i] * 0.5f; ai.rival = car;
+            ai.skill = 0.93f + 0.04f * i;
+            rivals.Add(ai);
+        }
+    }
+
+    void ClearRivals()
+    {
+        foreach (var r in rivals) if (r) Destroy(r.gameObject);
+        rivals.Clear();
+        finishedRivals = 0;
+    }
+
+    int Place()
+    {
+        float me = AIDriver.Progress01(path, playerIdx, car.transform.position);
+        int place = 1;
+        foreach (var r in rivals) if (r.Progress > me) place++;
+        return place;
+    }
+
+    static string Ordinal(int n) => n + (n == 1 ? "st" : n == 2 ? "nd" : n == 3 ? "rd" : "th");
 
     void Show(string msg) { flash = msg; flashTime = 2.5f; }
 

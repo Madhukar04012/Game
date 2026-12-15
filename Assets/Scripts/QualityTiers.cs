@@ -13,6 +13,7 @@ public class TierManager : MonoBehaviour
     public System.Action<Tier> Changed;      // scenery streamer listens: draw radius + density per tier
 
     public Tier Current { get; private set; }
+    public static bool Pinned; // autotest: keep the tier fixed and don't save a cap
     public float FogStart { get; private set; }
     public float FogEnd { get; private set; }
     public bool Auto { get; private set; } = true;
@@ -86,13 +87,14 @@ public class TierManager : MonoBehaviour
     {
         float dt = Time.unscaledDeltaTime;
         if (warmup > 0f) { warmup -= dt; return; }
+        if (dt > 0.25f) return; // one-off hitches (loading, other apps) aren't a reason to lower quality
         windowTime += dt;
         windowFrames++;
         if (windowTime < 3f) return;
 
         Fps = windowFrames / windowTime;
         windowTime = 0f; windowFrames = 0;
-        if (Auto && Current > Tier.Lite && Fps < TargetFps[(int)Current] * 0.8f)
+        if (Auto && !Pinned && Current > Tier.Lite && Fps < TargetFps[(int)Current] * 0.8f)
         {
             Tier lower = Current - 1;
             PlayerPrefs.SetInt(CapKey, (int)lower); // start there next launch too

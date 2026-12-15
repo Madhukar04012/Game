@@ -21,6 +21,12 @@ public class AutoTest : MonoBehaviour
     IEnumerator Start()
     {
         Directory.CreateDirectory(outDir);
+        gameObject.AddComponent<FrameProbe>();
+        TierManager.Pinned = true; // test load must not lower the player's saved quality
+        { var a0 = System.Environment.GetCommandLineArgs();
+          if (System.Array.IndexOf(a0, "-nodaynight") >= 0) World.I.DayNight.enabled = false;
+          if (System.Array.IndexOf(a0, "-noweather") >= 0) World.I.Weather.enabled = false;
+          if (System.Array.IndexOf(a0, "-nopost") >= 0) FindAnyObjectByType<UnityEngine.Rendering.Volume>().enabled = false; }
         var w = World.I;
         var oldScheme = GameSettings.Scheme; int oldCar = GameSettings.Car; // restored at the end
         GameSettings.Scheme = ControlScheme.Pro; // so the test controls gas itself
@@ -33,7 +39,9 @@ public class AutoTest : MonoBehaviour
         var ui = FindAnyObjectByType<GameUI>();
         ui.enabled = false; // test drives the car instead of touch / keyboard
 
-        int carCount = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-allcars") >= 0 ? w.specs.Length : 3;
+        var args = System.Environment.GetCommandLineArgs();
+        if (System.Array.IndexOf(args, "-raceonly") >= 0) goto race; // quick run: only the AI race
+        int carCount = System.Array.IndexOf(args, "-allcars") >= 0 ? w.specs.Length : 3;
         for (int c = 0; c < carCount; c++)
         {
             w.SpawnCar(c);
@@ -95,9 +103,10 @@ public class AutoTest : MonoBehaviour
                     Drive(w.Car, 0f, 0.5f, false);
                     yield return null;
                     frames++; time += Time.unscaledDeltaTime; worst = Mathf.Max(worst, Time.unscaledDeltaTime);
+                    if (Time.unscaledDeltaTime > 0.1f) Log($"  slow frame {Time.unscaledDeltaTime * 1000f:0} ms at {pos} ({Time.unscaledTime - t0:0.0} s after teleport), tiles {w.Streamer.LoadedCount}");
                     maxTiles = Mathf.Max(maxTiles, w.Streamer.LoadedCount);
                 }
-                if (shot != null) { ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"{tier}_{shot}.png")); yield return null; }
+                if (shot != null) { ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"{tier}_{shot}.png")); yield return null; yield return null; } // keep PNG saving out of the timing
             }
             Log($"{tier} tour: {stops.Count} stops, avg {frames / time:0} FPS, worst frame {worst * 1000f:0} ms, max tiles {maxTiles}");
         }
@@ -117,6 +126,29 @@ public class AutoTest : MonoBehaviour
         w.Weather.Force(Weather.Kind.Clear, true);
         tiers.SetManual(null);
         yield return null;
+
+    race:
+        // AI race: the player car is driven by the same AI through the sprint against 3 rivals
+        {
+            var race = w.Race; var p = race.path;
+            Vector3 d0 = p[1] - p[0];
+            w.Car.SetRespawn(p[0], Quaternion.LookRotation(new Vector3(d0.x, 0f, d0.z)));
+            w.Car.Respawn();
+            yield return new WaitForSeconds(0.5f);
+            var me = w.Car.gameObject.AddComponent<AIDriver>();
+            me.car = w.Car; me.path = p;
+            int r0 = CarController.TotalRespawns, mine0 = w.Car.Respawns;
+            float t0 = Time.time; bool shot = false;
+            while (Time.time - t0 < 200f && race.LastPlace == 0)
+            {
+                if (!shot && Time.time - t0 > 25f) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "race.png")); }
+                yield return null;
+            }
+            int mine = w.Car.Respawns - mine0;
+            Log(race.LastPlace == 0 ? $"AI race: did not finish in 200 s (path index {me.Index}/{p.Count})"
+                : $"AI race: finished {race.LastPlace} of {RaceManager.Rivals + 1} in {race.LastTime:0.0} s; player respawns {mine}, rival respawns {CarController.TotalRespawns - r0 - mine}");
+            Destroy(me);
+        }
 
         GameSettings.Scheme = oldScheme; GameSettings.Car = oldCar;
         File.WriteAllText(Path.Combine(outDir, "report.txt"), log.ToString());
@@ -143,4 +175,23 @@ public class AutoTest : MonoBehaviour
     }
 
     void Log(string s) { log.AppendLine(s); Debug.Log("[AutoTest] " + s); }
+}
+
+// Test-only: times the parts of a frame (physics, scripts, render) and logs the slow ones.
+[DefaultExecutionOrder(-10000)]
+public class FrameProbe : MonoBehaviour
+{
+    float tFixed = -1f, tUpdate, tLate, prevLate;
+    int fixedSteps;
+    void FixedUpdate() { if (tFixed < 0f) tFixed = Time.realtimeSinceStartup; fixedSteps++; }
+    void Update() => tUpdate = Time.realtimeSinceStartup;
+    void LateUpdate()
+    {
+        tLate = Time.realtimeSinceStartup;
+        float start = tFixed >= 0f ? tFixed : tUpdate;
+        float frame = tLate - prevLate;
+        if (prevLate > 0f && frame > 0.1f)
+            Debug.Log($"[probe] t={tLate:0.00} pos {Camera.main.transform.position} frame {frame * 1000f:0} ms: before physics (render/vsync of last frame) {(start - prevLate) * 1000f:0}, physics {fixedSteps} steps {(tFixed >= 0f ? (tUpdate - tFixed) * 1000f : 0f):0}, Update->LateUpdate {(tLate - tUpdate) * 1000f:0}");
+        prevLate = tLate; tFixed = -1f; fixedSteps = 0;
+    }
 }

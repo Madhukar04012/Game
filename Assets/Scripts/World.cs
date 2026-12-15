@@ -50,6 +50,7 @@ public class World : MonoBehaviour
         var gateIdx = new List<int>();
         for (int i = 2; i < path.Count - 3; i += 12) gateIdx.Add(i);
         gateIdx.Add(path.Count - 2);
+        race.path = path;
         race.checkpoints = new Checkpoint[gateIdx.Count];
         race.gateRenderers = new Renderer[gateIdx.Count][];
         for (int g = 0; g < gateIdx.Count; g++)
@@ -125,6 +126,7 @@ public class World : MonoBehaviour
     public CarController Car { get; private set; }
     public System.Action<CarController> CarChanged;
     RaceManager race;
+    public RaceManager Race => race;
     ChaseCamera chase;
 
     // Swap to another car where the current one stands (or at the spawn on first call).
@@ -149,6 +151,14 @@ public class World : MonoBehaviour
         race.car = Car;
         chase.car = Car;
         CarChanged?.Invoke(Car);
+    }
+
+    public CarController SpawnRival(CarSpec s, Vector3 pos, Quaternion rot)
+    {
+        var c = BuildCar(s, pos, rot);
+        c.assists = true;
+        c.SetRespawn(pos, rot);
+        return c;
     }
 
     CarController BuildCar(CarSpec s, Vector3 pos, Quaternion rot)
@@ -220,11 +230,18 @@ public class World : MonoBehaviour
         return car;
     }
 
+    static void DropCollider(GameObject o)
+    {
+        var c = o.GetComponent<Collider>();
+        c.enabled = false;
+        Destroy(c);
+    }
+
     void AddBlob(GameObject go, float wid, float len)
     {
         var blob = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         blob.name = "BlobShadow";
-        DestroyImmediate(blob.GetComponent<Collider>());
+        DropCollider(blob); // rivals are built inside a trigger callback, where DestroyImmediate is refused
         blob.transform.SetParent(go.transform, false); // destroyed with the car
         blob.transform.localScale = new Vector3(wid + 0.3f, 0.005f, len + 0.3f);
         var br = blob.GetComponent<Renderer>();
@@ -259,7 +276,7 @@ public class World : MonoBehaviour
     GameObject Part(GameObject parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Color c)
     {
         var o = GameObject.CreatePrimitive(type);
-        DestroyImmediate(o.GetComponent<Collider>());
+        DropCollider(o);
         o.layer = parent.layer;
         o.transform.SetParent(parent.transform, false);
         o.transform.localPosition = localPos;

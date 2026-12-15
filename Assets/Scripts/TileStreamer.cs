@@ -66,7 +66,13 @@ public class TileStreamer : MonoBehaviour
         foreach (var t in drop) { Unload(loaded[t]); loaded.Remove(t); }
         // Build at most one missing tile per frame, nearest first
         foreach (var t in wanted)
-            if (!loaded.ContainsKey(t)) { loaded[t] = BuildTile(t); break; }
+            if (!loaded.ContainsKey(t))
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                loaded[t] = BuildTile(t);
+                if (sw.ElapsedMilliseconds > 30) Debug.Log($"[tile] {t} took {sw.ElapsedMilliseconds} ms");
+                break;
+            }
     }
 
     void CollectWanted()
