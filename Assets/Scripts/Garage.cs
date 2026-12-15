@@ -29,6 +29,38 @@ public static class Garage
         return true;
     }
 
+    // Paint: 0 = the car's factory colour. Free to change.
+    static readonly Color[] Paints =
+    {
+        default, new(0.8f, 0.08f, 0.08f), new(0.95f, 0.45f, 0.05f), new(0.95f, 0.8f, 0.1f), new(0.1f, 0.55f, 0.2f),
+        new(0.05f, 0.55f, 0.6f), new(0.08f, 0.2f, 0.7f), new(0.4f, 0.12f, 0.6f), new(0.92f, 0.92f, 0.92f), new(0.05f, 0.05f, 0.06f),
+    };
+    public static int PaintOf(CarSpec s) => Mathf.Clamp(PlayerPrefs.GetInt("paint_" + s.name, 0), 0, Paints.Length - 1);
+    public static string PaintLabel(CarSpec s) => PaintOf(s) == 0 ? "Factory" : $"Colour {PaintOf(s)}/{Paints.Length - 1}";
+    public static void NextPaint(CarSpec s, int d) =>
+        PlayerPrefs.SetInt("paint_" + s.name, (PaintOf(s) + d + Paints.Length) % Paints.Length);
+
+    public static void ApplyPaint(GameObject car, CarSpec s) { if (PaintOf(s) > 0) Repaint(car, Paints[PaintOf(s)]); }
+
+    // Returns how many paint slots changed. Instances the material, so AI cars of the same model keep theirs.
+    public static int Repaint(GameObject car, Color c)
+    {
+        int n = 0;
+        foreach (var r in car.GetComponentsInChildren<Renderer>(true))
+        {
+            var mats = r.sharedMaterials;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (!mats[i] || !mats[i].name.EndsWith("_Paint")) continue;
+                mats[i] = new Material(mats[i]) { name = mats[i].name };
+                mats[i].SetColor("_BaseColor", c);
+                n++;
+            }
+            r.sharedMaterials = mats;
+        }
+        return n;
+    }
+
     public static CarSpec Tuned(CarSpec s) =>
         RaceManager.SaveRecords ? Tune(s, Level(s, 0), Level(s, 1), Level(s, 2)) : s; // autotest measures stock cars
 

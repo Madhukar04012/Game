@@ -92,6 +92,9 @@ public class GameUI : MonoBehaviour
         nitroFill = Place(fill, barBg.GetComponent<RectTransform>(), new Vector2(0, 0.5f), Vector2.zero, new Vector2(320, 18));
         fill.GetComponent<Image>().color = new Color(0.3f, 0.7f, 1f);
 
+        var map = new GameObject("MiniMap", typeof(RectTransform));
+        map.AddComponent<MiniMap>().Build(Place(map, root, new Vector2(0, 1), new Vector2(44, -225), new Vector2(420, 230)));
+
         BuildMenu(root);
         ApplyScheme();
         if (Accelerometer.current != null) InputSystem.EnableDevice(Accelerometer.current);
@@ -225,12 +228,24 @@ public class GameUI : MonoBehaviour
                 refreshGarage();
             };
         }
-        Button(panel, "BACK", new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(300, 110), Pad).onPress = () => ShowGarage(false);
+        var paint = Label(panel, new Vector2(0, 1), new Vector2(100, -230 - info.Length * 150), new Vector2(800, 110), 44, TextAnchor.MiddleLeft);
+        for (int k = 0; k < 2; k++)
+        {
+            int d = k == 0 ? 1 : -1;
+            Button(panel, k == 0 ? ">" : "<", new Vector2(1, 1), new Vector2(-100 - k * 220, -230 - info.Length * 150), new Vector2(200, 110), Pad).onPress = () =>
+            {
+                Garage.NextPaint(World.I.specs[GameSettings.Car], d);
+                World.I.SpawnCar(GameSettings.Car);
+                refreshGarage();
+            };
+        }
+        Button(panel, "BACK", new Vector2(0.5f, 0), new Vector2(0, 25), new Vector2(300, 90), Pad).onPress = () => ShowGarage(false);
 
         refreshGarage = () =>
         {
             var spec = World.I.specs[GameSettings.Car];
             title.text = $"GARAGE   {Garage.Credits} CR\n<size=36>{spec.displayName}   {spec.carClass}</size>";
+            paint.text = $"Paint   {Garage.PaintLabel(spec)}";
             for (int i = 0; i < info.Length; i++)
             {
                 int lvl = Garage.Level(spec, i);

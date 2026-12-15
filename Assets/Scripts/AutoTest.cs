@@ -135,7 +135,9 @@ public class AutoTest : MonoBehaviour
             var t = Garage.Tune(s, 3, 3, 3);
             Garage.Earn(500);
             bool ok = t.driveForce > force * 1.2f && t.rearGrip > s.rearGrip && t.nitroBoost > s.nitroBoost && t.name == s.name && s.driveForce == force && Garage.Credits == credits;
-            Log($"Garage: {(ok ? "ok" : "FAILED")}");
+            int painted = Garage.Repaint(w.Car.gameObject, new Color(0.05f, 0.55f, 0.6f));
+            Log($"Garage: {(ok && painted > 0 ? "ok" : "FAILED")}, paint slots {painted}");
+            yield return new WaitForSeconds(6f); // let the splash screen fade
             ui.ShowMenu(true); yield return null; yield return null;
             ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "menu.png")); yield return null; yield return null;
             ui.ShowGarage(true); yield return null; yield return null;
@@ -179,6 +181,20 @@ public class AutoTest : MonoBehaviour
                 if (!shot && Time.time - t0 > 25f) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "race.png")); }
                 yield return null;
             }
+            var buf = new float[1024]; float peak = 0f;
+            float first = -1f;
+            for (int f = 0; f < 30; f++)
+            {
+                AudioListener.GetOutputData(buf, 0);
+                foreach (float s in buf) peak = Mathf.Max(peak, Mathf.Abs(s));
+                if (f == 0) first = peak;
+                yield return null;
+            }
+            var clipData = new float[2000]; float clipPeak = 0f;
+            w.Car.GetComponent<AudioSource>().clip.GetData(clipData, 0);
+            foreach (float s in clipData) clipPeak = Mathf.Max(clipPeak, Mathf.Abs(s));
+            var src = w.Car.GetComponent<AudioSource>();
+            Log($"Sound: peak {peak:0.00}{(peak < 0.01f || peak > 0.99f ? "  FAILED" : "")} (first read {first:0.00}, clip {clipPeak:0.00}, listener volume {AudioListener.volume:0.0}, focused {Application.isFocused}, playing {src.isPlaying}, volume {src.volume:0.00}, sample {src.timeSamples}, dsp {AudioSettings.dspTime:0.0} s of {Time.realtimeSinceStartup:0.0})");
             int mine = w.Car.Respawns - mine0;
             Log(race.LastPlace == 0 ? $"AI race: did not finish in 200 s (path index {me.Index}/{p.Count}, {race.Status.Replace("\n", " ")})"
                 : $"AI race: finished {race.LastPlace} of {RaceManager.Rivals + 1} in {race.LastTime:0.0} s; player respawns {mine}, rival respawns {CarController.TotalRespawns - r0 - mine}");
