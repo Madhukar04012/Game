@@ -6,6 +6,7 @@ tris = sum(len(p['F']) for p in b.parts); by = {}
 for p in b.parts: by[p['mat']] = by.get(p['mat'], 0)+len(p['F'])
 print('body tris', tris, dict(sorted(by.items(), key=lambda a: -a[1])))
 spin, fix = detail.wheel(lod=lod, **car.WHEEL); w = sum(len(p['F']) for p in spin+fix); print('wheel tris', w, [(p['mat'], len(p['F'])) for p in spin+fix], 'TOTAL', tris+4*w, round(time.time()-t, 1), 's')
+b.parts = detail.fit(detail.slim(b.parts, lod), lod, 4*w); print('in game', sum(len(p['F']) for p in b.parts)+4*w)   # the thinned model the game gets
 views = sys.argv[3].split(',') if len(sys.argv) > 3 and sys.argv[3] else ['front34', 'rear34', 'side', 'rear']; big = len(views) == 1; bl.studio((1600, 900) if big else (960, 540), 64 if big else 40)
 EM = {1: (1, 1, 1, 12), 2: (1, .95, .85, 6), 4: (1, .02, .02, 5), 5: (1, .02, .02, 5), 9: (.3, .7, 1, .6)}
 def M(m, l):

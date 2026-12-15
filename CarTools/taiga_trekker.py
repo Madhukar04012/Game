@@ -90,7 +90,7 @@ def build(b):
         b.recess('lampr', (1, 0, 0), .035, 'gloss', 'gloss'); rx = lambda y, z, o: np.array([b.at(y, z, 'rear')[0]+o, y, z])
         b.add(*tube([rx(y, z, .004) for y, z in ((.704, .784), (.798, .784), (.798, 1.071), (.704, 1.071))], .0085, (6, 5, 4)[q], closed_=True), 'red', 'tail')
         for z0, z1, m, lam in ((.955, 1.050, 'red', 'brake'), (.885, .940, 'amber', 'ind'), (.806, .870, 'white', 'reverse')): b.add(*blade([rx(y, (z0+z1)/2, .010) for y in (.720, .751, .782)], .012, (z1-z0)/2), m, lam)
-    sc = np.array([-2.300, 0, .992]); b.add(*place(lathe([(0, .139), (.150, .139), (.150, .139), (.165, .130), (.300, .130), (.345, .112), (.362, .080), (.362, -.030), (.340, -.045)], (32, 18, 12, 8)[q]), sc, basis((-1, 0, 0))), 'plastic', both=False)
+    sc = np.array([-2.300, 0, .992]); b.add(*place(lathe([(0, .139), (.150, .139), (.150, .139), (.165, .130), (.300, .130), (.345, .112), (.362, .080), (.362, -.030), (.340, -.045)], (48, 18, 12, 8)[q]), sc, basis((-1, 0, 0))), 'plastic', both=False)
     if q < 3:
         b.add(*place(lathe([(.205, .131), (.205, .136), (.205, .136), (.285, .136), (.285, .136), (.285, .131)], (32, 18, 12)[q]), sc, basis((-1, 0, 0))), 'paint', both=False); text(b, 'TREKKER', .050, sc+[-.1395, 0, 0], basis((-1, 0, 0)), 'chrome', .004)
         b.recess('plate', (1, 0, 0), .020, 'plastic', 'plastic'); p = b.at(0, .543, 'rear')+[.014, 0, 0]; R = basis((-1, 0, 0)); b.add(*quad(p, R, .250, .052), 'plate', both=False); text(b, 'APX 703', .062, p+R[2]*.002, R, 'ink', .001)

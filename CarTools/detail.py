@@ -143,15 +143,16 @@ def thin(p, n):
 
 def slim(parts, lod):
     """Thin out what is barely seen (arch liners, roof lining, seats) by edge collapse, keeping the original normals."""
-    R = [dict(under=.35, cloth=.22, leather=.60, plastic=.85), dict(under=.30, cloth=.30, leather=.55, accent=.5, metal=.6, plastic=.5), dict(under=.18, metal=.5), dict(under=.12), dict(under=.5, plastic=.45)][lod]
+    R = [dict(under=.35, cloth=.22, leather=.60, tan=.60, flame=.60), dict(under=.30, cloth=.30, leather=.55, tan=.55, flame=.55, accent=.5, metal=.6, plastic=.5), dict(under=.18, metal=.5), dict(under=.12), dict(under=.5, plastic=.45)][lod]
     for p in parts:
         if p['mat'] in R and len(p['F']) >= 40: thin(p, int(len(p['F'])*R[p['mat']]))
     return parts
 
-CAP = (73500, 34300, 14700, 3900, 780)                       # whole-car triangle budget at each level, wheels included
+CAP = (74500, 34300, 14700, 3900, 780)                       # whole-car triangle budget at each level, wheels included
 def fit(parts, lod, wheels):
     """Hold the budget: thin the least noticed large parts until the car fits."""
-    soft = {'cloth': 3, 'leather': 3, 'carbon': 1, 'plastic': 1, 'metal': 2, 'steel': 2, 'rimlip': 1} if lod < 4 else {'plastic': 1, 'gloss': 1, 'paint': 1, 'under': 3, 'carbon': 1}
+    soft = {'cloth': 3, 'leather': 3, 'tan': 3, 'flame': 3, 'carbon': 1, 'plastic': 1, 'metal': 2, 'steel': 2, 'rimlip': 1} if lod < 4 else {'plastic': 1, 'gloss': 1, 'paint': 1, 'under': 3, 'carbon': 1}
+    if lod < 1: soft.update(plastic=.5, tan=2, flame=2)        # arches, mirrors and the spare cover turn angular; seats show through the glass
     if lod < 2: del soft['carbon']                             # fins and wings show broken shading when thinned
     for _ in range(4):
         over = sum(len(p['F']) for p in parts)+wheels-CAP[lod]
