@@ -98,7 +98,9 @@ public class RaceManager : MonoBehaviour
                 bool record = SaveBest("bestSprint2", raceTime, true);
                 if (record) bestTime = raceTime;
                 int place = finishedRivals + 1;
-                Show($"FINISH {Ordinal(place)}  {Fmt(raceTime)}" + (record ? "\nNEW BEST!" : ""));
+                int prize = new[] { 3000, 2000, 1200, 600 }[Mathf.Min(place, 4) - 1];
+                Garage.Earn(prize);
+                Show($"FINISH {Ordinal(place)}  {Fmt(raceTime)}   +{prize} CR" + (record ? "\nNEW BEST!" : ""));
                 LastPlace = place; LastTime = raceTime;
                 mode = Mode.Free;
                 Invoke(nameof(ClearRivals), 4f);
@@ -127,7 +129,9 @@ public class RaceManager : MonoBehaviour
         mode = Mode.Free;
         bool record = driftScore > 0f && SaveBest("bestDrift", driftScore);
         if (record) bestDrift = driftScore;
-        Show($"DRIFT SCORE {driftScore:0}" + (record ? "\nNEW BEST!" : ""));
+        int prize = Mathf.Min(2000, (int)(driftScore / 10f));
+        Garage.Earn(prize);
+        Show($"DRIFT SCORE {driftScore:0}   +{prize} CR" + (record ? "\nNEW BEST!" : ""));
     }
 
     void Update()
@@ -191,7 +195,7 @@ public class RaceManager : MonoBehaviour
         CancelInvoke(nameof(ClearRivals));
         playerIdx = AIDriver.Advance(path, 0, car.transform.position);
         var pool = new System.Collections.Generic.List<CarSpec>();
-        foreach (var s in World.I.specs) if (s.carClass == car.spec.carClass && s != car.spec) pool.Add(s);
+        foreach (var s in World.I.specs) if (s.carClass == car.spec.carClass && s.name != car.spec.name) pool.Add(s);
         if (pool.Count == 0) pool.AddRange(World.I.specs);
         float[] lanes = { -4.5f, 4.5f, 0f };
         float[] ahead = { 12f, 12f, 24f };

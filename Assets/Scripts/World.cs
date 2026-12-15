@@ -156,7 +156,7 @@ public class World : MonoBehaviour
             rPos = Car.respawnPos; rRot = Car.respawnRot;
             Destroy(Car.gameObject);
         }
-        Car = BuildCar(specs[index], pos, rot);
+        Car = BuildCar(Garage.Tuned(specs[index]), pos, rot);
         Car.SetRespawn(rPos, rRot);
         Car.assists = GameSettings.Assists;
         race.car = Car;

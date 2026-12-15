@@ -129,6 +129,20 @@ public class AutoTest : MonoBehaviour
         yield return null;
 
     race:
+        // Garage: tuning math, and a look at both menu screens
+        {
+            var s = w.specs[1]; float force = s.driveForce; int credits = Garage.Credits;
+            var t = Garage.Tune(s, 3, 3, 3);
+            Garage.Earn(500);
+            bool ok = t.driveForce > force * 1.2f && t.rearGrip > s.rearGrip && t.nitroBoost > s.nitroBoost && t.name == s.name && s.driveForce == force && Garage.Credits == credits;
+            Log($"Garage: {(ok ? "ok" : "FAILED")}");
+            ui.ShowMenu(true); yield return null; yield return null;
+            ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "menu.png")); yield return null; yield return null;
+            ui.ShowGarage(true); yield return null; yield return null;
+            ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "garage.png")); yield return null; yield return null;
+            ui.ShowMenu(false);
+        }
+
         // Skill events: hit the ramp, then the speed trap, at 35 m/s
         {
             Vector3 trap = Level.HighwayPath[Level.TrapIndex - 3], to = Level.HighwayPath[Level.TrapIndex] - trap;

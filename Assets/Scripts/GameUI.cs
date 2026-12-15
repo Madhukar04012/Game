@@ -133,7 +133,7 @@ public class GameUI : MonoBehaviour
         lastNitro = car.NitroActive;
 
         speedText.text = $"{car.SpeedKmh:0} <size=40>km/h</size>";
-        carText.text = $"{car.spec.displayName}  <size=24>{car.spec.carClass}</size>";
+        carText.text = $"{car.spec.displayName}  <size=24>{car.spec.carClass}   {Garage.Credits} CR</size>";
         nitroFill.sizeDelta = new Vector2(320f * car.Nitro, 18f);
         statusText.text = race.Status;
         flashText.text = race.Flash;
@@ -192,8 +192,61 @@ public class GameUI : MonoBehaviour
             i => i == 0 ? tiers.Auto : !tiers.Auto && (int)tiers.Current == i - 1, i => tiers.SetManual(i == 0 ? null : (Tier)(i - 1)));
         Row(panel, -710, "Vibration", new[] { "On", "Off" }, i => GameSettings.Haptics == (i == 0), i => GameSettings.Haptics = i == 0);
 
-        Button(panel, "DRIVE", new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(300, 90), new Color(0.2f, 0.9f, 0.3f, 0.5f)).onPress = () => ShowMenu(false);
+        Button(panel, "DRIVE", new Vector2(1, 0), new Vector2(-40, 40), new Vector2(300, 110), new Color(0.2f, 0.9f, 0.3f, 0.5f)).onPress = () => ShowMenu(false);
+        Button(panel, "GARAGE", new Vector2(1, 0), new Vector2(-360, 40), new Vector2(300, 110), new Color(0.2f, 0.6f, 1f, 0.5f)).onPress = () => ShowGarage(true);
+        BuildGarage(panel);
         menu.SetActive(false);
+    }
+
+    // ---- garage (covers the pause menu) ----
+
+    GameObject garage;
+    System.Action refreshGarage;
+
+    void BuildGarage(RectTransform menuPanel)
+    {
+        garage = new GameObject("Garage", typeof(RectTransform), typeof(Image));
+        var panel = Place(garage, menuPanel, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500, 860));
+        garage.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.1f, 1f);
+        var title = Label(panel, new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(1400, 130), 56, TextAnchor.UpperCenter);
+
+        var info = new Text[Garage.Parts.Length];
+        var buy = new HoldButton[Garage.Parts.Length];
+        for (int i = 0; i < Garage.Parts.Length; i++)
+        {
+            int part = i;
+            info[i] = Label(panel, new Vector2(0, 1), new Vector2(100, -230 - i * 150), new Vector2(800, 110), 44, TextAnchor.MiddleLeft);
+            buy[i] = Button(panel, "", new Vector2(1, 1), new Vector2(-100, -230 - i * 150), new Vector2(420, 110), Pad);
+            buy[i].onPress = () =>
+            {
+                if (!Garage.Buy(World.I.specs[GameSettings.Car], part)) return;
+                World.I.SpawnCar(GameSettings.Car); // rebuild with the new part
+                Haptics.Buzz(40);
+                refreshGarage();
+            };
+        }
+        Button(panel, "BACK", new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(300, 110), Pad).onPress = () => ShowGarage(false);
+
+        refreshGarage = () =>
+        {
+            var spec = World.I.specs[GameSettings.Car];
+            title.text = $"GARAGE   {Garage.Credits} CR\n<size=36>{spec.displayName}   {spec.carClass}</size>";
+            for (int i = 0; i < info.Length; i++)
+            {
+                int lvl = Garage.Level(spec, i);
+                bool max = lvl >= Garage.MaxLevel;
+                info[i].text = $"{Garage.Parts[i]}   level {lvl}/{Garage.MaxLevel}";
+                buy[i].GetComponentInChildren<Text>().text = max ? "MAX" : $"UPGRADE  {Garage.Cost(lvl)} CR";
+                buy[i].SetColor(!max && Garage.Credits >= Garage.Cost(lvl) ? new Color(0.2f, 0.9f, 0.3f, 0.5f) : Pad);
+            }
+        };
+        garage.SetActive(false);
+    }
+
+    public void ShowGarage(bool show)
+    {
+        garage.SetActive(show);
+        if (show) refreshGarage();
     }
 
     void Row(RectTransform panel, float y, string title, string[] options, System.Func<int, bool> isSelected, System.Action<int> choose)
@@ -218,8 +271,9 @@ public class GameUI : MonoBehaviour
             btn.SetColor(selected() ? new Color(1f, 0.75f, 0.1f, 0.6f) : Pad);
     }
 
-    void ShowMenu(bool show)
+    public void ShowMenu(bool show)
     {
+        garage.SetActive(false);
         menu.SetActive(show);
         Time.timeScale = show ? 0f : 1f;
         if (show) RefreshMenu();

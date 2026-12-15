@@ -60,6 +60,8 @@ public class SkillEvents : MonoBehaviour
         int n = 0;
         foreach (float s in stars) if (value >= s) n++;
         bool record = RaceManager.SaveBest(key, value);
-        race.Show($"{title}  {value:0} {unit}   {n}/3 STARS" + (record ? "\nNEW BEST!" : ""));
+        int prize = record ? n * 300 : 0; // only for a new best, so it can't be farmed
+        Garage.Earn(prize);
+        race.Show($"{title}  {value:0} {unit}   {n}/3 STARS" + (record ? $"\nNEW BEST!  +{prize} CR" : ""));
     }
 }
