@@ -10,6 +10,9 @@ Shader "ApexCoast/Ground"
         [HideInInspector] _Splat1 ("Forest floor", 2D) = "grey" {}
         [HideInInspector] _Splat2 ("Sand", 2D) = "grey" {}
         [HideInInspector] _Splat3 ("Rock", 2D) = "grey" {}
+        [HideInInspector] _Normal0 ("Grass bumps", 2D) = "bump" {}
+        [HideInInspector] _Normal1 ("Forest floor bumps", 2D) = "bump" {}
+        [HideInInspector] _Normal2 ("Sand bumps", 2D) = "bump" {}
         [HideInInspector] _Normal3 ("Rock bumps", 2D) = "bump" {}
         _ColorMap ("Painted colours", 2D) = "white" {}
         _Mean0 ("Mean 0", Color) = (0.5,0.5,0.5,1)
@@ -23,6 +26,7 @@ Shader "ApexCoast/Ground"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "ApexWeather.hlsl"
         CBUFFER_START(UnityPerMaterial)
         float4 _Mean0, _Mean1, _Mean2, _Mean3;
         CBUFFER_END
@@ -57,9 +61,9 @@ Shader "ApexCoast/Ground"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
-            #pragma multi_compile_fragment _ APEX_PLAIN
+            #pragma multi_compile_fragment _ APEX_PLAIN APEX_FINE
             TEXTURE2D(_Control); SAMPLER(sampler_Control); TEXTURE2D(_ColorMap); SAMPLER(sampler_ColorMap);
-            TEXTURE2D(_Splat0); SAMPLER(sampler_Splat0); TEXTURE2D(_Splat1); TEXTURE2D(_Splat2); TEXTURE2D(_Splat3); TEXTURE2D(_Normal3);
+            TEXTURE2D(_Splat0); SAMPLER(sampler_Splat0); TEXTURE2D(_Splat1); TEXTURE2D(_Splat2); TEXTURE2D(_Splat3); TEXTURE2D(_Normal0); TEXTURE2D(_Normal1); TEXTURE2D(_Normal2); TEXTURE2D(_Normal3);
             struct V { float4 pos : SV_POSITION; float3 w : TEXCOORD0; float3 n : TEXCOORD1; float3 uvf : TEXCOORD2; };
             V vert(A i)
             {
@@ -74,9 +78,11 @@ Shader "ApexCoast/Ground"
                 n = SAMPLE_TEXTURE2D(_TerrainNormalmapTexture, sampler_TerrainNormalmapTexture, (i.uvf.xy / _TerrainHeightmapRecipSize.zw + 0.5) * _TerrainHeightmapRecipSize.xy).rgb * 2 - 1;
                 #endif
                 n = normalize(n);
-                half4 paint = SAMPLE_TEXTURE2D(_ColorMap, sampler_ColorMap, i.uvf.xy); half4 w = SAMPLE_TEXTURE2D(_Control, sampler_Control, i.uvf.xy);
-                float far = length(GetCameraPositionWS() - i.w);
-                half3 col = paint.rgb;
+                float3 toCam = GetCameraPositionWS() - i.w; float far = length(toCam); float3 up = n, view = toCam / far;
+                // The painted maps have one dot per 4.5 m: shifting them by fine noise gives ragged, natural borders instead of soft blurs
+                half2 wob = half2(SAMPLE_TEXTURE2D(_ApexNoise, sampler_ApexNoise, p / 23).r, SAMPLE_TEXTURE2D(_ApexNoise, sampler_ApexNoise, p / 19 + 0.37).r); float2 uv = i.uvf.xy + (wob - 0.5) * (5.0 / 4608);
+                half4 paint = SAMPLE_TEXTURE2D(_ColorMap, sampler_ColorMap, uv); half4 w = SAMPLE_TEXTURE2D(_Control, sampler_Control, uv);
+                half3 col = paint.rgb; half snow = w.b * smoothstep(0.5, 0.7, paint.r) * smoothstep(-0.02, 0.05, paint.b - paint.r); float pool = 0, shine = 0;
 
                 // Cliffs: rock texture projected from the side that faces us, at two sizes so big walls keep their structure
                 float2 side = abs(n.x) > abs(n.z) ? i.w.zy : i.w.xy; float steep = smoothstep(0.85, 0.65, n.y);
@@ -86,14 +92,33 @@ Shader "ApexCoast/Ground"
                 half3 g = TEX(_Splat0, p / 5) / _Mean0.rgb, f = TEX(_Splat1, p / 6) / _Mean1.rgb, s = TEX(_Splat2, p / 6) / _Mean2.rgb, r = TEX(_Splat3, ruv / 15) / _Mean3.rgb;
                 // Sharper borders: the brighter (higher) texture wins where two meet
                 half4 high = half4(g.g, f.g, s.g, r.g) * 0.45 + w * 2; half top = max(max(high.x, high.y), max(high.z, high.w)) - 0.35;
-                half4 k = max(high - top, 0) * step(0.01, w); k /= max(k.x + k.y + k.z + k.w, 0.001);
-                half3 detail = g * k.x + f * k.y + s * k.z + r * k.w; detail = lerp(detail.ggg, detail, 0.6);
-                col *= lerp(1, detail, 0.85 * saturate(1.15 - far / 260));
-                float3 bump = UnpackNormal(SAMPLE_TEXTURE2D(_Normal3, sampler_Splat0, ruv / 15)); float by = w.a * saturate(1.3 - far / 300);
+                half4 k = max(high - top, 0) * step(0.01, w); k /= max(k.x + k.y + k.z + k.w, 0.001); half loose = k.z * (1 - snow);
+                float close = saturate(1.25 - far / 34); // second, finer layer right around the car
+                #ifdef APEX_FINE
+                if (close > 0) g *= lerp(1, (TEX(_Splat0, p / 1.7 + 0.31) / _Mean0.rgb).g, close * 0.6), f *= lerp(1, (TEX(_Splat1, p / 1.9 + 0.17) / _Mean1.rgb).g, close * 0.6), s *= lerp(1, (TEX(_Splat2, p / 1.6 + 0.53) / _Mean2.rgb).g, close * 0.6), r *= lerp(1, (TEX(_Splat3, ruv / 3.1) / _Mean3.rgb).g, close * 0.7);
+                #endif
+                half3 detail = g * k.x + f * k.y + s * k.z * (1 - 0.75 * snow) + 0.75 * snow * k.z + r * k.w; detail = lerp(detail.ggg, detail, 0.6);
+                col *= lerp(1, detail, 0.9 * saturate(1.15 - far / 260));
                 float3 tx = steep > 0.5 ? (abs(n.x) > abs(n.z) ? float3(0, 0, 1) : float3(1, 0, 0)) : float3(1, 0, 0), ty = steep > 0.5 ? float3(0, 1, 0) : float3(0, 0, 1);
-                n = normalize(n + (tx * bump.x + ty * bump.y) * by * 1.1);
+                float2 bump = UnpackNormal(SAMPLE_TEXTURE2D(_Normal3, sampler_Splat0, ruv / 15)).xy * (w.a * saturate(1.3 - far / 300) * 1.1);
+                #ifdef APEX_FINE
+                float nearby = saturate(1.2 - far / 70);
+                if (nearby > 0) bump += (UnpackNormal(SAMPLE_TEXTURE2D(_Normal0, sampler_Splat0, p / 5)).xy * k.x + UnpackNormal(SAMPLE_TEXTURE2D(_Normal1, sampler_Splat0, p / 6)).xy * k.y + UnpackNormal(SAMPLE_TEXTURE2D(_Normal2, sampler_Splat0, p / 6)).xy * k.z) * nearby * 0.8;
+                #endif
+                // Wind ripples in sand and on snow
+                float phase = dot(p, float2(5.2, 3.1)) + wob.x * 26 + wob.y * 14; bump += float2(0.86, 0.51) * cos(phase) * (loose * 0.2 + snow * 0.08) * smoothstep(0.35, 0.6, wob.y) * saturate(1.2 - far / 45) * (1 - steep);
+                n = normalize(n + tx * bump.x + ty * bump.y);
+
+                // Rain soaks the ground; hollows fill up. Sand by the sea is always wet.
+                float tide = loose * smoothstep(1.1, 0.3, i.w.y + 1.5 + wob.x * 0.6) * step(-2.5, i.w.y), wet = max(_ApexWet * (1 - snow), tide);
+                pool = ApexPuddle(p) * smoothstep(0.965, 0.992, up.y) * (k.x * 0.8 + k.y + loose * 0.5) * _ApexWet * (1 - snow);
+                col *= lerp(1, 0.58, wet * (1 - 0.5 * k.x)); col = lerp(col, col * 0.55, pool); n = normalize(lerp(n, up, pool));
+                #ifdef APEX_FINE
+                if (pool > 0.01) { float2 q = ApexRings(p) * saturate(1.3 - far / 22) * pool; n = normalize(n + float3(q.x, 0, q.y) * 0.35); }
+                #endif
+                shine = saturate(wet * (0.18 + 0.3 * k.w + 0.35 * tide) + pool);
                 #else
-                col *= lerp(1, (TEX(_Splat0, p / 5) / _Mean0.rgb).ggg, 0.7 * (1 - w.a) * saturate(1.1 - far / 120));
+                col *= lerp(1, (TEX(_Splat0, p / 5) / _Mean0.rgb).ggg, 0.7 * (1 - w.a) * saturate(1.1 - far / 120)) * (1 - 0.3 * _ApexWet * (1 - snow));
                 #endif
                 col *= lerp(1, rBig.ggg, 0.8 * w.a);                                     // rock walls, near and far
                 col *= lerp(1, 0.86 + 0.28 * TEX(_Splat1, p / 210).g / _Mean1.g * 0.5, 0.9); // slow patches, so fields are never one flat colour
@@ -104,7 +129,16 @@ Shader "ApexCoast/Ground"
                 uint count = GetAdditionalLightsCount();
                 for (uint a = 0u; a < count; a++) { Light l = GetAdditionalLight(a, i.w); light += l.color * l.distanceAttenuation * l.shadowAttenuation * saturate(dot(n, l.direction)); }
                 #endif
-                return half4(MixFog(col * light, i.uvf.z), 1);
+                half3 c = col * light;
+                #ifndef APEX_PLAIN
+                if (shine > 0.01)
+                {
+                    float power = exp2(3 + 7 * shine), fresnel = 0.03 + 0.97 * pow(1 - saturate(dot(n, view)), 5);
+                    c += sun.color * sun.shadowAttenuation * pow(saturate(dot(n, normalize(view + sun.direction))), power) * (power + 8) * 0.008 * shine;
+                    c += GlossyEnvironmentReflection(reflect(-view, n), 1 - shine * 0.95, 1) * fresnel * shine * paint.a;
+                }
+                #endif
+                return half4(MixFog(c, i.uvf.z), 1);
             }
             ENDHLSL
         }

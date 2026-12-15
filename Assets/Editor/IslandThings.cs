@@ -134,23 +134,32 @@ public static partial class IslandBaker
 
         const int D = 2048; data.SetDetailResolution(D, 32); data.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
         DetailPrototype Cover(int i, float w0, float w1, float t0, float t1) => new() { prototype = prefabs[kinds + i], usePrototypeMesh = true, useInstancing = true, renderMode = DetailRenderMode.VertexLit, minWidth = w0, maxWidth = w1, minHeight = t0, maxHeight = t1, noiseSpread = 0.2f, alignToGround = 0.6f, positionJitter = 1f, healthyColor = Color.white, dryColor = Color.white, useDensityScaling = true };
-        data.detailPrototypes = new[] { Cover(0, 0.8f, 1.5f, 0.45f, 1.2f), Cover(1, 0.9f, 1.7f, 0.8f, 1.5f), Cover(2, 0.8f, 1.3f, 0.8f, 1.4f), Cover(3, 0.9f, 1.8f, 0.8f, 1.5f) };
-        var cover = new[] { new int[D, D], new int[D, D], new int[D, D], new int[D, D] };
+        data.detailPrototypes = new[] { Cover(0, 0.8f, 1.5f, 0.45f, 1.2f), Cover(1, 0.9f, 1.7f, 0.8f, 1.5f), Cover(2, 0.8f, 1.3f, 0.8f, 1.4f), Cover(3, 0.9f, 1.8f, 0.8f, 1.5f), Cover(4, 0.6f, 1.7f, 0.6f, 1.7f), Cover(5, 0.8f, 1.2f, 0.5f, 0.95f) };
+        var cover = new int[6][,]; for (int i = 0; i < 6; i++) cover[i] = new int[D, D];
         Parallel.For(0, D, j =>
         {
             for (int i = 0; i < D; i++)
             {
                 float x = Island.Origin.x + (i + 0.5f) / D * Island.Size, z = oz + (j + 0.5f) / D * Island.Size, far = RoadAt(x, z);
-                if (far < 2.3f || NzMap.Shore(x, z) < 7f || InTown(x, z)) continue;
-                var l = LookAt(x, z); if (l.rock > 0.5f || l.sand > 0.5f || l.snow > 0.2f || l.slope > 0.9f) continue;
+                if (far < 1.2f || NzMap.Shore(x, z) < 1.5f || InTown(x, z)) continue;
+                var l = LookAt(x, z); float chance = Hash(i + part * D, j), clump = NzMap.Fbm(x + 41f, z, 14f, 2);
+                // Loose stones: road edges, lake shores, river beds, the foot of cliffs. Dune grass behind the beaches.
+                if (l.snow < 0.3f && l.slope < 1.1f && (far < 4.5f ? chance < 0.45f : l.rock > 0.35f ? clump > 0.42f : l.sand > 0.5f && (l.near != 1 ? clump > 0.4f : chance < 0.06f))) cover[4][j, i] = l.rock > 0.35f || l.near != 1 && l.sand > 0.5f ? 2 : 1;
+                if (l.near == 1 && l.sand > 0.2f && l.y > 0.9f && l.shore > 9f && clump > 0.47f && far > 2.3f) cover[1][j, i] = 4;
+                if (far < 2.3f || l.shore < 7f) continue;
+                if (l.rock > 0.5f || l.sand > 0.5f || l.snow > 0.2f || l.slope > 0.9f) continue;
                 float k = NzMap.Fbm(x, z, 22f, 2);
                 if (z > 4700f && l.wet < 0.3f && l.tussock > 0.4f && l.y < 90f && NzMap.Fbm(x + 99f, z, 75f, 2) > 0.5f && (l.shore < 60f || far < 34f)) cover[2][j, i] = k > 0.4f ? 4 : 1; // lupins by the lakes and roads of the Mackenzie country
                 if (l.wood > 0.5f) cover[3][j, i] = k > 0.46f ? 2 : 0;
                 else if (l.tussock > 0.45f) cover[1][j, i] = Mathf.RoundToInt(S(0.2f, 0.5f, k) * 5f);
-                else cover[0][j, i] = Mathf.RoundToInt(S(0.25f, 0.5f, k) * (l.farm > 0.6f ? 4f : 8f));
+                else
+                {
+                    cover[0][j, i] = Mathf.RoundToInt(S(0.25f, 0.5f, k) * (l.farm > 0.6f ? 4f : 8f) * (far < 30f ? 1.4f : 1f));
+                    if (clump > 0.54f && (far < 40f || chance < 0.3f)) cover[5][j, i] = 2;
+                }
             }
         });
-        for (int i = 0; i < 4; i++) data.SetDetailLayer(0, 0, i, cover[i]);
+        for (int i = 0; i < 6; i++) data.SetDetailLayer(0, 0, i, cover[i]);
     }
 
     static Color Mean(string id) // average colour of a photo, for the ground shader

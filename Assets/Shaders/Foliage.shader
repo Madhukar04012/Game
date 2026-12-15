@@ -17,25 +17,20 @@ Shader "ApexCoast/Foliage"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "ApexWeather.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
         float4 _BaseMap_ST, _BaseColor; float _Cutoff, _Through, _Vary;
         CBUFFER_END
         struct A { float4 v : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 c : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
-        float3 Sway(float3 w, float amount)
-        {
-            float t = _Time.y;
-            float g = sin(t * 1.3 + w.x * 0.07 + w.z * 0.05) * 0.6 + sin(t * 2.9 + w.x * 0.31 + w.z * 0.27) * 0.3;
-            w.xz += float2(1, 0.6) * g * amount * 0.28;
-            w.y += sin(t * 4.1 + w.x * 1.7 + w.z * 1.3) * amount * 0.035;
-            return w;
-        }
+        #define Sway ApexSway
         ENDHLSL
 
         Pass
         {
             Tags { "LightMode"="UniversalForward" }
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
@@ -65,7 +60,8 @@ Shader "ApexCoast/Foliage"
                 float diff = saturate(d * 0.7 + 0.3);
                 float back = pow(saturate(dot(-view, sun.direction)), 3) * _Through;
                 float3 light = sun.color * sun.shadowAttenuation * (diff + back * 0.9) + SampleSH(n);
-                return half4(MixFog(t.rgb * i.tint * light, i.uvf.z), 1);
+                half gloss = pow(saturate(dot(n, normalize(view + sun.direction))), 24) * _ApexWet * 0.5; // wet leaves: darker, with a shine
+                return half4(MixFog(t.rgb * i.tint * light * (1 - 0.28 * _ApexWet) + sun.color * sun.shadowAttenuation * gloss * 0.35, i.uvf.z), 1);
             }
             ENDHLSL
         }
@@ -74,6 +70,7 @@ Shader "ApexCoast/Foliage"
             Tags { "LightMode"="ShadowCaster" }
             ColorMask 0
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
@@ -100,6 +97,7 @@ Shader "ApexCoast/Foliage"
             Tags { "LightMode"="DepthOnly" }
             ColorMask R
             HLSLPROGRAM
+            #pragma target 3.5
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing

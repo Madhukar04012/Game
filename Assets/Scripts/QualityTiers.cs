@@ -75,7 +75,10 @@ public class TierManager : MonoBehaviour
             land.detailObjectDensity = new[] { 0f, 0.4f, 0.7f, 1f }[i];
             land.shadowCastingMode = t == Tier.High ? ShadowCastingMode.On : ShadowCastingMode.Off;
         }
-        if (t <= Tier.Low) Shader.EnableKeyword("APEX_PLAIN"); else Shader.DisableKeyword("APEX_PLAIN"); // ground: fewer texture reads on cheap phones
+        if (t <= Tier.Low) Shader.EnableKeyword("APEX_PLAIN"); else Shader.DisableKeyword("APEX_PLAIN");
+        if (t == Tier.High) Shader.EnableKeyword("APEX_FINE"); else Shader.DisableKeyword("APEX_FINE"); // bumps on every ground type, rain rings
+        QualitySettings.globalTextureMipmapLimit = t == Tier.Lite ? 1 : 0; // half-size textures: a quarter of the memory
+        // ground: fewer texture reads on cheap phones
         RenderSettings.fogStartDistance = FarClip[i] * 0.08f; // Weather scales these when it is foggy/rainy
         RenderSettings.fogEndDistance = FarClip[i] * 0.95f;
         FogStart = RenderSettings.fogStartDistance;

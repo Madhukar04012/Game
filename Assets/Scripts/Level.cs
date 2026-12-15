@@ -174,7 +174,7 @@ public static class Level
                     float side = s < 2 ? -1f : 1f; bool edge = s == 0 || s == 3;
                     v[i * 4 + s] = pts[k] + right * (side * (width * 0.5f + (edge ? 2.4f : 0f))) + Vector3.up * (edge ? -0.9f : lift);
                     nr[i * 4 + s] = edge ? (up + right * side * 0.4f).normalized : up;
-                    uv[i * 4 + s] = new Vector2(s < 2 ? (edge ? 0.02f : 0f) : (edge ? 0.98f : 1f), along / 18f);
+                    uv[i * 4 + s] = new Vector2(s < 2 ? (edge ? -0.13f : 0f) : (edge ? 1.13f : 1f), along / 18f);
                 }
                 if (i == n - 1) continue;
                 for (int s = 0; s < 3; s++) { int a = i * 4 + s; t.AddRange(new[] { a, a + 4, a + 1, a + 1, a + 4, a + 5 }); }

@@ -351,6 +351,36 @@ public static class FoliageMaker
         return m.Save("GrassClump");
     }
 
+    static Mesh Pebbles() // a handful of small flat-faced stones, 5 x 8 triangles
+    {
+        rng = new System.Random(3); var v = new List<Vector3>(); var uv = new List<Vector2>(); var t = new List<int>();
+        for (int s = 0; s < 5; s++)
+        {
+            Vector3 at = new(R(-0.6f, 0.6f), 0.02f, R(-0.6f, 0.6f)); float r = R(0.07f, 0.2f), turn = R(0f, 6.28f); var ring = new Vector3[4];
+            for (int k = 0; k < 4; k++) { float a = turn + k * 1.571f + R(-0.3f, 0.3f); ring[k] = at + new Vector3(Mathf.Cos(a), R(-0.1f, 0.25f), Mathf.Sin(a)) * r * R(0.8f, 1.25f); }
+            Vector3 top = at + new Vector3(R(-0.3f, 0.3f), R(0.5f, 0.75f), R(-0.3f, 0.3f)) * r, low = at - Vector3.up * r * 0.5f;
+            for (int k = 0; k < 4; k++)
+                foreach (var f in new[] { new[] { ring[(k + 1) % 4], ring[k], top }, new[] { ring[k], ring[(k + 1) % 4], low } })
+                    foreach (var p in f) { t.Add(v.Count); v.Add(p); uv.Add(new Vector2(p.x + p.y, p.z + p.y) * 0.8f); }
+        }
+        var m = new Mesh { name = "Pebbles" }; m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateTangents(); m.RecalculateBounds();
+        AssetDatabase.DeleteAsset(Dir + "Pebbles.asset"); AssetDatabase.CreateAsset(m, Dir + "Pebbles.asset"); return m;
+    }
+
+    static Texture2D Daisies() // white, yellow and a few blue flowers on thin stalks between short grass
+    {
+        Color green = new(0.3f, 0.43f, 0.16f); var c = new Canvas(512, green);
+        for (int i = 0; i < 55; i++) { float x = R(0.04f, 0.96f); c.Blade(new Vector2(x, 0f), new Vector2(x + R(-0.1f, 0.1f), R(0.2f, 0.5f)), Vector2.zero, R(0.006f, 0.011f), Vary(green)); }
+        for (int i = 0; i < 15; i++)
+        {
+            float x = R(0.08f, 0.92f), h = R(0.45f, 0.9f); var at = new Vector2(x + R(-0.05f, 0.05f), h); int kind = rng.Next(6); Color petal = kind < 3 ? new Color(0.95f, 0.95f, 0.92f) : kind < 5 ? new Color(0.96f, 0.8f, 0.16f) : new Color(0.45f, 0.5f, 0.9f);
+            c.Blade(new Vector2(x, 0f), at, Vector2.zero, 0.005f, green);
+            for (int k = 0; k < 11; k++) { float a = k * 0.571f; c.Blade(at, at + new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.7f) * 0.036f, Vector2.zero, 0.009f, petal * R(0.9f, 1.05f)); }
+            c.Blade(at - Vector2.right * 0.009f, at + Vector2.right * 0.009f, Vector2.zero, 0.011f, new Color(0.8f, 0.55f, 0.1f));
+        }
+        return c.Save("Daisies.png");
+    }
+
     static Mesh Rock()
     {
         var src = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
@@ -398,7 +428,7 @@ public static class FoliageMaker
         return p;
     }
 
-    public const int Trees = 9; // then four kinds of ground cover
+    public const int Trees = 9; // then six kinds of ground cover
     // Order matters: IslandBaker refers to plants by index.
     public static GameObject[] MakeAll()
     {
@@ -414,6 +444,10 @@ public static class FoliageMaker
         rock.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "Rock030_1K-JPG_Color.jpg"));
         rock.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Tex + "Rock030_1K-JPG_NormalGL.jpg"));
         rock.EnableKeyword("_NORMALMAP"); rock.SetFloat("_Smoothness", 0.1f); rock.enableInstancing = true; EditorUtility.SetDirty(rock);
+
+        string pp = Dir + "PebbleMat.mat"; var pebble = AssetDatabase.LoadAssetAtPath<Material>(pp);
+        if (!pebble) { pebble = new Material(rock); AssetDatabase.CreateAsset(pebble, pp); }
+        pebble.CopyPropertiesFromMaterial(rock); pebble.SetColor("_BaseColor", new Color(1.6f, 1.55f, 1.45f)); EditorUtility.SetDirty(pebble);
 
         float[] h3 = { 0.22f, 0.09f, 0.012f };
         Material native = Mat("NativeLeaf", leafT, new Color(0.62f, 0.74f, 0.58f), 0.5f, 0.55f), red = Mat("PohutukawaLeaf", Flowers("Leaves.png"), new Color(1.05f, 0.6f, 0.6f), 0.5f, 0.3f), gold = Mat("PoplarLeaf", leafT, new Color(1.7f, 1.25f, 0.45f), 0.9f, 0.3f);
@@ -437,7 +471,7 @@ public static class FoliageMaker
             Prefab("Pohutukawa", round, new[] { barkM, red }, h3, 0.4f),
             Prefab("Poplar", tall, new[] { barkM, gold }, h3, 0.4f),
             Prefab("CabbageTree", new[] { Cabbage(0), Cabbage(1), Cabbage(2) }, new[] { palmBark, sword }, h3, 0.25f),
-            Cover("GrassClump", tuft, grass), Cover("Tussock", tuft, tussock), Cover("Lupin", tuft, lupin), Cover("Fern", Fern(), fern),
+            Cover("GrassClump", tuft, grass), Cover("Tussock", tuft, tussock), Cover("Lupin", tuft, lupin), Cover("Fern", Fern(), fern), Cover("Pebbles", Pebbles(), pebble), Cover("Daisies", tuft, Mat("DaisyMat", Daisies(), Color.white, 0.5f, 0.1f, 0.35f)),
         };
     }
 }

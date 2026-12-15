@@ -203,6 +203,7 @@ public class World : MonoBehaviour
         go.AddComponent<Rigidbody>();
         var car = go.AddComponent<CarController>();
         car.Init(s);
+        go.AddComponent<CarFx>().car = car;
 
         float len0 = s.frontAxle - s.rearAxle + 1.4f, wid0 = s.halfTrack * 2f + 0.2f, mid0 = (s.frontAxle + s.rearAxle) * 0.5f;
         if (s.model)

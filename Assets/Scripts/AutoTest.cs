@@ -37,6 +37,7 @@ public class AutoTest : MonoBehaviour
         pad.transform.position = new Vector3(9000f, -0.48f, 2000f);
         pad.transform.localScale = new Vector3(800f, 1f, 800f);
         pad.GetComponent<Collider>().sharedMaterial = Surfaces.Asphalt;
+        pad.GetComponent<Renderer>().sharedMaterial = Resources.Load<Material>("ConcreteMat"); // the built-in default shows pink in URP
         Vector3 testSpawn = new(9000f, 0.6f, 1650f);
         var ui = FindAnyObjectByType<GameUI>();
         ui.enabled = false; // test drives the car instead of touch / keyboard
@@ -73,6 +74,19 @@ public class AutoTest : MonoBehaviour
             yield return Phase(car, 2f, -0.2f, 1f, false, "hold drift");
             yield return Phase(car, 1f, 0f, 0f, false, "recover");
         }
+
+        // Same car, same pad, every surface: full gas for 4 s, then a hard corner. Worse ground must mean slower and wider.
+        w.SpawnCar(1);
+        foreach (var (name, m, kind) in new[] { ("tarmac", Surfaces.Asphalt, Weather.Kind.Clear), ("wet tarmac", Surfaces.Asphalt, Weather.Kind.Rain), ("gravel", Surfaces.Dirt, Weather.Kind.Clear), ("grass", Surfaces.Grass, Weather.Kind.Clear), ("wet grass", Surfaces.Grass, Weather.Kind.Rain), ("sand", Surfaces.Sand, Weather.Kind.Clear) })
+        {
+            pad.GetComponent<Collider>().sharedMaterial = m; w.Weather.Force(kind, true); w.Car.SetRespawn(testSpawn, Quaternion.identity); w.Car.Respawn(); yield return new WaitForSeconds(1f);
+            for (float t = 0f; t < 4f; t += Time.deltaTime) { Drive(w.Car, 0f, 1f, false); yield return null; }
+            float v = w.Car.SpeedKmh, lean = 0f, up = 1f, yaw0 = w.Car.transform.eulerAngles.y; Vector3 at0 = w.Car.Velocity.normalized;
+            ScreenCapture.CaptureScreenshot(Path.Combine(outDir, $"s_{name.Replace(' ', '_')}.png"));
+            for (float t = 0f; t < 1.5f; t += Time.deltaTime) { Drive(w.Car, 1f, 0.3f, false); up = Mathf.Min(up, w.Car.transform.up.y); lean = Mathf.Max(lean, Mathf.Abs(Mathf.Asin(w.Car.transform.right.y)) * Mathf.Rad2Deg); yield return null; }
+            Log($"surface {name}: {v:0} km/h after 4 s, turned {Vector3.Angle(at0, w.Car.Velocity):0} deg in 1.5 s, lean {lean:0.0} deg, min upright {up:0.00}");
+        }
+        pad.GetComponent<Collider>().sharedMaterial = Surfaces.Asphalt; w.Weather.Force(Weather.Kind.Clear, true);
 
         // World tour per tier: jump the car along the highway and through the city, measure FPS, worst frame
         // (tile streaming hitches) and how many tiles are loaded. Screenshots at a few landmarks.
@@ -208,6 +222,12 @@ public class AutoTest : MonoBehaviour
         Application.Quit();
     }
 
+    // So nobody watching takes the test for the game; left out of the picture runs
+    void OnGUI()
+    {
+        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-views") < 0) GUI.Box(new Rect(Screen.width / 2 - 170, 8, 340, 24), "AUTOMATIC TEST - closes by itself");
+    }
+
     // Postcards: fixed camera spots around the island, car parked in view where it makes sense, HUD hidden.
     IEnumerator Views()
     {
@@ -233,11 +253,12 @@ public class AutoTest : MonoBehaviour
             Drive("d_thermal", "Thermal Explorer Highway", 0.28f, 0.4f), Drive("d_taupo", "Thermal Explorer Highway", 0.8f, 0.42f, -4f), Drive("d_desert", "Desert Road", 0.3f, 0.36f), Drive("d_surf", "Surf Highway", 0.5f, 0.6f), Drive("d_north", "Twin Coast Highway", 0.6f, 0.42f),
             Drive("d_strait", "Alpine Pacific Highway", 0.12f, 0.45f, 5f, 3f), Drive("d_plains", "Alpine Pacific Highway", 0.8f, 0.4f), Drive("d_inland", "Inland Scenic Route", 0.45f, 0.42f), Drive("d_queens", "Inland Scenic Route", 0.95f, 0.4f, -4f), Drive("d_cook", "Mount Cook Road", 0.5f, 0.38f),
             Drive("d_milford", "Milford Road", 0.85f, 0.42f), Drive("d_glacier", "Glacier Highway", 0.5f, 0.44f), Drive("d_sunset", "Glacier Highway", 0.35f, 0.735f, -5f, 2.6f),
+            Drive("r_road", "Desert Road", 0.3f, 0.45f), Drive("r_milford", "Milford Road", 0.85f, 0.42f), Air("r_city", new(508f, 2.4f, 330f), new(500f, 8f, 500f), 0.42f), Drive("n_grass", "Alpine Pacific Highway", 0.8f, 0.4f, 11f, 0.9f, 3f), Drive("n_road", "Surf Highway", 0.5f, 0.4f, 1.5f, 0.7f, 5f), Air("n_beach", new(890f, -10f, 100f), new(1020f, 0f, -30f), 0.4f),
             Air("city", new(508f, 2.4f, 330f), new(500f, 14f, 500f), 0.42f), Air("citynight", new(506f, 3f, 130f), new(500f, 22f, 330f), 0.95f), Air("harbour", new(420f, 35f, -330f), new(560f, 15f, 200f), 0.45f), Air("wheel", new(190f, 5f, -120f), new(80f, 32f, -70f), 0.72f),
         };
         foreach (var (name, pos, look, road, at, time) in shots)
         {
-            w.DayNight.time = time; w.Weather.Force(Weather.Kind.Clear, true);
+            w.DayNight.time = time; w.Weather.Force(name.StartsWith("r_") ? Weather.Kind.Rain : Weather.Kind.Clear, true);
             var r = road ?? Level.Roads[0]; Vector3 spot = road != null ? Pt(r, Mathf.Abs(at)) : new Vector3(pos.x, 0f, pos.z) - (look - pos).normalized * 15f;
             Vector3 fwd = road != null ? (look - spot) : look - pos; fwd.y = 0f;
             w.Car.SetRespawn(spot, Quaternion.LookRotation(fwd)); w.Car.Respawn();

@@ -31,7 +31,13 @@ public class CarController : MonoBehaviour
 
     const float ReverseTopSpeed = 12f, BrakeForce = 15000f, HandbrakeForce = 5000f;
 
+    // What each wheel touches, for CarFx (spray, dust, marks) and sound
+    public struct Contact { public bool on; public Ground kind; public float slip, water; public Vector3 point, normal; } // slip 0 rolling .. 1 sliding
+    public readonly Contact[] Contacts = new Contact[4];
+
     Rigidbody rb;
+    const float AntiRoll = 9000f; // N per metre of left/right difference: keeps the body flat but lets it lean a little
+    readonly float[] wheelspin = new float[4];
     readonly float[] lastCompression = new float[4];
     readonly float[] spin = new float[4];
     float steer, flippedTimer, sinceHandbrake = 9f, frontSlip;
@@ -103,17 +109,21 @@ public class CarController : MonoBehaviour
 
             if (!Physics.Raycast(origin, -up, out RaycastHit hit, maxLen, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                lastCompression[i] = 0f;
+                lastCompression[i] = 0f; Contacts[i].on = false;
                 UpdateWheelVisual(i, spec.restLength, front ? steerAngle : 0f, Speed, dt);
                 continue;
             }
             WheelsGrounded++;
 
             // Suspension
-            float compression = maxLen - hit.distance;
+            Ground kind = Surfaces.Kind(hit); var feel = Surfaces.Get(kind);
+            float bump = (Mathf.PerlinNoise(hit.point.x * 0.45f + 900f, hit.point.z * 0.45f + 900f) - 0.5f) * 2f * feel.rough; // the small bumps the terrain mesh is too coarse to have
+            float compression = Mathf.Max(0f, maxLen - hit.distance + bump);
             float compVel = (compression - lastCompression[i]) / dt;
             lastCompression[i] = compression;
             float load = Mathf.Max(0f, compression * spec.springK + compVel * spec.damper);
+            float other = lastCompression[i ^ 1]; // the wheel on the other side of the same axle
+            if (other > 0f) load = Mathf.Max(0f, load + (compression - other) * AntiRoll);
             rb.AddForceAtPosition(up * load, origin);
 
             // Tyre frame on the ground plane
@@ -123,16 +133,19 @@ public class CarController : MonoBehaviour
             Vector3 pv = rb.GetPointVelocity(hit.point);
             float vLat = Vector3.Dot(pv, side);
             float vLong = Vector3.Dot(pv, fwd);
-            var (surfGrip, surfRoll) = Surfaces.Get(hit.collider.sharedMaterial);
-            if (hit.collider is TerrainCollider && hit.point.y < 1.2f) (surfGrip, surfRoll) = Surfaces.Get(Surfaces.Sand); // beach
-            if (hit.collider.sharedMaterial == Surfaces.Asphalt) surfGrip *= Weather.Grip; // wet roads in rain
+            float water = kind == Ground.Asphalt ? Weather.PuddleAt(hit.point) : 0f;
+            float surfGrip = Mathf.Lerp(feel.grip, feel.wetGrip, Weather.Wet);
+            surfGrip *= 1f - 0.5f * water * Mathf.InverseLerp(16f, 42f, Mathf.Abs(Speed)); // aquaplaning: the tyre floats up on deep water at speed
+            surfGrip *= Mathf.Clamp(1.12f - 0.12f * load / (rb.mass * 2.45f), 0.75f, 1.1f);   // an overloaded tyre gives less grip per kilo, so weight shifts matter
 
-            // Lateral: grip curve over slip angle, never more than what stops the sideways slide
+            // Lateral: grip curve over slip angle, never more than what stops the sideways slide.
+            // Loose ground peaks later and lets go gently; tarmac bites early and drops off.
             float mu = (front ? spec.frontGrip : (handbrake ? spec.rearGrip * 0.35f : spec.rearGrip)) * surfGrip;
+            float peak = spec.peakSlip * (1f + 0.7f * feel.loose), slide = Mathf.Lerp(spec.slideGrip, 0.95f, feel.loose);
             float slipDeg = Mathf.Atan2(Mathf.Abs(vLat), Mathf.Max(Mathf.Abs(vLong), 0.5f)) * Mathf.Rad2Deg;
-            if (front) frontSlip = Mathf.Max(frontSlip, slipDeg);
-            float curve = slipDeg < spec.peakSlip ? slipDeg / spec.peakSlip
-                        : Mathf.Lerp(1f, spec.slideGrip, (slipDeg - spec.peakSlip) / 25f);
+            if (front) frontSlip = Mathf.Max(frontSlip, slipDeg * spec.peakSlip / peak);
+            float curve = slipDeg < peak ? slipDeg / peak
+                        : Mathf.Lerp(1f, slide, (slipDeg - peak) / 25f);
             float lat = -Mathf.Sign(vLat) * Mathf.Min(load * mu * curve, Mathf.Abs(vLat) * quarterMassPerStep * 0.5f);
 
             // Longitudinal: drive split front/rear, brakes, rolling + surface drag
@@ -141,18 +154,23 @@ public class CarController : MonoBehaviour
             float stopForce = Mathf.Abs(vLong) * quarterMassPerStep; // never brake past zero
             if (brake > 0f) lng -= Mathf.Sign(vLong) * Mathf.Min(BrakeForce * 0.25f * brake, stopForce);
             if (handbrake && !front) lng -= Mathf.Sign(vLong) * Mathf.Min(HandbrakeForce * 0.5f, stopForce);
-            lng -= Mathf.Clamp(vLong, -1f, 1f) * load * surfRoll; // rolling resistance (fades to zero at a stop)
+            lng -= Mathf.Clamp(vLong, -1f, 1f) * load * (feel.roll + water * 0.0025f * Mathf.Abs(vLong)); // puddles drag; rolling resistance (fades to zero at a stop)
 
             // Friction circle: drive + cornering share the same grip budget
             Vector2 f = new(lat, lng);
             float grip = load * mu;
-            if (f.sqrMagnitude > grip * grip) f = f.normalized * grip;
-            // Sideways force acts at centre-of-mass height, so hard cornering can't tip the car over (arcade trick).
-            Vector3 latPoint = hit.point + up * Vector3.Dot(rb.worldCenterOfMass - hit.point, up);
+            float asked = f.magnitude, over = asked > grip ? Mathf.Clamp01((asked - grip) / Mathf.Max(grip, 1f)) : 0f;
+            if (asked > grip) f *= grip / asked;
+            float slideSpeed = Mathf.Abs(vLat) * Mathf.InverseLerp(peak * 0.8f, peak * 2.2f, slipDeg);
+            Contacts[i] = new Contact { on = true, kind = kind, water = water, point = hit.point, normal = hit.normal, slip = Mathf.Clamp01(Mathf.Max(over, slideSpeed / 6f) + (handbrake && !front && Speed > 4f ? 0.6f : 0f)) };
+            bool locked = (handbrake && !front) || (brake > 0.5f && over > 0.3f);
+            wheelspin[i] = Mathf.Lerp(wheelspin[i], locked ? -vLong * 0.9f : over * drive * 14f, 0.2f); // how much faster (or slower) the wheel turns than the road goes by
+            // Sideways force acts just under centre-of-mass height: the body leans in corners but can't tip over (arcade trick).
+            Vector3 latPoint = hit.point + up * (Vector3.Dot(rb.worldCenterOfMass - hit.point, up) * 0.8f);
             rb.AddForceAtPosition(side * f.x, latPoint);
             rb.AddForceAtPosition(fwd * f.y, hit.point);
 
-            UpdateWheelVisual(i, hit.distance - spec.wheelRadius, front ? steerAngle : 0f, vLong, dt);
+            UpdateWheelVisual(i, hit.distance - spec.wheelRadius, front ? steerAngle : 0f, vLong + wheelspin[i], dt);
         }
 
         // Yaw stability: pull the spin rate back toward what the steering asks for. Strong with assists
@@ -171,7 +189,8 @@ public class CarController : MonoBehaviour
         }
 
         // Aero drag + a little downforce
-        rb.AddForce(-vel * vel.magnitude * 0.35f);
+        Vector3 air = vel - Weather.Wind * 8f; // gusts push the car a little
+        rb.AddForce(-air * air.magnitude * 0.35f);
         if (WheelsGrounded > 0) rb.AddForce(-up * Speed * Speed * 1.5f);
 
         // Auto-recover when flipped or fallen into the sea
