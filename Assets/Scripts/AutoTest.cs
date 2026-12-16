@@ -49,6 +49,7 @@ public class AutoTest : MonoBehaviour
         if (System.Array.IndexOf(args, "-fastdrive") >= 0) { Time.timeScale = 3f; goto race; }
         if (System.Array.IndexOf(args, "-views") >= 0) { yield return Views(); goto end; }
         if (System.Array.IndexOf(args, "-costs") >= 0) { yield return Costs(); goto end; }
+        if (System.Array.IndexOf(args, "-brakes") >= 0) { yield return Brakes(pad, testSpawn); goto end; }
         if (System.Array.IndexOf(args, "-raceonly") >= 0) goto race; // quick run: only the AI race
         int carCount = System.Array.IndexOf(args, "-allcars") >= 0 ? w.specs.Length : 3;
         for (int c = 0; c < carCount; c++)
@@ -339,6 +340,111 @@ public class AutoTest : MonoBehaviour
                 Log($"cost {place,-8} {name,-16} {(Time.realtimeSinceStartup - t0) * 1000f / (Time.frameCount - f0):0.0} ms");
             }
         tiers.SetManual(null);
+    }
+
+    // Phase 2 baseline: brake from 100 km/h on the private flat pad, the same way every time, before any tuning.
+    // Run: -autotest <folder> -brakes [-brakecars 1,27] [-brakefps 30,60] [-trials 3]
+    // Next to report.txt: brakes.csv (one row per stop) and brake_steps.csv (inputs and car state on every physics step).
+    IEnumerator Brakes(GameObject pad, Vector3 spawn)
+    {
+        var w = World.I; var args = System.Environment.GetCommandLineArgs();
+        int[] Ints(string flag, string fallback)
+        {
+            int k = System.Array.IndexOf(args, flag);
+            return System.Array.ConvertAll((k >= 0 && k + 1 < args.Length ? args[k + 1] : fallback).Split(','), s => int.Parse(s.Trim()));
+        }
+        int[] cars = Ints("-brakecars", "1,27"), caps = Ints("-brakefps", "30,60");
+        int trials = Mathf.Max(1, Ints("-trials", "3")[0]);
+        var surfaces = new (string name, PhysicsMaterial mat, Weather.Kind kind)[]
+        {
+            ("dry tarmac", Surfaces.Asphalt, Weather.Kind.Clear), ("wet tarmac", Surfaces.Asphalt, Weather.Kind.Rain), ("gravel", Surfaces.Dirt, Weather.Kind.Clear),
+        };
+        const float StartSpeed = 100f / 3.6f, StopSpeed = 1f / 3.6f, Handover = 1f; // CarController turns the brake into reverse below 1 m/s
+        var rows = new StringBuilder("car,class,surface,fps_target,fps_actual,trial,fixed_dt_s,wet,wind_ms,dist_to_3_6kmh_m,dist_to_1kmh_m,time_to_1kmh_s,widest_m,min_up,sliding_steps\n");
+        var steps = new StringBuilder("car,surface,fps_target,trial,step,t_s,steer,throttle,brake,handbrake,speed_kmh,gear,x,z\n");
+        var medians = new System.Collections.Generic.Dictionary<(int, string, int), float>();
+        var actual = new System.Collections.Generic.Dictionary<int, float>();
+        static float Median(System.Collections.Generic.List<float> v) { v.Sort(); int m = v.Count / 2; return v.Count == 0 ? -1f : v.Count % 2 == 1 ? v[m] : 0.5f * (v[m - 1] + v[m]); }
+
+        Time.timeScale = 1f; int oldCap = Application.targetFrameRate;
+        Log($"Brakes: pad {pad.transform.position}, spawn {spawn} heading +z, fixed step {Time.fixedDeltaTime * 1000f:0.0} ms, {trials} trials, cars {string.Join(",", cars)}, frame caps {string.Join(",", caps)}, assists {GameSettings.Assists}");
+        foreach (int c in cars)
+        {
+            w.SpawnCar(c);
+            var car = w.Car; var rb = car.GetComponent<Rigidbody>(); var spec = w.specs[Mathf.Clamp(c, 0, w.specs.Length - 1)];
+            Log($"Brakes car {car.spec.displayName} ({car.spec.carClass}): mass {rb.mass:0} kg, grip front {car.spec.frontGrip:0.00} rear {car.spec.rearGrip:0.00}, garage engine {Garage.Level(spec, 0)} tyres {Garage.Level(spec, 1)} nitro {Garage.Level(spec, 2)}");
+            foreach (int cap in caps)
+            {
+                Application.targetFrameRate = cap;
+                foreach (var (surface, mat, kind) in surfaces)
+                {
+                    pad.GetComponent<Collider>().sharedMaterial = mat;
+                    w.Weather.Force(kind, true);
+                    w.Weather.enabled = false; // hold the wet film and the wind still for the whole set
+                    var stops = new System.Collections.Generic.List<float>();
+                    for (int trial = 1; trial <= trials; trial++)
+                    {
+                        car.SetRespawn(spawn, Quaternion.identity); car.Respawn();
+                        for (float t = 0f; t < 1f; t += Time.deltaTime) { Drive(car, 0f, 0f, false); yield return null; }
+
+                        // Hold exactly 100 km/h straight ahead for one second, so the gearbox, springs and tyres settle the same way each time.
+                        Vector3 dir = Vector3.ProjectOnPlane(car.transform.forward, Vector3.up).normalized;
+                        for (int k = 0; k < Mathf.RoundToInt(1f / Time.fixedDeltaTime); k++)
+                        {
+                            Drive(car, 0f, 0f, false);
+                            rb.linearVelocity = dir * StartSpeed + Vector3.up * rb.linearVelocity.y;
+                            rb.angularVelocity = Vector3.ProjectOnPlane(rb.angularVelocity, Vector3.up);
+                            yield return new WaitForFixedUpdate();
+                        }
+
+                        // Full brake, no gas, no steering, one physics step at a time.
+                        Vector3 p0 = rb.position, side = Vector3.Cross(Vector3.up, dir);
+                        float d36 = -1f, d1 = -1f, t1 = -1f, widest = 0f, minUp = 1f; int n = 0, sliding = 0, f0 = Time.frameCount; float r0 = Time.realtimeSinceStartup;
+                        while (n * Time.fixedDeltaTime < 15f)
+                        {
+                            car.steerInput = 0f; car.throttleInput = 0f; car.brakeInput = 1f; car.handbrake = false; car.nitroInput = false;
+                            yield return new WaitForFixedUpdate();
+                            n++;
+                            Vector3 off = rb.position - p0;
+                            float v = Vector3.Dot(rb.linearVelocity, dir), along = Vector3.Dot(off, dir);
+                            widest = Mathf.Max(widest, Mathf.Abs(Vector3.Dot(off, side)));
+                            minUp = Mathf.Min(minUp, (rb.rotation * Vector3.up).y);
+                            foreach (var contact in car.Contacts) if (contact.on && contact.slip > 0.5f) { sliding++; break; }
+                            steps.AppendLine(System.FormattableString.Invariant($"{spec.name},{surface},{cap},{trial},{n},{n * Time.fixedDeltaTime:0.000},{car.steerInput:0.00},{car.throttleInput:0.00},{car.brakeInput:0.00},{(car.handbrake ? 1 : 0)},{v * 3.6f:0.00},{car.Gear},{rb.position.x:0.00},{rb.position.z:0.00}"));
+                            if (d36 < 0f && v <= Handover) d36 = along;
+                            if (v <= StopSpeed) { d1 = along; t1 = n * Time.fixedDeltaTime; break; }
+                        }
+                        Drive(car, 0f, 0f, false); // let go before the brake turns into reverse
+                        float fps = (Time.frameCount - f0) / Mathf.Max(0.001f, Time.realtimeSinceStartup - r0);
+                        actual[cap] = actual.TryGetValue(cap, out float had) ? Mathf.Min(had, fps) : fps;
+                        if (d1 >= 0f) stops.Add(d1);
+                        rows.AppendLine(System.FormattableString.Invariant($"{spec.name},{car.spec.carClass},{surface},{cap},{fps:0.0},{trial},{Time.fixedDeltaTime:0.0000},{Weather.Wet:0.00},{Weather.Wind.magnitude:0.00},{d36:0.00},{d1:0.00},{t1:0.000},{widest:0.00},{minUp:0.00},{sliding}"));
+                        File.WriteAllText(Path.Combine(outDir, "brakes.csv"), rows.ToString());
+                        Log(d1 < 0f ? $"  {spec.name} {surface} {cap} FPS trial {trial}: did not stop within 15 s  FAILED"
+                            : $"  {spec.name} {surface} {cap} FPS trial {trial}: {d1:0.00} m in {t1:0.00} s ({d36:0.00} m to 3.6 km/h), {fps:0} FPS, drifted {widest:0.00} m sideways, sliding on {sliding} of {n} steps{(minUp < 0.8f ? "  TIPPED" : "")}");
+                    }
+                    medians[(c, surface, cap)] = Median(stops);
+                    Log($"Brakes {spec.name} {surface} at {cap} FPS: median {medians[(c, surface, cap)]:0.00} m over {stops.Count} stops");
+                    File.WriteAllText(Path.Combine(outDir, "brake_steps.csv"), steps.ToString());
+                }
+                float dry = medians[(c, "dry tarmac", cap)], wet = medians[(c, "wet tarmac", cap)];
+                Log($"Brakes {spec.name} at {cap} FPS: wet {wet:0.00} m vs dry {dry:0.00} m{(dry > 0f && wet > dry ? "  PASS" : "  FAILED (wet must stop longer than dry)")}");
+            }
+            if (caps.Length >= 2)
+            {
+                int lo = caps[0], hi = caps[^1];
+                bool reached = actual.TryGetValue(hi, out float got) && got >= hi * 0.9f;
+                foreach (var (surface, _, _) in surfaces)
+                {
+                    float a = medians[(c, surface, lo)], b = medians[(c, surface, hi)];
+                    float pct = a > 0f ? 100f * Mathf.Abs(b - a) / a : -1f;
+                    Log($"Brakes {spec.name} {surface}: {lo} FPS {a:0.00} m, {hi} FPS {b:0.00} m, difference {pct:0.0}%{(!reached ? $"  UNTESTED ({hi} FPS not reached, lowest {got:0} FPS)" : pct >= 0f && pct < 5f ? "  PASS" : "  FAILED (5% limit)")}");
+                }
+            }
+        }
+        w.Weather.enabled = true; w.Weather.Force(Weather.Kind.Clear, true);
+        pad.GetComponent<Collider>().sharedMaterial = Surfaces.Asphalt;
+        Application.targetFrameRate = oldCap; // the tier's own frame cap; the saved quality setting is never touched
     }
 
     IEnumerator Phase(CarController car, float secs, float steer, float gas, bool hand, string name)
