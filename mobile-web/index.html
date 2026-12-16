@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Apex Coast Mobile</title>
-<meta name="claude:search" content="A 3D arcade racing game for phones and desktop browsers. Pick one of three cars and race five rivals for three laps around a sunny coastal circuit with beaches, red-flowering trees, a hillside city and a volcanic island. Touch buttons for steering, gas, brake, drift and nitro, or keyboard arrows on a computer, with lap times, best laps and a results table.">
+<title>Apex Coast</title>
+<meta name="claude:search" content="A realistic-looking 3D racing game for laptop and desktop browsers. Race five rivals around a sunny coastal circuit with reflective car paint, a real-time sky, ocean reflections, dense trees and grass, tyre smoke and skid marks. Keyboard or gamepad, with Low to Ultra graphics presets picked for your GPU.">
 <meta name="theme-color" content="#0b4f5e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&display=swap" rel="stylesheet">
@@ -116,26 +116,37 @@ tr.me td{background:rgba(224,48,58,.28);font-weight:700}
 .big div span{font-size:12px;opacity:.75}
 .new{color:#ffd23f;font-weight:800}
 .help{font-size:13.5px;opacity:.85;line-height:1.5}
+.keys,.credits,#gpuline{font-size:12.5px;opacity:.8;margin:0;line-height:1.45}
+.credits a{color:#fff}
+kbd{font:600 11.5px/1 Archivo,system-ui,sans-serif;padding:2px 5px;border:1px solid var(--line);border-radius:5px;background:rgba(255,255,255,.1)}
+.go small{font-size:12px;opacity:.75;font-weight:600;margin-left:6px}
+#load .bar{width:min(320px,70vw);margin:16px auto 0;height:6px}
+#load .bar i{background:#fff;transition:width .2s}
 @media (prefers-reduced-motion:reduce){#msg{transition:none}}
 </style>
 </head>
 <body>
-<div id="load"><div><h1>APEX COAST</h1><p id="loadmsg">Building the coast road…</p></div></div>
+<div id="load"><div><h1>APEX COAST</h1><p id="loadmsg">Loading cars…</p><div class="bar"><i id="loadbar"></i></div></div></div>
 <canvas id="gl"></canvas>
 
 <div id="menu" class="hidden">
   <div class="brand">
-    <h1>APEX COAST<b>COASTAL SPRINT · MOBILE</b></h1>
-    <p>Three laps of the harbour coast road against five rivals. Drift to fill your nitro.</p>
+    <h1>APEX COAST<b>COASTAL SPRINT</b></h1>
+    <p>Race five rivals on the harbour coast road. Drift to fill your nitro.</p>
   </div>
   <div class="panel">
     <div class="cars" id="cars"></div>
     <p id="blurb"></p>
     <div class="row" id="lapsRow"><span>Laps</span></div>
     <div class="row" id="diffRow"><span>Rivals</span></div>
+    <div class="row" id="gfxRow"><span>Graphics</span></div>
+    <div class="row" id="briRow"><span>Brightness</span></div>
     <div class="row" id="optRow"><span>Options</span></div>
+    <div id="gpuline"></div>
     <div id="bestline"></div>
-    <button class="go" id="goBtn">RACE</button>
+    <button class="go" id="goBtn">RACE <small>Enter</small></button>
+    <p class="keys">Keyboard: <kbd>W A S D</kbd> or arrows drive, <kbd>Space</kbd> drift, <kbd>Shift</kbd> nitro, <kbd>C</kbd> camera, <kbd>R</kbd> reset, <kbd>Esc</kbd> pause. Gamepad: left stick steers, RT gas, LT brake, A drift, B nitro, Y camera, Start pause.</p>
+    <p class="credits">Car model: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a> by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, based on Free Concept Car 004 by Unity Fan (CC0). Changed for this game: logos removed, textures resized, paint and wheels recoloured. Engine: three.js (MIT).</p>
   </div>
 </div>
 
@@ -165,7 +176,7 @@ tr.me td{background:rgba(224,48,58,.28);font-weight:700}
 
 <div id="pause" class="sheet hidden"><div class="card">
   <h2>Paused</h2>
-  <p class="help">Phone: left and right arrows steer, GAS and BRAKE on the right, hold DRIFT through a bend to fill NITRO. Keyboard: arrows or WASD, Space to drift, Shift to boost, C camera, R reset, P pause.</p>
+  <p class="help">Keyboard: W A S D or arrows to drive, Space to drift, Shift for nitro, C camera, R reset, Esc pause. Gamepad: left stick steers, RT gas, LT brake, A drift, B nitro, Y camera, Start pause. Touch screens get on-screen buttons. Hold drift through a bend to fill nitro.</p>
   <div class="btns"><button class="btn primary" id="resumeBtn">Resume</button><button class="btn" id="restartBtn">Restart race</button><button class="btn" id="soundBtn">Sound: on</button><button class="btn" id="quitBtn">Back to menu</button></div>
 </div></div>
 
@@ -176,8 +187,8 @@ tr.me td{background:rgba(224,48,58,.28);font-weight:700}
   <div class="btns"><button class="btn primary" id="againBtn">Race again</button><button class="btn" id="menuBtn">Change car</button></div>
 </div></div>
 
-<script src="three.min.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
 <script src="sim.js"></script>
-<script src="game.js"></script>
+<script type="module" src="game.js"></script>
 </body>
 </html>

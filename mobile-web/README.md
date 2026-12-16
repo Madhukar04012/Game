@@ -1,36 +1,54 @@
-# Apex Coast Mobile (web version)
+# Apex Coast (browser version)
 
-A small 3D arcade racer for phone browsers, made from the Apex Coast design files.
-It runs in any modern browser with no install: open `index.html` from a web server.
+A 3D racer that runs in a laptop or desktop browser with no install, made from the Apex Coast design files.
+Open it from a web server (see below). It aims for a realistic look: physically based car paint, glass and
+wheels, sky reflections, sun shadows, a dense coastal world and film-style post effects.
 
 ## What's in it
 
-- One 2.5 km coastal circuit: beach and sea on one side, hills, houses and a city with a tall tower on the other,
-  red-flowering coastal trees, Norfolk-style pines, sail boats and a volcanic island offshore.
-- Three cars to pick, styled after the Apex Coast showcase cars:
-  - **Vexa GT** (red front-engine coupe): balanced.
-  - **Orin Stradale** (orange mid-engine supercar): fastest, slides more.
-  - **Taiga Trekker** (green 4x4): slower, grippy, loses less speed on grass.
-- Five computer rivals (easy, normal or hard), 1, 3 or 5 laps.
-- Countdown, positions, lap counter, race clock, last and best lap, results table.
-- Best lap and best race time are saved on the device.
-- Drift (fills the nitro bar) and nitro boost.
-- Engine, tyre, wind and wave sounds made in the browser, with a sound switch.
-- A minimap, three camera views, a reset button for when you get stuck, pause.
+- One 2.5 km coastal circuit: beach, sea with reflections, hills and mountains, a town with a tower,
+  grandstand with a crowd, trees, palms, pines, flowers, grass, rocks and sail boats.
+- Three cars (Vexa GT, Orin Stradale, Taiga Trekker) and five rivals, each with its own paint and wheels.
+  All six use one realistic concept-car body (see credits).
+- Turning brake lights, steering front wheels, nitro flames, tyre smoke, skid marks and dust off the road.
+- Chase, far chase and bonnet cameras with speed-based field of view, shake and motion blur.
+- 1, 3 or 5 laps, easy, normal or hard rivals, best laps saved in the browser.
+- Engine, tyre, wind and wave sounds made in the browser.
+
+## Graphics presets
+
+The menu has Graphics: Auto, Low, Medium, High and Ultra, plus Brightness.
+
+| Preset | Meant for | What it turns on |
+|---|---|---|
+| Low | Integrated graphics | No shadows or post effects, light car model |
+| Medium | Older or entry GPUs | 2048 shadows, SMAA, bloom, some grass |
+| High | RTX 3050 to 3070 class laptops | 4096 shadows, 4x MSAA, water reflections, dense grass |
+| Ultra | RTX 4080/4090/5080/5090 class | 8192 shadows, 8x MSAA, ambient occlusion (GTAO), 4x trees, 220k grass clumps, finest terrain, up to 2x render resolution |
+
+Auto picks a preset from the graphics card the browser reports, steps down one level if the menu runs
+under about 38 FPS, and adjusts render resolution during the race to hold frame rate.
+
+What a browser can't do: this uses WebGL 2, not WebGPU, so there's no ray tracing, no screen-space
+reflections and no hardware upscaling. Car reflections come from the sky and the sea, not the whole world.
+It will not look like a console racer built on a full game engine.
 
 ## Controls
 
-| Phone | Keyboard | Action |
+| Keyboard | Gamepad | Action |
 |---|---|---|
-| ◀ ▶ (bottom left) | Arrow keys or A / D | Steer |
-| GAS | Up arrow or W | Accelerate |
-| BRAKE | Down arrow or S | Brake, then reverse |
-| DRIFT | Space | Drift through a bend |
-| NITRO | Shift or N | Boost |
-| CAM / RESET / ‖ | C / R / P or Esc | Camera, back onto the road, pause |
+| W / Up | RT | Accelerate |
+| S / Down | LT | Brake, then reverse |
+| A D / Left Right | Left stick or d-pad | Steer |
+| Space | A | Drift |
+| Shift or N | B, X or RB | Nitro |
+| C | Y | Camera |
+| R | Back | Back onto the road |
+| Esc or P | Start | Pause |
+| Enter | A or Start | Start race, race again |
+| M | | Sound on or off |
 
-"Auto gas" in the menu holds the throttle for you, so one thumb can just steer and brake.
-Landscape works best on a phone; portrait works too.
+Touch buttons still appear on phones and tablets.
 
 ## Run it locally
 
@@ -39,17 +57,33 @@ cd mobile-web
 python3 -m http.server 8000
 ```
 
-Then open `http://<your computer's IP>:8000` on your phone (same Wi-Fi), or `http://localhost:8000` on the computer.
+Then open `http://localhost:8000` in Chrome, Edge or Firefox.
 
 ## Files
 
-- `index.html`: page, styles, menus, HUD and touch buttons.
+- `index.html`: page, menus, HUD, touch buttons and import map.
 - `sim.js`: track, car physics, rivals and race rules. No graphics, so Node can test it.
-- `game.js`: 3D world, car models, camera, controls, sound and game flow.
-- `three.min.js`: three.js r149 (MIT licence, copyright three.js authors).
-- `test/sim-test.js`: checks the track and runs full computer races on every difficulty (`node test/sim-test.js`).
-- `test/game-smoke.js`: runs the whole game in Node with a stand-in browser and plays a race from menu to results
-  (`node test/game-smoke.js`). It can't check how things look, only that nothing breaks.
+- `game.js`: renderer, presets, controls, camera, sound and game flow.
+- `world.js`: sky, lighting, terrain, sea, road, buildings, plants and crowd.
+- `cars.js`: loads the car model, paints each car, wheels, lights and flames.
+- `fx.js`: tyre smoke, skid marks and post effects.
+- `textures.js`: road, grass, sand, rock and other textures, all generated in code.
+- `assets/car.json`, `assets/car_lod.json`: the car model (full and lighter version) as glTF with embedded data.
+- `lib/`: three.js 0.170 and the add-ons used.
+- `test/sim-test.js`: checks the track and runs full computer races (`node test/sim-test.js`).
+- `test/game-smoke.mjs`: runs the whole game in Node with a stand-in browser, plays races with keyboard and
+  gamepad, and switches every preset (`node --import ./test/register.mjs test/game-smoke.mjs`,
+  optional arguments: a preset name, a GPU name such as "NVIDIA GeForce RTX 5090"). It can't check how
+  things look, only that nothing breaks.
+- `test/prepcar.mjs`, `test/glb2json.mjs`: how the car model was prepared (logos removed, compressed, converted).
 
-Everything here is original: the car names and shapes come from this project's own design files,
-and no artwork, logos or sounds from other games are used.
+## Credits and licences
+
+- Car model: [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept)
+  by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+  based on Free Concept Car 004 by Unity Fan (CC0). Changed for this game: logos, plate and emblem removed,
+  textures resized and compressed, paint and wheels recoloured.
+- three.js: MIT licence, © three.js authors.
+
+The car names, track and everything else are this project's own. No real car brands, logos or artwork from
+other games are used.
