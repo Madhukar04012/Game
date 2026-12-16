@@ -4,7 +4,8 @@
 // Run: node --import ./test/register.mjs test/game-smoke.mjs [preset]
 import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const errors = [], warnings = [];
+const errors = [], warnings = [], blocked = [];
+const shaderSources = new Map(), programPairs = new Map(); // every shader the game compiles, checked with glslangValidator at the end when it is installed
 const origErr = console.error, origWarn = console.warn;
 console.error = (...a) => { const s = a.map(String).join(' '); if (/readRenderTargetPixels/.test(s)) return; errors.push(new Error('console.error: ' + s)); };
 console.warn = (...a) => { warnings.push(a.map(String).join(' ')); };
@@ -30,6 +31,11 @@ function makeGL() {
     getSupportedExtensions: () => ['EXT_color_buffer_float', 'EXT_texture_filter_anisotropic', 'WEBGL_debug_renderer_info'],
     getContextAttributes: () => ({ alpha: true, antialias: false, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false }),
     getShaderParameter: () => true,
+    createShader: type => ({ stage: type === glConst('VERTEX_SHADER') ? 'vert' : 'frag' }),
+    shaderSource: (sh, src) => { sh.src = src; shaderSources.set(src, sh.stage); },
+    createProgram: () => ({ shaders: [] }),
+    attachShader: (pr, sh) => { pr.shaders.push(sh); },
+    linkProgram: pr => { const v = pr.shaders.find(x => x.stage === 'vert'), f = pr.shaders.find(x => x.stage === 'frag'); if (v && f) programPairs.set(v.src + '\u0000' + f.src, [v.src, f.src]); },
     getProgramParameter: (prog, p) => (p === GLC.ACTIVE_UNIFORMS || p === GLC.ACTIVE_ATTRIBUTES) ? 0 : true,
     getShaderInfoLog: () => '', getProgramInfoLog: () => '',
     getAttribLocation: () => 0, getUniformLocation: () => ({}), getUniformBlockIndex: () => 0,
@@ -104,19 +110,24 @@ Object.assign(globalThis, {
   requestAnimationFrame: fn => { rafQ.push(fn); return rafQ.length; },
   cancelAnimationFrame: () => {},
   screen: {},
-  Image: class { set src(v) { setTimeout(() => { this.width = this.height = 1; this.onload && this.onload(); }, 0); } },
-  createImageBitmap: async () => ({ width: 4, height: 4, close() {} }),
+  // The game page blocks data: and blob: URLs and WebAssembly, so the stand-in browser does too.
+  Image: class { set src(v) { setTimeout(() => { if (/^(data|blob):/.test(String(v))) { blocked.push('image ' + String(v).slice(0, 30)); this.onerror && this.onerror(new Error('blocked')); } else { this.width = this.height = 1; this.onload && this.onload(); } }, 0); } },
+  createImageBitmap: async (src) => { if (!(src instanceof Blob)) throw new Error('createImageBitmap stand-in only takes Blobs'); const b = new Uint8Array(await src.arrayBuffer()); if (b.length < 12) throw new Error('empty image'); return { width: 4, height: 4, close() {}, fromBytes: true, type: src.type }; },
   ProgressEvent: class ProgressEvent { constructor(type, o = {}) { this.type = type; Object.assign(this, o); } },
 });
 Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Mozilla/5.0 Chrome/131', getGamepads: () => pads }, configurable: true });
 globalThis.performance.now = () => clock;
 addL(globalThis);
 const realFetch = globalThis.fetch;
+URL.createObjectURL = () => { blocked.push('createObjectURL'); throw new Error('blob: URLs are blocked on the game page'); };
+for (const fn of ['compile', 'instantiate', 'compileStreaming', 'instantiateStreaming']) { // flag WebAssembly use by game code
+  const orig = WebAssembly[fn]; WebAssembly[fn] = function (...a) { if ((new Error().stack || '').split('\n').slice(2).some(l => l.includes(dir) && !l.includes('/test/'))) { blocked.push('WebAssembly.' + fn); return Promise.reject(new Error('WebAssembly is blocked on the game page')); } return orig.apply(this, a); };
+}
 globalThis.fetch = async (url, opts) => {
   const u = typeof url === 'string' ? url : (url.url || String(url));
+  if (process.env.FAIL_FULL && u.endsWith('/car.json')) return new Response('nope', { status: 404 });
   if (u.startsWith('file:')) { const b = fs.readFileSync(fileURLToPath(u)); return new Response(b, { status: 200, headers: { 'content-length': String(b.length) } }); }
-  if (u.startsWith('blob:')) return new Response(new Uint8Array(16));
-  if (u.startsWith('data:')) return realFetch(u);
+  if (/^(data|blob):/.test(u)) { blocked.push('fetch ' + u.slice(0, 40)); throw new TypeError('Failed to fetch (blocked by the page: ' + u.slice(0, 30) + ')'); }
   throw new Error('unexpected fetch ' + u);
 };
 vm.runInThisContext(fs.readFileSync(path.join(dir, 'sim.js'), 'utf8'), { filename: 'sim.js' });
@@ -134,6 +145,23 @@ try {
   await until(() => A() && A().game.mode === 'menu', 'boot');
   const a = A();
   console.log('booted in', ((Date.now() - t0) / 1000).toFixed(1), 's | preset', a.q.label, '| GPU detect:', a.detectPreset(), '| load hidden:', els.load.classList.contains('hidden'));
+  { // the car models must come with their textures, decoded from the model bytes
+    const maps = new Set(); let carMeshes = 0;
+    a.scene.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material];
+      for (const m of ms) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) if (m && m[k] && m[k].image && m[k].image.fromBytes) maps.add(m[k].image); });
+    a.scene.traverse(o => { if (o.isMesh && /Wheel|Body|Paint|Rim/i.test((o.parent && o.parent.name || '') + o.name)) carMeshes++; });
+    { const THREE = a.THREE; const names = {}; a.scene.updateMatrixWorld(true);
+      a.scene.traverse(o => { if (/^Wheel(Front|Rear)[LR]$/.test(o.name) && !names[o.name]) { const p = o.getWorldPosition(new THREE.Vector3()); const car = (() => { let r = o; while (r.parent && r.parent !== a.scene) r = r.parent; return r; })(); const c = p.clone().sub(car.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), -car.rotation.y); names[o.name] = c.toArray().map(v => v.toFixed(2)).join(','); } });
+      console.log('first car wheel offsets:', JSON.stringify(names));
+      const box = new THREE.Box3(); let root = null; a.scene.traverse(o => { if (!root && /^Wheel/.test(o.name)) { root = o; while (root.parent && root.parent !== a.scene) root = root.parent; } });
+      box.setFromObject(root); const sz = box.getSize(new THREE.Vector3()); console.log('first car size (w,h,l):', sz.toArray().map(v => v.toFixed(2)).join(', '));
+      if (sz.z < 3.5 || sz.z > 6 || sz.y < 0.9 || sz.y > 2) errors.push(new Error('car size looks wrong'));
+    }
+    console.log('car textures decoded from model bytes:', maps.size, '| car meshes:', carMeshes, '| detailed model:', !!a.gfx.models.full);
+    if (process.env.FAIL_FULL && a.gfx.models.full) errors.push(new Error('detailed model should have failed in this run'));
+    if (maps.size < 3) errors.push(new Error('car textures did not load (' + maps.size + ')'));
+    if (els.loadmsg.textContent.includes('Could not')) errors.push(new Error('load message shows an error: ' + els.loadmsg.textContent));
+  }
   console.log('gpu line:', els.gpuline.textContent, '| gfx chips:', (els.gfxRow.innerHTML.match(/data-gfx/g) || []).length);
   drawCalls = 0; for (let i = 0; i < 30; i++) step(16.7);
   let info = a.renderer.info.render; console.log('menu frames ok | draw calls/frame ~', Math.round(drawCalls / 30), '| scene children', a.scene.children.length);
@@ -182,5 +210,28 @@ try {
 } catch (e) { errors.push(e); }
 const uniq = [...new Set(warnings)].slice(0, 8);
 if (uniq.length) console.log('warnings:', uniq.join(' || '));
+{ // check every generated shader with the official GLSL validator, like a GPU driver would
+  const { execFileSync } = await import('node:child_process'); const os = await import('node:os');
+  let have = true; try { execFileSync('glslangValidator', ['--version'], { stdio: 'ignore' }); } catch (e) { have = false; }
+  if (!have) console.log('shader check skipped: glslangValidator not installed');
+  else {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'apex-shaders-')); let n = 0, bad = 0;
+    for (const [src, stage] of shaderSources) {
+      const f = path.join(tmp, 's' + (n++) + '.' + stage); fs.writeFileSync(f, src.replace(/\baverage\s*\(/g, 'average_(')); // three's average() clashes with a newer glslang built-in; browsers accept it
+      try { execFileSync('glslangValidator', [f], { stdio: 'pipe' }); }
+      catch (e) { bad++; const out = String(e.stdout || '') + String(e.stderr || ''); errors.push(new Error('shader ' + f + ' failed:\n' + out.split('\n').filter(l => /ERROR/.test(l)).slice(0, 6).join('\n'))); }
+    }
+    console.log('shaders checked with glslangValidator:', n, '| failed:', bad);
+    let pn = 0, pbad = 0; const fix = t => t.replace(/\baverage\s*\(/g, 'average_(');
+    for (const [, [vs, fsrc]] of programPairs) {
+      const d = path.join(tmp, 'p' + (pn++)); fs.mkdirSync(d); fs.writeFileSync(path.join(d, 'a.vert'), fix(vs)); fs.writeFileSync(path.join(d, 'a.frag'), fix(fsrc));
+      try { execFileSync('glslangValidator', ['-l', path.join(d, 'a.vert'), path.join(d, 'a.frag')], { stdio: 'pipe' }); }
+      catch (e) { pbad++; const out = String(e.stdout || '') + String(e.stderr || ''); errors.push(new Error('program ' + d + ' failed to link:\n' + out.split('\n').filter(l => /ERROR/.test(l)).slice(0, 6).join('\n'))); }
+    }
+    console.log('shader programs linked with glslangValidator:', pn, '| failed:', pbad);
+  }
+}
+console.log('blocked by page rules:', blocked.length ? blocked.join(', ') : 'nothing');
+if (blocked.length) errors.push(new Error('something used a blocked URL or feature'));
 console.log(errors.length ? 'ERRORS:\n' + errors.slice(0, 10).map(e => e.stack || e).join('\n') : 'no errors');
 process.exit(errors.length ? 1 : 0);

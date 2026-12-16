@@ -45,7 +45,7 @@ await doc.transform(
   ...(lod ? [simplify({ simplifier: MeshoptSimplifier, ratio: 0.2, error: 0.002 })] : []),
   textureCompress({ encoder: sharp, targetFormat: 'webp', resize: lod ? [256, 256] : [1024, 1024], quality: 88 }),
   prune(),
-  meshopt({ encoder: MeshoptEncoder, level: 'medium' })
+  quantize()
 );
 let tris = 0; for (const me of root.listMeshes()) for (const p of me.listPrimitives()) tris += (p.getIndices() ? p.getIndices().getCount() : p.getAttribute('POSITION').getCount()) / 3;
 await io.write(process.argv[2], doc);

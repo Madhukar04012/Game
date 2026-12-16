@@ -212,7 +212,7 @@ const down = k => held.has(k) || keys.has(k);
 
 const pad = { prev: [], steer: 0, gas: 0, brake: 0, drift: false, nitro: false, active: false };
 function pollGamepad() {
-  const list = navigator.getGamepads ? navigator.getGamepads() : [];
+  let list = []; try { list = (navigator.getGamepads && navigator.getGamepads()) || []; } catch (e) { list = []; } // blocked in some embedded pages
   let gp = null; for (const g of list || []) if (g && g.connected) { gp = g; break; }
   if (!gp) { pad.active = false; return; }
   const b = i => gp.buttons[i] ? gp.buttons[i].value || (gp.buttons[i].pressed ? 1 : 0) : 0;
@@ -624,4 +624,4 @@ async function boot() {
 boot();
 
 // test hook
-window.__apex = { game, S, camera, renderer, scene, gfx, get q() { return q; }, PRESETS, detectPreset, setPreset(k) { save.gfx = k; applyPreset(); } };
+window.__apex = { THREE, game, S, camera, renderer, scene, gfx, get q() { return q; }, PRESETS, detectPreset, setPreset(k) { save.gfx = k; applyPreset(); } };

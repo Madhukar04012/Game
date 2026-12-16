@@ -12,6 +12,24 @@ import { SMAAEdgesShader } from '../shaders/SMAAShader.js';
 import { SMAAWeightsShader } from '../shaders/SMAAShader.js';
 import { SMAABlendShader } from '../shaders/SMAAShader.js';
 
+function decodeInto( dataUrl, texture ) {
+
+	const bin = atob( dataUrl.slice( dataUrl.indexOf( ',' ) + 1 ) );
+	const bytes = new Uint8Array( bin.length );
+	for ( let i = 0; i < bin.length; i ++ ) bytes[ i ] = bin.charCodeAt( i );
+	const blob = new Blob( [ bytes ], { type: 'image/png' } );
+	createImageBitmap( blob, { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' } )
+		.catch( () => createImageBitmap( blob ) )
+		.then( ( bitmap ) => {
+
+			texture.image = bitmap;
+			texture.needsUpdate = true;
+
+		} )
+		.catch( ( e ) => console.warn( 'SMAA lookup texture failed', e ) );
+
+}
+
 class SMAAPass extends Pass {
 
 	constructor( width, height ) {
@@ -32,37 +50,18 @@ class SMAAPass extends Pass {
 		} );
 		this.weightsRT.texture.name = 'SMAAPass.weights';
 
-		// textures
-		const scope = this;
-
-		const areaTextureImage = new Image();
-		areaTextureImage.src = this.getAreaTexture();
-		areaTextureImage.onload = function () {
-
-			// assigning data to HTMLImageElement.src is asynchronous (see #15162)
-			scope.areaTexture.needsUpdate = true;
-
-		};
+		// textures (Apex Coast change: decoded from bytes, because the game page blocks data: image URLs)
 
 		this.areaTexture = new Texture();
 		this.areaTexture.name = 'SMAAPass.area';
-		this.areaTexture.image = areaTextureImage;
+		decodeInto( this.getAreaTexture(), this.areaTexture );
 		this.areaTexture.minFilter = LinearFilter;
 		this.areaTexture.generateMipmaps = false;
 		this.areaTexture.flipY = false;
 
-		const searchTextureImage = new Image();
-		searchTextureImage.src = this.getSearchTexture();
-		searchTextureImage.onload = function () {
-
-			// assigning data to HTMLImageElement.src is asynchronous (see #15162)
-			scope.searchTexture.needsUpdate = true;
-
-		};
-
 		this.searchTexture = new Texture();
 		this.searchTexture.name = 'SMAAPass.search';
-		this.searchTexture.image = searchTextureImage;
+		decodeInto( this.getSearchTexture(), this.searchTexture );
 		this.searchTexture.magFilter = NearestFilter;
 		this.searchTexture.minFilter = NearestFilter;
 		this.searchTexture.generateMipmaps = false;

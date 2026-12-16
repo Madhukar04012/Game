@@ -68,14 +68,20 @@ Then open `http://localhost:8000` in Chrome, Edge or Firefox.
 - `cars.js`: loads the car model, paints each car, wheels, lights and flames.
 - `fx.js`: tyre smoke, skid marks and post effects.
 - `textures.js`: road, grass, sand, rock and other textures, all generated in code.
-- `assets/car.json`, `assets/car_lod.json`: the car model (full and lighter version) as glTF with embedded data.
+- `assets/car.json`, `assets/car_lod.json`: the car model (full and lighter version) as GLB bytes in base64.
+  The page host serves .json but not .glb and blocks data: and blob: URLs, so `cars.js` decodes them in memory
+  (no WebAssembly). If the detailed model fails to download, the game races with the lighter one.
 - `lib/`: three.js 0.170 and the add-ons used.
 - `test/sim-test.js`: checks the track and runs full computer races (`node test/sim-test.js`).
 - `test/game-smoke.mjs`: runs the whole game in Node with a stand-in browser, plays races with keyboard and
   gamepad, and switches every preset (`node --import ./test/register.mjs test/game-smoke.mjs`,
-  optional arguments: a preset name, a GPU name such as "NVIDIA GeForce RTX 5090"). It can't check how
-  things look, only that nothing breaks.
-- `test/prepcar.mjs`, `test/glb2json.mjs`: how the car model was prepared (logos removed, compressed, converted).
+  optional arguments: a preset name, a GPU name such as "NVIDIA GeForce RTX 5090"; `FAIL_FULL=1` tests the
+  lighter-model fallback). Its stand-in browser blocks what the game page blocks (data: and blob: URLs,
+  WebAssembly), checks the car textures load, and, when `glslangValidator` is installed
+  (`apt install glslang-tools`), compiles and links every shader the game generates. It can't show pictures.
+- `test/prepcar.mjs`, `test/glb2json.mjs`: how the car model was prepared (logos removed, textures compressed,
+  geometry quantized, wrapped as JSON).
+- `lib/addons/postprocessing/SMAAPass.js` is changed from three.js to decode its lookup images from bytes.
 
 ## Credits and licences
 
