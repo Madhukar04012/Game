@@ -24,6 +24,7 @@ public class AutoTest : MonoBehaviour
         Application.runInBackground = true; // using the laptop for something else must not pause the test
         gameObject.AddComponent<FrameProbe>();
         RaceManager.SaveRecords = false;
+        if (Application.isBatchMode) AudioListener.volume = 0f; // hidden run: somebody may be using the laptop
         TierManager.Pinned = true; // test load must not lower the player's saved quality
         { var a0 = System.Environment.GetCommandLineArgs();
           if (System.Array.IndexOf(a0, "-nodaynight") >= 0) World.I.DayNight.enabled = false;
@@ -44,7 +45,10 @@ public class AutoTest : MonoBehaviour
 
         var args = System.Environment.GetCommandLineArgs();
         CheckRoads();
+        yield return Resources.UnloadUnusedAssets(); if (!Shader.GetGlobalTexture("_ApexNoise")) Log("Sky, road and wind texture was thrown away  FAILED");
+        if (System.Array.IndexOf(args, "-fastdrive") >= 0) { Time.timeScale = 3f; goto race; }
         if (System.Array.IndexOf(args, "-views") >= 0) { yield return Views(); goto end; }
+        if (System.Array.IndexOf(args, "-costs") >= 0) { yield return Costs(); goto end; }
         if (System.Array.IndexOf(args, "-raceonly") >= 0) goto race; // quick run: only the AI race
         int carCount = System.Array.IndexOf(args, "-allcars") >= 0 ? w.specs.Length : 3;
         for (int c = 0; c < carCount; c++)
@@ -169,6 +173,7 @@ public class AutoTest : MonoBehaviour
             ui.ShowMenu(false);
         }
 
+        if (System.Array.IndexOf(args, "-fastdrive") >= 0) Time.timeScale = 3f;
         // Skill events: hit the ramp, then the speed trap, at 35 m/s
         {
             Vector3 trap = Level.HighwayPath[Level.TrapIndex - 3], to = Level.HighwayPath[Level.TrapIndex] - trap;
@@ -189,6 +194,17 @@ public class AutoTest : MonoBehaviour
             Log($"Events: jump {w.Events.LastJump:0} m, speed trap {w.Events.LastTrap:0} km/h{(w.Events.LastJump < 8f || w.Events.LastTrap < 60f ? "  FAILED" : "")}, upright {w.Car.transform.up.y:0.00}");
         }
 
+        // Trees: a car driven into a trunk must stop there
+        {
+            var contact = w.Car.gameObject.AddComponent<TreeContactProbe>();
+            Vector3 tree = TreeField.AnyTrunk(); tree.y = Island.GroundY(tree);
+            w.Car.SetRespawn(tree - Vector3.forward * 9f + Vector3.up * (Island.GroundY(tree - Vector3.forward * 9f) - tree.y), Quaternion.identity); w.Car.Respawn();
+            float far = -9f; for (float t0 = Time.time; Time.time - t0 < 4f;) { Drive(w.Car, 0f, 1f, false); far = Mathf.Max(far, w.Car.transform.position.z - tree.z); yield return null; }
+            // A post-impact ray can miss a thin trunk when a car glances off it.
+            Log($"Tree trunk: closest {-far:0.0} m before centre, collision {contact.Hit}, up {w.Car.transform.up.y:0.00}{(!contact.Hit || far > -1f || far < -3.5f ? "  FAILED" : "")}");
+            Destroy(contact);
+        }
+
         // AI race: the player car is driven by the same AI through the sprint against 3 rivals
         {
             var race = w.Race; var p = race.path;
@@ -198,10 +214,12 @@ public class AutoTest : MonoBehaviour
             yield return new WaitForSeconds(0.5f);
             var me = w.Car.gameObject.AddComponent<AIDriver>();
             me.car = w.Car; me.path = p;
-            int r0 = CarController.TotalRespawns, mine0 = w.Car.Respawns;
+            int mine0 = w.Car.Respawns;
             float t0 = Time.time; bool shot = false;
-            while (Time.time - t0 < 200f && race.LastPlace == 0)
+            float widest = 0f; int wideAt = 0;
+            while (Time.time - t0 < 300f && race.LastPlace == 0)
             {
+                { int i = Mathf.Clamp(me.Index, 1, p.Count - 2); Vector3 side = Vector3.Cross(Vector3.up, (p[i + 1] - p[i - 1]).normalized); float off = Mathf.Abs(Vector3.Dot(w.Car.transform.position - p[i], side)); if (off > widest) { widest = off; wideAt = i; } }
                 if (!shot && Time.time - t0 > 25f) { shot = true; ScreenCapture.CaptureScreenshot(Path.Combine(outDir, "race.png")); }
                 yield return null;
             }
@@ -218,10 +236,11 @@ public class AutoTest : MonoBehaviour
             w.Car.GetComponent<AudioSource>().clip.GetData(clipData, 0);
             foreach (float s in clipData) clipPeak = Mathf.Max(clipPeak, Mathf.Abs(s));
             var src = w.Car.GetComponent<AudioSource>();
-            Log($"Sound: peak {peak:0.00}{(peak < 0.01f || peak > 0.99f ? "  FAILED" : "")} (first read {first:0.00}, clip {clipPeak:0.00}, listener volume {AudioListener.volume:0.0}, focused {Application.isFocused}, playing {src.isPlaying}, volume {src.volume:0.00}, sample {src.timeSamples}, dsp {AudioSettings.dspTime:0.0} s of {Time.realtimeSinceStartup:0.0})");
-            int mine = w.Car.Respawns - mine0;
-            Log(race.LastPlace == 0 ? $"AI race: did not finish in 200 s (path index {me.Index}/{p.Count}, {race.Status.Replace("\n", " ")})"
-                : $"AI race: finished {race.LastPlace} of {RaceManager.Rivals + 1} in {race.LastTime:0.0} s; player respawns {mine}, rival respawns {CarController.TotalRespawns - r0 - mine}");
+            Log($"Sound: peak {peak:0.00}{(Application.isBatchMode ? " (muted)" : peak < 0.01f || peak > 0.99f ? "  FAILED" : "")} (first read {first:0.00}, clip {clipPeak:0.00}, listener volume {AudioListener.volume:0.0}, focused {Application.isFocused}, playing {src.isPlaying}, volume {src.volume:0.00}, sample {src.timeSamples}, dsp {AudioSettings.dspTime:0.0} s of {Time.realtimeSinceStartup:0.0})");
+            Log($"AI race: widest {widest:0.0} m from the road's middle, at path index {wideAt}");
+            int mine = w.Car.Respawns - mine0, theirs = 0; foreach (var a in FindObjectsByType<AIDriver>()) if (a.rival) theirs += a.car.Respawns; // racers only, not traffic
+            Log(race.LastPlace == 0 ? $"AI race: did not finish in 300 s (path index {me.Index}/{p.Count}, {race.Status.Replace("\n", " ")})"
+                : $"AI race: finished {race.LastPlace} of {RaceManager.Rivals + 1} in {race.LastTime:0.0} s; player respawns {mine}, rival respawns {theirs}");
             Destroy(me);
         }
 
@@ -249,7 +268,7 @@ public class AutoTest : MonoBehaviour
         // Beside the car on a named road, looking along it: at = 0..1 along the road
         (string, Vector3, Vector3, Road, float, float) Drive(string name, string road, float at, float time, float side = 4f, float up = 2.1f, float back = 8.5f, bool turn = false)
         {
-            var r = Level.Named(road); int i = Mathf.Clamp((int)(at * r.path.Count), 8, r.path.Count - 12); Vector3 d = (r.path[i + 1] - r.path[i]).normalized * (turn ? -1f : 1f);
+            var r = Level.Named(road); if (r == null) return default; int i = Mathf.Clamp((int)(at * r.path.Count), 8, r.path.Count - 12); Vector3 d = (r.path[i + 1] - r.path[i]).normalized * (turn ? -1f : 1f);
             return (name, r.path[i] - d * back + Vector3.Cross(Vector3.up, d) * side + Vector3.up * up, r.path[i] + d * 7f + Vector3.up * 1.2f, r, turn ? -at : at, time);
         }
         (string, Vector3, Vector3, Road, float, float) Air(string name, Vector3 from, Vector3 to, float time) => (name, from, to, null, 0f, time);
@@ -264,10 +283,11 @@ public class AutoTest : MonoBehaviour
             Drive("d_strait", "Alpine Pacific Highway", 0.12f, 0.45f, 5f, 3f), Drive("d_plains", "Alpine Pacific Highway", 0.8f, 0.4f), Drive("d_inland", "Inland Scenic Route", 0.45f, 0.42f), Drive("d_queens", "Inland Scenic Route", 0.95f, 0.4f, -4f), Drive("d_cook", "Mount Cook Road", 0.5f, 0.38f),
             Drive("d_milford", "Milford Road", 0.85f, 0.42f), Drive("d_glacier", "Glacier Highway", 0.5f, 0.44f), Drive("d_sunset", "Glacier Highway", 0.35f, 0.735f, -5f, 2.6f),
             Drive("r_road", "Desert Road", 0.3f, 0.45f), Drive("r_milford", "Milford Road", 0.85f, 0.42f), Air("r_city", new(508f, 2.4f, 330f), new(500f, 8f, 500f), 0.42f), Drive("n_grass", "Alpine Pacific Highway", 0.8f, 0.4f, 11f, 0.9f, 3f), Drive("n_road", "Surf Highway", 0.5f, 0.4f, 1.5f, 0.7f, 5f), Air("n_beach", new(890f, -10f, 100f), new(1020f, 0f, -30f), 0.4f),
-            Air("city", new(508f, 2.4f, 330f), new(500f, 14f, 500f), 0.42f), Air("citynight", new(506f, 3f, 130f), new(500f, 22f, 330f), 0.95f), Air("harbour", new(420f, 35f, -330f), new(560f, 15f, 200f), 0.45f), Air("wheel", new(190f, 5f, -120f), new(80f, 32f, -70f), 0.72f),
+            Air("city", new(508f, 2.4f, 330f), new(500f, 14f, 500f), 0.42f), Air("citynight", new(506f, 3f, 130f), new(500f, 22f, 330f), 0.95f), Air("harbour", new(420f, 35f, -330f), new(560f, 15f, 200f), 0.45f), Drive("night", Level.Roads[0].name, 0.3f, 0.95f, 0f, 2.6f, 9f), Air("wheel", new(190f, 5f, -120f), new(80f, 32f, -70f), 0.72f),
         };
         foreach (var (name, pos, look, road, at, time) in shots)
         {
+            if (name == null) continue; // that road is not on this map
             w.DayNight.time = time; w.Weather.Force(name.StartsWith("r_") ? Weather.Kind.Rain : Weather.Kind.Clear, true);
             var r = road ?? Level.Roads[0]; Vector3 spot = road != null ? Pt(r, Mathf.Abs(at)) : new Vector3(pos.x, 0f, pos.z) - (look - pos).normalized * 15f;
             Vector3 fwd = road != null ? (look - spot) : look - pos; fwd.y = 0f;
@@ -279,6 +299,45 @@ public class AutoTest : MonoBehaviour
             Log($"{name}: {tiers.Fps:0} FPS");
             w.Car.GetComponent<Rigidbody>().isKinematic = false;
         }
+        tiers.SetManual(null);
+    }
+
+    // What each Ultra feature costs: average frame time with everything on, then with one thing off at a time.
+    IEnumerator Costs()
+    {
+        var w = World.I; var tiers = FindAnyObjectByType<TierManager>(); var cam = Camera.main; cam.GetComponent<ChaseCamera>().enabled = false;
+        var args = System.Environment.GetCommandLineArgs(); int ti = System.Array.IndexOf(args, "-tier"); var tier = ti > 0 ? System.Enum.Parse<Tier>(args[ti + 1]) : Tier.Ultra;
+        w.DayNight.dayLengthSec = 1e9f; w.DayNight.time = 0.42f; w.Weather.Force(Weather.Kind.Clear, true);
+        var extra = cam.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+        UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset Urp() => (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
+        void Land(System.Action<Terrain> f) { foreach (var l in Island.Parts) f(l); }
+        var off = new (string, System.Action)[]
+        {
+            ("all on", () => { }), ("all on again", () => { }), ("no MSAA", () => Urp().msaaSampleCount = 1), ("no SMAA", () => extra.antialiasing = 0), ("no post", () => extra.renderPostProcessing = false),
+            ("no sun shadows", () => w.DayNight.sun.shadows = LightShadows.None), ("shadow map 2048", () => Urp().mainLightShadowmapResolution = 2048), ("no grass", () => Land(l => l.detailObjectDistance = 0f)),
+            ("no trees", () => TreeField.Distance = 0f), ("trees to 1200 m", () => TreeField.Distance = 1200f), ("no land", () => Land(l => l.drawHeightmap = false)), ("land error 5", () => Land(l => l.heightmapPixelError = 5f)),
+            ("no city tiles", () => w.Streamer.gameObject.SetActive(false)), ("no ultra water", () => Shader.DisableKeyword("APEX_ULTRA")), ("no traffic", () => w.Traffic.SetCount(0)), ("half pixels", () => Urp().renderScale *= 0.7f),
+        };
+        tiers.SetManual(tier); yield return new WaitForSecondsRealtime(3f);
+        var sizes = new System.Collections.Generic.Dictionary<string, long>(); var big = new System.Collections.Generic.List<(long, string)>();
+        foreach (var o in Resources.FindObjectsOfTypeAll<Object>())
+        {
+            long n = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(o); string kind = o.GetType().Name; sizes.TryGetValue(kind, out long had); sizes[kind] = had + n;
+            if (n > 1 << 20) big.Add((n, kind + " " + o.name));
+        }
+        foreach (var k in System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(sizes, k => k.Value), 12)) Log($"memory {k.Key}: {k.Value >> 20} MB");
+        foreach (var (n, name) in System.Linq.Enumerable.Take(System.Linq.Enumerable.OrderByDescending(big, b => b.Item1), 40)) Log($"memory   {n >> 20} MB {name}");
+        Log($"memory total: Unity {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20} MB, reserved {UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20} MB, scripts {System.GC.GetTotalMemory(false) >> 20} MB");
+        foreach (var (place, at, look) in new[] { ("city", new Vector3(508f, 2.4f, 330f), new Vector3(500f, 14f, 500f)), ("country", new Vector3(1500f, 120f, -620f), new Vector3(500f, 20f, 400f)) })
+            foreach (var (name, act) in off)
+            {
+                tiers.SetManual(tier); w.Streamer.gameObject.SetActive(true); Land(l => l.drawHeightmap = true);
+                w.Car.SetRespawn(at + (look - at).normalized * 12f, Quaternion.identity); w.Car.GetComponent<Rigidbody>().isKinematic = true; w.Car.transform.position = at + Vector3.up * 40f;
+                cam.transform.position = at; cam.transform.LookAt(look); yield return new WaitForSecondsRealtime(1f);
+                act(); Application.targetFrameRate = -1; yield return new WaitForSecondsRealtime(1f);
+                int f0 = Time.frameCount; float t0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(2f);
+                Log($"cost {place,-8} {name,-16} {(Time.realtimeSinceStartup - t0) * 1000f / (Time.frameCount - f0):0.0} ms");
+            }
         tiers.SetManual(null);
     }
 
@@ -333,6 +392,12 @@ public class AutoTest : MonoBehaviour
 }
 
 // Test-only: times the parts of a frame (physics, scripts, render) and logs the slow ones.
+public class TreeContactProbe : MonoBehaviour
+{
+    public bool Hit { get; private set; }
+    void OnCollisionEnter(Collision c) { if (c.collider.name == "Trunks") Hit = true; }
+}
+
 [DefaultExecutionOrder(-10000)]
 public class FrameProbe : MonoBehaviour
 {

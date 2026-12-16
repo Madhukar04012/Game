@@ -108,6 +108,15 @@ Shader "ApexCoast/Water"
                 float band = sin(depth * 4.2 + _Time.y * 1.1 + noise(p * 0.12) * 5) * 0.5 + 0.5;
                 float foam = saturate(1 - depth / 1.6) * smoothstep(0.35, 0.8, band * 0.6 + noise(p * 1.4 + _Time.y * 0.3) * 0.6);
                 col = lerp(col, (lit + _SkyLow.rgb * 0.4) * 0.85, saturate(foam * 0.85 * calm));
+                #ifdef APEX_ULTRA
+                // Broken, shore-parallel surf. Depth contours wrap the real inlets.
+                float swell = depth * 3.1 + _Time.y * 1.45 + noise(p * 0.034) * 3;
+                float breaker = smoothstep(0.63, 0.98, sin(swell)) * (1 - smoothstep(0.4, 4.3, depth));
+                float lace = noise(p * 1.8 - _Time.y * 0.27);
+                float wash = breaker * smoothstep(0.16, 0.73, lace) * (1 - _Lake);
+                col = lerp(col, lit * 0.74 + _SkyLow.rgb * 0.38, wash * 0.82);
+                foam = max(foam, wash);
+                #endif
                 float alpha = saturate(max(saturate(depth * 0.45 + 0.25), max(fresnel, foam))) * lerp(1, saturate(depth * 4), _Lake);
                 return half4(MixFog(col, i.fog), alpha);
             }

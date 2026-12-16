@@ -22,6 +22,44 @@ public static class Landmarks
 
     static void Props(GameObject go) { if (go) foreach (var t in go.GetComponentsInChildren<Transform>()) if (t == go.transform) t.gameObject.layer = PropsLayer; }
 
+    // Short runs of post-and-rail fencing follow pasture contours. Reject
+    // junctions, steep cuttings and bridges instead of blocking the road.
+    static void Paddock(MeshBuilder mb, Road road, int first, int side)
+    {
+        var points = road.path;
+        Vector3 last = default;
+        bool linked = false;
+        for (int k = first; k < Mathf.Min(first + 14, points.Count - 1); k++)
+        {
+            Vector3 lateral = Vector3.Cross(Vector3.up, points[k + 1] - points[k - 1]).normalized;
+            Vector3 foot = points[k] + lateral * (side * (road.width * 0.5f + 7f));
+            foot.y = Island.GroundY(foot);
+            if (road.bridge[k] || foot.y < 0.6f || Mathf.Abs(foot.y - points[k].y) > 3f ||
+                Level.Inside(Level.City, foot, -35f) || Level.OtherRoad(road, foot, 17f) ||
+                Island.KindAt(foot) != Ground.Grass)
+            {
+                linked = false;
+                continue;
+            }
+            Vector3 segment = foot - last;
+            float span = segment.magnitude;
+            if (linked && span > 0.3f && span < 13f && Mathf.Abs(segment.y) < 1.8f)
+            {
+                Quaternion q = Quaternion.LookRotation(segment);
+                int bays = Mathf.CeilToInt(span / 3.5f);
+                for (int post = 0; post < bays; post++)
+                    mb.Box(last + segment * (post / (float)bays) + Vector3.up * 0.49f,
+                        new Vector3(0.13f, 1.38f, 0.13f), q, wood);
+                for (int rail = 0; rail < 2; rail++)
+                    mb.Box((foot + last) * 0.5f + Vector3.up * (0.52f + 0.48f * rail),
+                        new Vector3(0.075f, 0.135f, span + 0.04f), q, wood);
+            }
+            last = foot;
+            linked = true;
+        }
+        if (linked) mb.Box(last + Vector3.up * 0.49f, new Vector3(0.13f, 1.38f, 0.13f), Quaternion.identity, wood);
+    }
+
     // ---- along the roads ----
     static void RoadSide(Transform root, Road r)
     {
@@ -69,6 +107,11 @@ public static class Landmarks
                 if (bridge && i % 8 == 0) Lamp(mb, mid, right * (i % 16 == 0 ? 1f : -1f), q, 9.3f);
                 if (power && i % 11 == 0 && !bridge && !Level.Inside(Level.City, mid, -420f)) poles.Add(mid - right * 14.5f);
             }
+            if (r.name is "Inland Scenic Route" or "Alpine Pacific Highway" or "Surf Highway" or "Twin Coast Highway")
+            {
+                Paddock(mb, r, start, 1);
+                Paddock(mb, r, start + 21, -1);
+            }
             Props(mb.Build("Roadside", root));
         }
         // Power line along the mountain road: poles with crossarms, three sagging wires
@@ -111,6 +154,8 @@ public static class Landmarks
             for (int row = 0; row < 3; row++)
                 for (int col = 0; col < (x0 < 500f ? 12 : 7); col++)
                 {
+                    // Keep the Southwestern Motorway clear through the freight yard.
+                    if (x0 < 500f && col >= 4 && col <= 10) continue;
                     int high = rng.Next(0, 4);
                     for (int k = 0; k < high; k++)
                     {
@@ -123,7 +168,7 @@ public static class Landmarks
         yard.Build("Containers", root);
 
         var big = new MeshBuilder(); Material craneRed = mat(new Color(0.82f, 0.22f, 0.12f));
-        foreach (float x in new[] { 300f, 380f, 930f })
+        foreach (float x in new[] { 284f, 442f, 930f })
         {
             foreach (float dx in new[] { -8f, 8f })
             {

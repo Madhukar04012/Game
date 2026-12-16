@@ -16,7 +16,6 @@ MonoBehaviour:
   carClass: D Street
   body: 1
   paint: {r: 0.95686275, g: 0.8784314, b: 0.3019608, a: 1}
-  model: {fileID: 317270549439518381, guid: 18cf1a4759d79924dbd821602a16ba44, type: 3}
   mass: 820
   halfTrack: 0.619
   frontAxle: 1.185

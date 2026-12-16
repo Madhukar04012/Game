@@ -16,7 +16,6 @@ MonoBehaviour:
   carClass: C Sport
   body: 1
   paint: {r: 0.5529412, g: 0.7764706, b: 0.24705882, a: 1}
-  model: {fileID: 810344840152414131, guid: 7538652e1b6ef8a45aa1d6b771acf424, type: 3}
   mass: 900
   halfTrack: 0.77
   frontAxle: 1.2

@@ -10,13 +10,38 @@ public class ChaseCamera : MonoBehaviour
     public float height = 2.4f;
 
     static readonly Vector2[] Views = { new(6.5f, 2.4f), new(9f, 3.4f), new(4.5f, 1.7f) }; // (distance, height)
+    static readonly string[] ViewNames = { "NORMAL", "FAR", "CLOSE" };
     int view;
 
-    public void NextView()
+    public bool OrbitMode { get; set; }
+    public bool ManualOrbit { get; set; }
+    public float OrbitYawOffset { get; set; }
+    public float OrbitPitch { get; set; } = 14f;
+    public float OrbitDist { get; set; } = 5.6f;
+    float orbitAngle = 32f;
+
+    public void SetShowroomAngle(float yawDeg, float pitchDeg, float dist, bool autoRotate)
+    {
+        ManualOrbit = !autoRotate;
+        OrbitYawOffset = yawDeg;
+        OrbitPitch = Mathf.Clamp(pitchDeg, 4f, 45f);
+        OrbitDist = Mathf.Clamp(dist, 3.8f, 9f);
+        if (!autoRotate) orbitAngle = 0f;
+    }
+
+    public void DragOrbit(Vector2 delta)
+    {
+        ManualOrbit = true;
+        OrbitYawOffset += delta.x * 0.35f;
+        OrbitPitch = Mathf.Clamp(OrbitPitch - delta.y * 0.22f, 4f, 45f);
+    }
+
+    public string NextView()
     {
         view = (view + 1) % Views.Length;
         distance = Views[view].x;
         height = Views[view].y;
+        return ViewNames[view];
     }
 
     Camera cam;
@@ -34,7 +59,21 @@ public class ChaseCamera : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!car || Time.deltaTime <= 0f) return;
+        if (!car) return;
+        if (OrbitMode)
+        {
+            if (!ManualOrbit) orbitAngle += Time.unscaledDeltaTime * 14f;
+            float yaw = (orbitAngle + OrbitYawOffset) * Mathf.Deg2Rad;
+            float pitch = OrbitPitch * Mathf.Deg2Rad;
+            float horiz = Mathf.Cos(pitch) * OrbitDist;
+            Vector3 offset = new Vector3(Mathf.Sin(yaw) * horiz, Mathf.Sin(pitch) * OrbitDist + 0.55f, Mathf.Cos(yaw) * horiz);
+            Vector3 desiredPos = car.transform.position + offset;
+            transform.position = Vector3.Lerp(transform.position, desiredPos, 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime));
+            transform.LookAt(car.transform.position + Vector3.up * 0.65f);
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 48f, 1f - Mathf.Exp(-8f * Time.unscaledDeltaTime));
+            return;
+        }
+        if (Time.deltaTime <= 0f) return;
         Transform t = car.transform;
         Vector3 fwd = Flat(t.forward);
         if (fwd == Vector3.zero) fwd = lookDir;

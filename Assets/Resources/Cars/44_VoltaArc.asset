@@ -16,7 +16,6 @@ MonoBehaviour:
   carClass: S Hyper
   body: 1
   paint: {r: 0, g: 0.6509804, b: 0.6509804, a: 1}
-  model: {fileID: 7247108650562886513, guid: 842e9f948e6146c428c460ea8073901c, type: 3}
   mass: 2200
   halfTrack: 0.81
   frontAxle: 1.45

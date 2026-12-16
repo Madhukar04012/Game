@@ -48,6 +48,7 @@ public class World : MonoBehaviour
         RenderSettings.skybox = new Material(Resources.Load<Material>("SkyMat"));
         RenderSettings.defaultReflectionMode = UnityEngine.Rendering.DefaultReflectionMode.Custom;
         RenderSettings.customReflectionTexture = Resources.Load<Cubemap>("SkyCube");
+        RenderSettings.skybox.SetTexture("_SkyPhoto", RenderSettings.customReflectionTexture);
 
         // Sprint along Coral Highway: gates every ~10 samples, finish near the end
         var race = new GameObject("Race").AddComponent<RaceManager>();
@@ -56,7 +57,7 @@ public class World : MonoBehaviour
         for (int i = 2; i < path.Count - 3; i += 12) gateIdx.Add(i);
         gateIdx.Add(path.Count - 2);
         race.path = path;
-        race.checkpoints = new Checkpoint[gateIdx.Count];
+        race.checkpoints = new Checkpoint[gateIdx.Count]; race.gateAt = gateIdx;
         race.gateRenderers = new Renderer[gateIdx.Count][];
         for (int g = 0; g < gateIdx.Count; g++)
         {
@@ -96,6 +97,8 @@ public class World : MonoBehaviour
         glow.EnableKeyword("_EMISSION");
         Streamer.glow = glow;
         Landmarks.Build(staticRoot, Mat, glow);
+        var life = new GameObject("Coastal life").AddComponent<CoastLife>();
+        life.Init(cam.transform, Mat(new Color(0.77f,0.78f,0.79f)), Mat(new Color(0.75f,0.86f,0.88f)));
         Streamer.Init();
         Places.Build(staticRoot, Mat, glow, Streamer.Facades);
         Streamer.target = Car.transform;
@@ -116,6 +119,8 @@ public class World : MonoBehaviour
         vol.isGlobal = true;
         vol.sharedProfile = Resources.Load<UnityEngine.Rendering.VolumeProfile>("PostProfile");
 
+        DayNight.BindProfile(vol.profile); // instance only, preserve the source asset
+
         Traffic = new GameObject("Traffic").AddComponent<Traffic>();
         Traffic.player = Car.transform;
         CarChanged += c => Traffic.player = c.transform;
@@ -124,8 +129,9 @@ public class World : MonoBehaviour
         {
             Traffic.SetCount(t switch { Tier.Lite => 3, Tier.Low => 5, Tier.Mid => 8, _ => 12 });
             Streamer.Configure(t >= Tier.High ? 3 : t == Tier.Mid ? 2 : 1, TierManager.DecorShare[(int)t]);
+            life.SetTier(t);
             Weather.SetBudget(t);
-            DayNight.headlights = t > Tier.Lite;
+            DayNight.headlights = t > Tier.Lite; DayNight.farBeams = t >= Tier.High;
             Weather.SetFogBase(tiers.FogStart, tiers.FogEnd);
         };
         tiers.Init();
@@ -134,6 +140,7 @@ public class World : MonoBehaviour
         ui.race = race; ui.tiers = tiers;
         ui.Build();
 
+        Debug.Log($"[ApexCoast] Ready {Application.version}, {SystemInfo.graphicsDeviceType}, {tiers.Current}, {Level.Roads.Length} roads, {specs.Length} cars");
         AutoTest.StartIfRequested(gameObject);
     }
 
@@ -158,17 +165,25 @@ public class World : MonoBehaviour
         Quaternion rRot = Quaternion.identity;
         if (Car)
         {
-            pos = Car.transform.position + Vector3.up * 0.5f;
-            rot = Quaternion.LookRotation(Vector3.ProjectOnPlane(Car.transform.forward, Vector3.up));
+            pos = Car.transform.position;
+            var heading = Vector3.ProjectOnPlane(Car.transform.forward, Vector3.up);
+            rot = heading.sqrMagnitude > 0.001f ? Quaternion.LookRotation(heading) : Car.respawnRot;
             rPos = Car.respawnPos; rRot = Car.respawnRot;
             Destroy(Car.gameObject);
         }
-        Car = BuildCar(Garage.Tuned(specs[index]), pos, rot);
+        var selected = Garage.Tuned(specs[index]);
+        // The lobby pauses before the first physics tick. Seat the tyres on the
+        // actual deck instead of displaying the default spawn clearance.
+        if ((!Car || Time.timeScale == 0f) && Physics.Raycast(pos + Vector3.up, Vector3.down,
+            out var surface, 2.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+            && surface.normal.y > 0.985f && !surface.rigidbody)
+            pos.y = surface.point.y + selected.restLength - 0.08f + selected.wheelRadius - 0.3f;
+        Car = BuildCar(selected, pos, rot);
         Garage.ApplyPaint(Car.gameObject, specs[index]);
         Car.gameObject.AddComponent<CarAudio>().car = Car;
         Car.SetRespawn(rPos, rRot);
         Car.assists = GameSettings.Assists;
-        race.car = Car;
+        race.SetPlayer(Car);
         chase.car = Car;
         CarChanged?.Invoke(Car);
         Resources.UnloadUnusedAssets(); // frees the previous car's model
@@ -186,6 +201,13 @@ public class World : MonoBehaviour
         l.shadows = LightShadows.None;
         l.enabled = false;
         DayNight.headlight = l;
+
+        // The near beam meets the road too flat to reach past 15 m
+        var f = Instantiate(l, c.transform);
+        f.transform.localPosition += Vector3.up * 1.1f;
+        f.transform.localRotation = Quaternion.Euler(2f, 0f, 0f);
+        f.range = 120f; f.spotAngle = 28f; f.innerSpotAngle = 3f;
+        DayNight.farBeam = f;
     }
 
     public CarController SpawnRival(CarSpec s, Vector3 pos, Quaternion rot)
@@ -198,6 +220,7 @@ public class World : MonoBehaviour
 
     CarController BuildCar(CarSpec s, Vector3 pos, Quaternion rot)
     {
+        float began = Time.realtimeSinceStartup;
         var go = new GameObject(s.displayName);
         go.layer = 2; // Ignore Raycast, so the wheel rays never hit the car itself
         go.transform.SetPositionAndRotation(pos, rot);
@@ -207,7 +230,7 @@ public class World : MonoBehaviour
         go.AddComponent<CarFx>().car = car;
 
         float len0 = s.frontAxle - s.rearAxle + 1.4f, wid0 = s.halfTrack * 2f + 0.2f, mid0 = (s.frontAxle + s.rearAxle) * 0.5f;
-        var model = s.Model;
+        var model = s.Model; float loaded = Time.realtimeSinceStartup;
         if (model)
         {
             // Real model: its origin is on the ground at mid-wheelbase, so drop it by the resting ride height.
@@ -224,7 +247,8 @@ public class World : MonoBehaviour
             mc.center = new Vector3(0f, 0.6f, mid0);
             mc.size = new Vector3(wid0, 0.55f, len0);
             AddBlob(go, wid0, len0);
-            return car;
+            if (Time.realtimeSinceStartup - began > 0.016f) Debug.Log($"[car] {s.displayName}: loading {(loaded - began) * 1000f:0} ms, the rest {(Time.realtimeSinceStartup - loaded) * 1000f:0} ms");
+        return car;
         }
 
         // Placeholder bodies: one shape per body style, sized from the axles.
@@ -270,18 +294,37 @@ public class World : MonoBehaviour
     static void DropCollider(GameObject o)
     {
         var c = o.GetComponent<Collider>();
+        if (!c) return; // A stripped primitive may have no physics component.
         c.enabled = false;
         Destroy(c);
     }
 
+    Mesh shadowDisc;
     void AddBlob(GameObject go, float wid, float len)
     {
-        var blob = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        blob.name = "BlobShadow";
-        DropCollider(blob); // rivals are built inside a trigger callback, where DestroyImmediate is refused
+        // A visual shadow needs no collider. Android can strip the implicit
+        // CapsuleCollider created by CreatePrimitive(Cylinder).
+        if (!shadowDisc)
+        {
+            const int sides = 24;
+            var vertices = new Vector3[sides + 1];
+            var triangles = new int[sides * 3];
+            for (int k = 0; k < sides; k++)
+            {
+                float a = k * 2f * Mathf.PI / sides;
+                vertices[k+1] = new Vector3(Mathf.Sin(a),0f,Mathf.Cos(a)) * 0.5f;
+                triangles[k*3+1] = k+1;
+                triangles[k*3+2] = (k+1)%sides + 1;
+            }
+            shadowDisc = new Mesh { name = "Contact shadow disc", vertices = vertices, triangles = triangles };
+            shadowDisc.RecalculateNormals();
+            shadowDisc.UploadMeshData(true);
+        }
+        var blob = new GameObject("BlobShadow");
+        blob.AddComponent<MeshFilter>().sharedMesh = shadowDisc;
         blob.transform.SetParent(go.transform, false); // destroyed with the car
         blob.transform.localScale = new Vector3(wid + 0.3f, 0.005f, len + 0.3f);
-        var br = blob.GetComponent<Renderer>();
+        var br = blob.AddComponent<MeshRenderer>();
         br.sharedMaterial = Mat(new Color(0.08f, 0.08f, 0.08f));
         br.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         blob.AddComponent<BlobShadow>().car = go.transform;
@@ -294,7 +337,7 @@ public class World : MonoBehaviour
         var trig = go.AddComponent<BoxCollider>();
         trig.isTrigger = true;
         trig.center = new Vector3(0f, 3f, 0f);
-        trig.size = new Vector3(18f, 6f, 2f);
+        trig.size = new Vector3(34f, 10f, 2f); // wider than the road: running wide in a bend still counts
         var cp = go.AddComponent<Checkpoint>();
         cp.index = index;
         cp.race = race;

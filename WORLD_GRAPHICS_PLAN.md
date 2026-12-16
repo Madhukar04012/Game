@@ -2,7 +2,7 @@
 
 ## Working limits
 
-Keep the entire installed Android game below 2,000 MB. Budget 1,650 MB before contingency, including 370 MB for the separate vehicle project. Count shared dependencies once. Use actual installed sizes and build reports. Track runtime memory independently. Keep car art, catalogue generation, wheel pivots and saved IDs with the vehicle artist.
+There is no fixed install-size limit or vehicle storage cap. Prioritise visual quality and sustained performance. Count shared dependencies once. Use actual installed sizes and build reports. Track runtime memory independently. Keep car art, catalogue generation, wheel pivots and saved IDs with the vehicle artist.
 
 ## First pass implemented in source
 

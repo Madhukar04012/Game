@@ -73,4 +73,6 @@ public static class GameSettings
     public static bool Assists { get => PlayerPrefs.GetInt("assists", 1) == 1; set => PlayerPrefs.SetInt("assists", value ? 1 : 0); }
     public static bool Haptics { get => PlayerPrefs.GetInt("haptics", 1) == 1; set => PlayerPrefs.SetInt("haptics", value ? 1 : 0); }
     public static int Car { get => PlayerPrefs.GetInt("car", 1); set => PlayerPrefs.SetInt("car", value); }
+    public static bool FirstRunDone { get => PlayerPrefs.GetInt("firstRunDone", 0) == 1; set { PlayerPrefs.SetInt("firstRunDone", value ? 1 : 0); PlayerPrefs.Save(); } }
+    public static float TiltSensitivity { get => Mathf.Clamp(PlayerPrefs.GetFloat("tiltSens", 1f), 0.5f, 2f); set => PlayerPrefs.SetFloat("tiltSens", Mathf.Clamp(value, 0.5f, 2f)); }
 }

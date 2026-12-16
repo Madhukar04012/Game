@@ -12,8 +12,10 @@ public static class NzMap
     public const float Step = Island.Size / (W - 1);
     public const int GW = 1024, GH = 2048;      // coast grid
     public const float Cell = Island.Size / GW;
-    const string Dir = "MapData/NZ/";
-    const float Cos = 0.8660254f, Sin = 0.5f;   // map turned by 30 degrees
+    const string Dir = "MapData/Northland/";
+    const float Cos = 0.9205049f, Sin = 0.3907311f; // +23 deg rotation so Northland runs straight up +z
+    const float Scale = 20f; // 1:20 uniform scale (~170 km² Auckland & Northland)
+    const double BaseLat = -36.848, BaseLon = 174.763; // Auckland CBD -> (500, 500)
 
     public class Lens
     {
@@ -23,19 +25,16 @@ public static class NzMap
     }
     public static readonly Lens[] Lenses =
     {
-        new() { name = "Rotorua", lat = -38.12, lon = 176.30, at = new(-820, 380), scale = 26, drop = 9, full = 420, fade = 620, lakeLat = -38.08, lakeLon = 176.27 },
-        new() { name = "Taupo", lat = -38.80, lon = 175.90, at = new(-700, 1500), scale = 44, drop = 9, full = 540, fade = 700, lakeLat = -38.80, lakeLon = 175.90 },
-        new() { name = "Tongariro", lat = -39.22, lon = 175.60, at = new(-800, 2600), scale = 24, drop = 8, full = 500, fade = 640 },
-        new() { name = "Taranaki", lat = -39.297, lon = 174.063, at = new(330, 2150), scale = 24, drop = 11, full = 470, fade = 640 },
-        new() { name = "Wellington", lat = -41.29, lon = 174.79, at = new(-1000, 3420), scale = 22, drop = 7, full = 440, fade = 590 },
-        new() { name = "Aoraki", lat = -43.62, lon = 170.17, at = new(200, 5600), scale = 20, drop = 8.5f, full = 700, fade = 950 },
-        new() { name = "Queenstown", lat = -45.05, lon = 168.66, at = new(60, 7150), scale = 24, drop = 8.5f, full = 520, fade = 700, lakeLat = -45.06, lakeLon = 168.63 },
-        new() { name = "Milford", lat = -44.64, lon = 167.90, at = new(1150, 6650), scale = 18, drop = 8.5f, full = 560, fade = 760, fjord = true },
+        new() { name = "Auckland", lat = -36.848, lon = 174.763, at = new(500, 500), scale = 14, drop = 5, full = 900, fade = 1350 },
+        new() { name = "Piha", lat = -36.953, lon = 174.469, at = PlaceBase(-36.953, 174.469), scale = 14, drop = 5, full = 650, fade = 950 },
+        new() { name = "Hamilton", lat = -37.787, lon = 175.279, at = PlaceBase(-37.787, 175.279), scale = 16, drop = 5, full = 900, fade = 1350 },
+        new() { name = "Whangarei", lat = -35.725, lon = 174.323, at = PlaceBase(-35.725, 174.323), scale = 16, drop = 5, full = 900, fade = 1350 },
+        new() { name = "Kerikeri", lat = -35.228, lon = 173.950, at = PlaceBase(-35.228, 173.950), scale = 16, drop = 5, full = 950, fade = 1400 },
     };
     public static readonly List<Lake> Lakes = new(); // water id = index + 2 (0 land, 1 sea)
-    static readonly (string name, Vector2 at, Vector2 r, float turn)[] MadeLakes = { ("Pukaki", new(-290, 6380), new(115, 280), 30f), ("Tekapo", new(-560, 5760), new(85, 190), 12f) };
+    static readonly (string name, Vector2 at, Vector2 r, float turn)[] MadeLakes = { ("Pupuke", new(520, 920), new(55, 70), 15f) };
 
-    static readonly Vector2[] Sound = { new(985, 6735), new(1150, 6650), new(1480, 6600), new(1760, 6555), new(2200, 6500) };
+    static readonly Vector2[] Sound = System.Array.Empty<Vector2>();
 
     public static float[,] Height;  // natural land, metres [z, x]
     public static byte[,] Water;    // coast grid [z, x]
@@ -88,7 +87,7 @@ public static class NzMap
 
     static float Low(float[] a, double lat, double lon, float cap = 1e9f)
     {
-        var (x, y) = Pixel(lat, lon, 7); x -= bx * 256 + 0.5; y -= by * 256 + 0.5;
+        var (x, y) = Pixel(lat, lon, 9); x -= bx * 256 + 0.5; y -= by * 256 + 0.5;
         if (x < 0 || y < 0 || x >= bw - 1 || y >= bh - 1) return -cap < -1e8f ? -100f : -cap;
         int ix = (int)x, iy = (int)y; float fx = (float)(x - ix), fy = (float)(y - iy); int i = iy * bw + ix;
         float C(float v) => Mathf.Clamp(v, -cap, cap);
@@ -109,37 +108,37 @@ public static class NzMap
         return Mathf.Lerp(Mathf.Lerp(C(a), C(b), fx), Mathf.Lerp(C(c), C(d), fx), fy);
     }
 
-    // ---- map <-> game ----
-    static readonly Vector2[] Along = { new(-200, -925), new(0, 300), new(427, 3350), new(440, 3480), new(1300, 8000), new(1400, 8500) }; // km down the country -> game z
-    static float Piece(float v, bool back)
+    // ---- map <-> game (Part 1: Auckland & Northland, +z = North, +x = East) ----
+    static Vector2 PlaceBase(double lat, double lon)
     {
-        for (int i = 1; ; i++)
-        {
-            Vector2 a = Along[i - 1], b = Along[i]; if (back) { a = new(a.y, a.x); b = new(b.y, b.x); }
-            if (v <= b.x || i == Along.Length - 1) return Mathf.LerpUnclamped(a.y, b.y, (v - a.x) / (b.x - a.x));
-        }
+        double dN = (lat - BaseLat) * 111200.0;
+        double dE = (lon - BaseLon) * 111320.0 * System.Math.Cos(BaseLat * System.Math.PI / 180.0);
+        return new Vector2(500f + (float)(dE * Cos + dN * Sin) / Scale, 500f + (float)(dN * Cos - dE * Sin) / Scale);
     }
     static void Real(float gx, float gz, out double lat, out double lon)
     {
-        float x = (gx - 500f) / 6.4f, z = Piece(gz, true);
-        lat = -36.85 - (z * Cos - x * Sin) / 111.2; lon = 174.76 - (z * Sin + x * Cos) / 83.37;
+        double u = (gx - 500.0) * Scale, v = (gz - 500.0) * Scale;
+        double dE = u * Cos - v * Sin, dN = v * Cos + u * Sin;
+        lat = BaseLat + dN / 111200.0;
+        lon = BaseLon + dE / (111320.0 * System.Math.Cos(BaseLat * System.Math.PI / 180.0));
     }
     static void Real(Lens l, float gx, float gz, out double lat, out double lon)
     {
-        float x = (gx - l.at.x) * l.scale / 1000f, z = (gz - l.at.y) * l.scale / 1000f;
-        lat = l.lat - (z * Cos - x * Sin) / 111.2; lon = l.lon - (z * Sin + x * Cos) / (111.32 * System.Math.Cos(l.lat * System.Math.PI / 180.0));
+        double u = (gx - l.at.x) * l.scale, v = (gz - l.at.y) * l.scale;
+        double dE = u * Cos - v * Sin, dN = v * Cos + u * Sin;
+        lat = l.lat + dN / 111200.0;
+        lon = l.lon + dE / (111320.0 * System.Math.Cos(l.lat * System.Math.PI / 180.0));
     }
     // Where a real place ends up in the game (inside a lens if one shows it)
     public static Vector2 Place(double lat, double lon)
     {
         foreach (var l in Lenses)
         {
-            double s = -(lat - l.lat) * 111.2, w = -(lon - l.lon) * 111.32 * System.Math.Cos(l.lat * System.Math.PI / 180.0);
-            var o = new Vector2((float)(w * Cos - s * Sin), (float)(s * Cos + w * Sin)) * 1000f / l.scale;
+            double dN = (lat - l.lat) * 111200.0, dE = (lon - l.lon) * 111320.0 * System.Math.Cos(l.lat * System.Math.PI / 180.0);
+            var o = new Vector2((float)(dE * Cos + dN * Sin), (float)(dN * Cos - dE * Sin)) / l.scale;
             if (o.magnitude < l.full * 0.97f) return l.at + o;
         }
-        double ss = -(lat + 36.85) * 111.2, ww = -(lon - 174.76) * 83.37;
-        return new Vector2(500f + (float)(ww * Cos - ss * Sin) * 6.4f, Piece((float)(ss * Cos + ww * Sin), false));
+        return PlaceBase(lat, lon);
     }
     public static float Weight(Lens l, float x, float z) => S(l.fade, l.full, Vector2.Distance(l.at, new Vector2(x, z)) + (Fbm(x, z, 300f, 3) - 0.5f) * 420f * S(0f, l.full, Vector2.Distance(l.at, new Vector2(x, z)))); // ragged edge, so places don't look cut out with a compass
     public static float S(float a, float b, float v) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a, b, v));
@@ -149,7 +148,7 @@ public static class NzMap
     public static void Build()
     {
         Load();
-        foreach (var (n, a, b) in new[] { ("Milford Sound", -44.64, 167.90), ("Wellington harbour", -41.27, 174.85), ("Queenstown town", -45.03, 168.66) }) Debug.Log($"[NZ] {n}: {Fine(a, b):0.0} m, at {Place(a, b)}");
+        foreach (var (n, a, b) in new[] { ("Auckland CBD", -36.848, 174.763), ("Hamilton", -37.787, 175.279), ("Whangarei", -35.725, 174.323), ("Kerikeri", -35.228, 173.950) }) Debug.Log($"[NZ] {n}: {Fine(a, b):0.0} m, at {Place(a, b)}");
         FindLakes(); Coast();
         Height = new float[H, W];
         Parallel.For(0, H, z => { for (int x = 0; x < W; x++) Height[z, x] = Final(Island.Origin.x + x * Step, Island.Origin.z + z * Step); });
@@ -193,14 +192,7 @@ public static class NzMap
                 float jx = x + (Fbm(x, z, 60f, 3) - 0.5f) * 46f, jz = z + (Fbm(x + 900f, z, 60f, 3) - 0.5f) * 46f; // ragged detail on the small-scale coast
                 foreach (var l in Lenses) { float w = Weight(l, x, z); if (w <= 0f) continue; Real(l, x, z, out double a, out double b); e += w * (Fine(a, b, 30f) - 0.5f); sum += w; }
                 if (sum < 1f) { Real(jx, jz, out double a, out double b); e += (1f - sum) * (Low(e7, a, b, 30f) - 0.5f); } else e /= sum;
-                float bay = (Fbm(x, z, 210f, 3) - 0.5f) * 260f;
-                if (x > -60f && x < 1220f + bay && z > -156f && z < 1130f + bay * 0.6f) e = 1f;           // the city stands on land, with a ragged coast and the surf beaches west of it
-                else if (x > -230f + bay * 0.4f && x < 1290f + bay && z <= -156f && z > -700f + bay) e = -1f; // its harbour is open water
-                for (int k = 1; k < Sound.Length; k++) // Milford Sound, from the village out to the Tasman Sea
-                {
-                    Vector2 a = Sound[k - 1], ab = Sound[k] - a, p = new(x, z); float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
-                    if (Vector2.Distance(p, a + ab * t) < 62f + 12f * k + bay * 0.22f) e = -1f;
-                }
+                if (x > -40f && x < 1040f && z > -40f && z < 1040f) e = 1f; // keep Auckland CBD grid on dry land
                 wet[j, i] = e < 0f;
             }
         });
@@ -328,10 +320,9 @@ public static class NzMap
             h = Mathf.Max(h, Island.SeaY + Mathf.Min(d * 0.05f, 2.4f));
             if (lakeBy[j, i] > 1) h = Mathf.Max(Mathf.Min(h, Cap(lakeLevel, lake, 0.35f)), lakeLevel + Mathf.Min(lake * 0.05f, 2.4f) - Mathf.Max(0f, lake - 45f) * 0.42f); // banks hold the lake in
         }
-        // The city and its quay: flat, with a wall into the harbour
-        if (x > -230f && x < 1230f && z < -156f) h = Mathf.Lerp(h, Mathf.Min(h, -13f), S(-230f, -60f, x) * S(1230f, 1060f, x) * S(-156f, -162f, z));
-        float dx = Mathf.Max(-14f - x, x - 1014f, 0f), dn = Mathf.Max(0f, z - 1014f), ds = Mathf.Max(0f, -156f - z) * 25f;
-        return Mathf.Lerp(-0.15f, h, S(0f, 170f, Mathf.Sqrt(dx * dx + dn * dn + ds * ds)));
+        // Auckland CBD grid: flat level terrain
+        float dx = Mathf.Max(-14f - x, x - 1014f, 0f), dz = Mathf.Max(-160f - z, z - 1014f, 0f);
+        return Mathf.Lerp(-0.15f, h, S(0f, 170f, Mathf.Sqrt(dx * dx + dz * dz)));
     }
 
     // Quick look at the whole map, north up
@@ -342,8 +333,7 @@ public static class NzMap
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
-                float gx = (1f - (x + 0.5f) / w) * Island.Size, gz = (1f - (y + 0.5f) / h) * Island.Size * 2f; // texture row 0 is the bottom = far south
-                gz = (h - 1 - y + 0.5f) / h * Island.Size * 2f;
+                float gx = (x + 0.5f) / w * Island.Size, gz = (y + 0.5f) / h * Island.Size * 2f; // texture row 0 is south (bottom), +x east (right)
                 float e = At(gx, gz), s = Mathf.Clamp(1f + (At(gx - 6f, gz - 6f) - At(gx + 6f, gz + 6f)) * 0.05f, 0.35f, 1.6f); int id = WaterAt(gx + Island.Origin.x, gz + Island.Origin.z);
                 Color c = id == 1 ? Color.Lerp(new Color(0.35f, 0.7f, 0.75f), new Color(0.08f, 0.25f, 0.45f), -e / 20f) : id > 1 ? new Color(0.2f, 0.5f, 0.8f)
                     : Color.Lerp(Color.Lerp(new Color(0.4f, 0.6f, 0.3f), new Color(0.55f, 0.48f, 0.35f), e / 90f), Color.white, (e - 120f) / 110f) * s;
@@ -353,7 +343,7 @@ public static class NzMap
             for (int i = 0; i < r.path.Count; i++)
                 for (int d = 0; d < 9; d++)
                 {
-                    int x = (int)((1f - (r.path[i].x - Island.Origin.x) / Island.Size) * w) + d % 3 - 1, y = h - 1 - (int)((r.path[i].z - Island.Origin.z) / Island.Length * h) + d / 3 - 1;
+                    int x = (int)((r.path[i].x - Island.Origin.x) / Island.Size * w) + d % 3 - 1, y = (int)((r.path[i].z - Island.Origin.z) / Island.Length * h) + d / 3 - 1;
                     if (x >= 0 && y >= 0 && x < w && y < h) px[y * w + x] = r.bridge[i] ? Color.magenta : r.dirt ? new Color(1f, 0.6f, 0.2f) : Color.red;
                 }
         var t = new Texture2D(w, h); t.SetPixels(px); Directory.CreateDirectory("Logs"); File.WriteAllBytes(file, t.EncodeToPNG()); Object.DestroyImmediate(t);

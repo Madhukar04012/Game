@@ -8,6 +8,7 @@ public class CarAudio : MonoBehaviour
 
 
     public CarController car;
+    public float showroomRev;
     AudioSource engine, tyres, wind;
     float rpm = 0.2f;
 
@@ -24,10 +25,11 @@ public class CarAudio : MonoBehaviour
     void Update()
     {
         float speed = Mathf.Abs(car.Speed), share = Mathf.Clamp01(speed / car.spec.topSpeed);
-        float target = car.EngineRev;
-        rpm = Mathf.MoveTowards(rpm, target, 2.5f * Time.deltaTime); // quick drop on a gear change
+        showroomRev = Mathf.MoveTowards(showroomRev, 0f, 1.8f * Time.unscaledDeltaTime);
+        float target = Mathf.Max(car.EngineRev, showroomRev);
+        rpm = Mathf.MoveTowards(rpm, target, 3.2f * Time.unscaledDeltaTime); // quick drop on a gear change
         engine.pitch = Mathf.Lerp(0.5f, 2.2f, rpm) * Mathf.Lerp(1.15f, 0.85f, Mathf.InverseLerp(900f, 1700f, car.spec.mass)); // heavy cars sound deeper
-        engine.volume = 0.18f + 0.22f * car.throttleInput + (car.NitroActive ? 0.15f : 0f);
+        engine.volume = 0.18f + 0.22f * Mathf.Max(car.throttleInput, showroomRev) + (car.NitroActive ? 0.15f : 0f);
 
         float slide = car.WheelsGrounded >= 2 && speed > 5f ? Mathf.InverseLerp(8f, 35f, Mathf.Abs(car.DriftAngle)) : 0f;
         tyres.volume = Mathf.MoveTowards(tyres.volume, slide * 0.35f, 2f * Time.deltaTime);

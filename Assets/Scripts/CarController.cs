@@ -293,12 +293,16 @@ public class CarController : MonoBehaviour
         respawnRot = rot;
     }
 
+    public static readonly System.Collections.Generic.List<CarController> All = new();
+    void OnEnable() => All.Add(this);
+    void OnDisable() => All.Remove(this);
+
     public int Respawns { get; private set; }
-    public static int TotalRespawns;
+
 
     public void Respawn()
     {
-        Respawns++; TotalRespawns++;
+        Respawns++;
         gearIndex = 0; Gear = 1; shiftLeft = 0f; EngineRev = 0.15f;
         System.Array.Clear(lastCompression, 0, lastCompression.Length);
         System.Array.Clear(wheelspin, 0, wheelspin.Length);
@@ -310,7 +314,9 @@ public class CarController : MonoBehaviour
         rb.position = p;
         rb.rotation = respawnRot;
         transform.SetPositionAndRotation(p, respawnRot);
-        flippedTimer = 0f;
-        steer = 0f;
+        flippedTimer = steer = frontSlip = 0f;
+        driftMode = NitroActive = false;
+        Speed = DriftAngle = 0f;
+        WheelsGrounded = 0;
     }
 }

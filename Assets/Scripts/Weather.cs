@@ -46,7 +46,7 @@ public class Weather : MonoBehaviour
         }
         float lo = Mathf.Min(noise), hi = Mathf.Max(noise); var px = new Color32[N * N];
         for (int i = 0; i < noise.Length; i++) { noise[i] = (noise[i] - lo) / (hi - lo); byte k = (byte)(noise[i] * 255f); px[i] = new Color32(k, k, k, 255); }
-        var t = new Texture2D(N, N, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+        var t = new Texture2D(N, N, TextureFormat.RGBA32, true, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4, hideFlags = HideFlags.DontUnloadUnusedAsset }; // only shaders point at it, so the cleanup after a car change would delete it
         t.SetPixels32(px); t.Apply(true, true); Shader.SetGlobalTexture("_ApexNoise", t);
     }
 
@@ -90,7 +90,10 @@ public class Weather : MonoBehaviour
         var rng = new System.Random(1); var d = new float[44100 * 3]; float low = 0f;
         for (int i = 0; i < d.Length; i++) { float w = (float)rng.NextDouble() * 2f - 1f; low += (w - low) * 0.25f; d[i] = low * 0.5f + w * 0.08f; }
         for (int i = 0; i < 4410; i++) d[i] = Mathf.Lerp(d[d.Length - 4410 + i], d[i], i / 4410f); // hide the loop point
-        var clip = AudioClip.Create("RainNoise", d.Length - 4410, 1, 44100, false); clip.SetData(d, 0);
+        int loopSamples = d.Length - 4410;
+        var loop = new float[loopSamples];
+        System.Array.Copy(d, loop, loopSamples);
+        var clip = AudioClip.Create("RainNoise", loopSamples, 1, 44100, false); clip.SetData(loop, 0);
         sound = gameObject.AddComponent<AudioSource>(); sound.clip = clip; sound.loop = true; sound.volume = 0f; sound.spatialBlend = 0f; sound.Play();
     }
 

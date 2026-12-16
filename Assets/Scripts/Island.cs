@@ -4,8 +4,8 @@ using UnityEngine;
 // and the South Island half. The shape comes from real New Zealand data in the editor (NzMap, IslandBaker).
 public static class Island
 {
-    public const float Size = 4608f, Length = Size * 2f, MinY = -30f, MaxY = 450f, SeaY = -1.5f;
-    public static readonly Vector3 Origin = new(-2030f, MinY, -950f);
+    public const float Size = 9216f, Length = Size * 2f, MinY = -30f, MaxY = 450f, SeaY = -1.5f;
+    public static readonly Vector3 Origin = new(-4000f, MinY, -6000f);
     public static Terrain[] Parts;
 
     public static float GroundY(Vector3 p) => Parts[p.z < Origin.z + Size ? 0 : 1].SampleHeight(p) + MinY;

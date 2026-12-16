@@ -17,8 +17,10 @@ public static partial class IslandBaker
     public static void Bake()
     {
         ImportTextures();
-        NzMap.Build(); Level.Roads = RoadFinder.Find();
+        NzMap.Build(); Level.Roads = RoadFinder.Find(); RoadClearance.Align(Level.Roads);
         h = NzMap.Height; FindTowns(); CutRoads();
+        SculptHighlands();
+        RoadClearance.Clear(h,Level.Roads);
         Colors(); HotPools(); Things();
 
         var kinds = new byte[Island.KindW * Island.KindH];
@@ -112,6 +114,75 @@ public static partial class IslandBaker
         });
     }
 
+    // Add stratified ridges and erosion channels to the compressed DEM.
+    // Road cuts, town terraces, lakes and sea margins keep their original heights.
+    static void SculptHighlands()
+    {
+        Parallel.For(0, H, j =>
+        {
+            for (int i = 0; i < W; i++)
+            {
+                float altitude = h[j,i];
+                if (altitude < 50f || road[j,i] < 18f) continue;
+                float x = Island.Origin.x + i * Step, z = Island.Origin.z + j * Step;
+                if (InTown(x,z)) continue;
+                float weight = S(50,165,altitude) * S(18,72,road[j,i]) * S(12,70,NzMap.Shore(x,z));
+                foreach (var town in towns)
+                    weight *= S(town.radius, town.radius + 54f, Vector2.Distance(town.at, new Vector2(x,z)));
+                if (weight <= 0f) continue;
+                float u = x + 32f * (NzMap.Fbm(x,z,112,3) - 0.5f);
+                float v = z + 29f * (NzMap.Fbm(z,x,93,3) - 0.5f);
+                float spine = u * 0.83f + v * 0.56f, across = v * 0.83f - u * 0.56f;
+                float relief = 0f;
+                for (int octave = 0; octave < 4; octave++)
+                {
+                    float f = (1 << octave) / 91f;
+                    float band = Mathf.Abs(2f * Mathf.PerlinNoise(311 + spine*f, 451 + across*f*0.48f) - 1f);
+                    relief += (0.25f - band) * (26f / (1 << octave));
+                }
+                float gully = 1f - S(0f,0.14f,Mathf.Abs(NzMap.Fbm(u,v,52f,3) - 0.5f));
+                h[j,i] = Mathf.Min(Island.MaxY - 1f, altitude + weight * (relief - 3.4f * gully));
+            }
+        });
+    }
+
+    // Refresh only the two terrain assets. Existing routes and reference GUIDs stay intact.
+    public static void RefreshHighlands()
+    {
+        WorldFile.Load(File.ReadAllBytes(Res + "World.bytes"), out Level.Roads, out _, out var placed, out _);
+        NzMap.Build();
+        h = NzMap.Height; FindTowns(); CutRoads(); SculptHighlands();
+        spots.Clear(); spots.AddRange(placed);
+        vents.Clear();
+        foreach (var s in placed)
+            if (s.kind.StartsWith("pool") || s.kind == "steam") vents.Add(new Vector2(s.pos.x,s.pos.z));
+        for (int part = 0; part < 2; part++)
+        {
+            var data = AssetDatabase.LoadAssetAtPath<TerrainData>(Out + $"Island{part}.asset");
+            var trees = data.treePrototypes;
+            var details = data.detailPrototypes;
+            var prefabs = new GameObject[trees.Length + details.Length];
+            for (int i = 0; i < trees.Length; i++) prefabs[i] = trees[i].prefab;
+            for (int i = 0; i < details.Length; i++) prefabs[trees.Length + i] = details[i].prototype;
+            if (trees.Length != FoliageMaker.Trees || details.Length != 6) throw new System.Exception("Unexpected foliage layout");
+            var heights = new float[W,W];
+            int changed = 0;
+            var original = data.GetHeights(0,0,W,W);
+            for (int j = 0; j < W; j++)
+                for (int i = 0; i < W; i++)
+                {
+                    int row = part * (W - 1) + j;
+                    heights[j,i] = Mathf.InverseLerp(Island.MinY, Island.MaxY, h[row,i]);
+                    if (Mathf.Abs(heights[j,i] - original[j,i]) > 0.0002f) changed++;
+                }
+            data.SetHeights(0,0,heights);
+            Plant(data, Island.Origin.z + part * Island.Size, prefabs, part);
+            EditorUtility.SetDirty(data);
+            AssetDatabase.SaveAssetIfDirty(data);
+            Debug.Log($"[Highlands] Island {part}: {changed} changed heights, {data.treeInstanceCount} trees and rocks");
+        }
+    }
+
     static int CellX(float x) => Mathf.Clamp(Mathf.RoundToInt((x - Island.Origin.x) / Step), 0, W - 1);
     static int CellZ(float z) => Mathf.Clamp(Mathf.RoundToInt((z - Island.Origin.z) / Step), 0, H - 1);
     static float S(float a, float b, float v) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(a, b, v));
@@ -128,6 +199,7 @@ public static partial class IslandBaker
     static Color C(int r, int g, int b) => new(r / 255f, g / 255f, b / 255f);
 
     static NzMap.Lens L(string n) => System.Array.Find(NzMap.Lenses, l => l.name == n);
+    static float Lw(NzMap.Lens l, float x, float z) => l != null ? NzMap.Weight(l, x, z) : 0f;
     static readonly NzMap.Lens Tong = L("Tongariro"), Tara = L("Taranaki"), Roto = L("Rotorua"), Cook = L("Aoraki"), Mil = L("Milford");
 
     static Look LookAt(float x, float z)
@@ -135,7 +207,7 @@ public static partial class IslandBaker
         var l = new Look { y = Y(x, z), slope = Slope(x, z), shore = NzMap.Shore(x, z), road = RoadAt(x, z), near = NzMap.NearWater(x, z) };
         float n = NzMap.Fbm(x, z, 55f, 4) - 0.5f, big = NzMap.Fbm(x + 700f, z, 300f, 3), south = S(3350f, 3650f, z);
         float west = south * S(-60f, 160f, x - Alps(z) + n * 120f), dry = south * (1f - west) * S(4500f, 5400f, z);
-        float volcano = NzMap.Weight(Tong, x, z), tara = NzMap.Weight(Tara, x, z), summit = Vector2.Distance(Tara.at, new Vector2(x, z)), fjord = NzMap.Weight(Mil, x, z);
+        float volcano = Lw(Tong, x, z), tara = Lw(Tara, x, z), summit = Tara != null ? Vector2.Distance(Tara.at, new Vector2(x, z)) : 1e6f, fjord = Lw(Mil, x, z);
         l.wet = Mathf.Max(west, fjord); float treeLine = Mathf.Lerp(150f, 128f, south);
 
         // Native bush: hills and the wet west; a perfect circle of it around Mt Taranaki, as in real life
@@ -173,7 +245,7 @@ public static partial class IslandBaker
         if (l.shore <= 0f) { sand = Color.Lerp(sand, sand * 0.6f, Mathf.Clamp01(-l.shore / 60f)); beach = 1f; bare = 0f; }
 
         // Braided rivers on the flat valley floors below Aoraki
-        float cook = NzMap.Weight(Cook, x, z), river = cook * S(0.09f, 0.04f, l.slope) * S(100f, 88f, l.y) * S(0.35f, 0.5f, big + 0.12f);
+        float cook = Lw(Cook, x, z), river = cook * S(0.09f, 0.04f, l.slope) * S(100f, 88f, l.y) * S(0.35f, 0.5f, big + 0.12f);
         if (river > 0f && l.shore > 0f)
         {
             float thread = Mathf.Min(Mathf.Abs(NzMap.Fbm(x, z * 0.55f, 46f, 2) - 0.5f), Mathf.Abs(NzMap.Fbm(x + 333f, z * 0.6f, 60f, 2) - 0.48f));
@@ -208,7 +280,8 @@ public static partial class IslandBaker
     // Steaming ground around the lake at Rotorua
     static void HotPools()
     {
-        spots.Clear(); vents.Clear(); var rng = new System.Random(8); float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
+        spots.Clear(); vents.Clear(); if (Roto == null) return;
+        var rng = new System.Random(8); float R(float a, float b) => a + (float)rng.NextDouble() * (b - a);
         for (int tries = 0; tries < 6000 && vents.Count < 9; tries++)
         {
             var p = Roto.at + new Vector2(R(-330f, 330f), R(-330f, 330f)); float d = RoadAt(p.x, p.y);

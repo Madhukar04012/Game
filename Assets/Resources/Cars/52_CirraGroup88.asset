@@ -16,7 +16,6 @@ MonoBehaviour:
   carClass: X Extreme
   body: 1
   paint: {r: 0.11372549, g: 0.20784314, b: 0.34117648, a: 1}
-  model: {fileID: 108864397423856158, guid: da8cb082b62f571459bfe124f3e076b0, type: 3}
   mass: 950
   halfTrack: 0.837
   frontAxle: 1.39

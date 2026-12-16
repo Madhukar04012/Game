@@ -20,6 +20,6 @@ The six development passes are in the Unity project. No gameplay run or new dist
 
 ## Gameplay verification deferred
 
-Use a fresh build after the separate car work is integrated. Prioritise harbour and downtown visibility, tyre response during braking and drifts, jumps, AI race times, low-tier road rendering and rain at night. Check all five quality tiers. On Android measure installed size including required data, peak memory, thermal stability and frame pacing over 30 minutes. Goals remain below 2,000 MB installed and sustained 30 or 60 FPS according to hardware. These targets are unverified. The editor audit and desktop timing tools cannot establish phone performance.
+Use a fresh build after the separate car work is integrated. Prioritise harbour and downtown visibility, tyre response during braking and drifts, jumps, AI race times, low-tier road rendering and rain at night. Check all five quality tiers. On Android measure installed size including required data, peak memory, thermal stability and frame pacing over 30 minutes. The storage cap has been retired. Aim for sustained 30 or 60 FPS according to hardware. These targets are unverified. The editor audit and desktop timing tools cannot establish phone performance.
 
 The gearbox is a speed-based automatic model shared by all current vehicles. Tuning, visual review and device qualification remain open. The existing reflection system is reused without installing new local probes.

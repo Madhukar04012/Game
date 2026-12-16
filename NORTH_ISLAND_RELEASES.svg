@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820">
+<title>Apex Coast | North Island release plan</title>
+<defs>
+<path id="land" d="M40 221 L119 199 154 180 211 185 251 167 305 173 335 191 390 193 412 213 454 207 466 225 518 208 563 224 544 245 575 256 645 242 719 254 817 234 884 230 943 197 1004 171 1054 177 1090 208 1124 243 1165 270 1115 262 1062 280 1040 312 1076 339 1126 350 1164 377 1182 428 1218 482 1232 540 1263 590 1255 638 1273 674 1242 727 1164 714 1122 730 1091 707 1077 718 1050 693 1048 646 1021 592 976 546 925 507 844 487 744 499 671 496 581 513 510 507 476 482 489 453 554 429 594 394 599 360 567 308 504 277 442 260 367 240 297 231 208 239 140 219Z"/>
+<clipPath id="island"><use href="#land"/></clipPath>
+<style>text{font-family:Segoe UI,Arial;fill:#f6f9ff;font-weight:600}.town{font-size:18px;paint-order:stroke;stroke:#102431;stroke-width:4;stroke-linejoin:round}.k{font-size:15px;letter-spacing:3px}.big{font-size:28px}</style>
+</defs>
+<rect width="1400" height="820" fill="#091928"/>
+<text x="54" y="49" class="k" style="fill:#79decc">APEX COAST   /   WORLD DESIGN</text>
+<text x="52" y="106" font-size="46">North Island in three releases</text>
+<text x="1340" y="99" text-anchor="end" class="k">CONCEPT   /   NOT TO SCALE</text>
+<g clip-path="url(#island)">
+<rect width="1400" height="820" fill="#167c73"/>
+<path d="M705 202 L716 265 681 324 598 369 390 400 V800 H1400 V150 Z" fill="#ae6423"/>
+<path d="M761 531 L812 460 928 438 1010 414 1119 383 1201 369 1400 370 V820 H700 Z" fill="#5655ad"/>
+<path d="M705 202 L716 265 681 324 598 369 390 400 M761 531 L812 460 928 438 1010 414 1119 383 1201 369" stroke="white" stroke-dasharray="8 6" stroke-width="4" fill="none"/>
+</g>
+<use href="#land" fill="none" stroke="#c6e4ee" stroke-width="2"/>
+<path d="M217 205 L328 216 459 242 606 280 795 287 845 340 776 404 889 470 1003 510 1090 684 M606 280 L554 473 889 470 M795 287 L1069 243 1075 362 1003 510" fill="none" stroke="#fff" opacity=".65" stroke-width="3"/>
+<circle cx="217" cy="205" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="217" y="191" class="town" text-anchor="middle">Kerikeri</text>
+<circle cx="328" cy="216" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="328" y="202" class="town" text-anchor="middle">Whangārei</text>
+<circle cx="459" cy="242" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="459" y="228" class="town" text-anchor="middle">Auckland</text>
+<circle cx="606" cy="280" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="606" y="266" class="town" text-anchor="middle">Hamilton</text>
+<circle cx="795" cy="287" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="795" y="273" class="town" text-anchor="middle">Rotorua</text>
+<circle cx="845" cy="340" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="845" y="326" class="town" text-anchor="middle">Taupō</text>
+<circle cx="776" cy="404" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="776" y="390" class="town" text-anchor="middle">Tongariro</text>
+<circle cx="554" cy="473" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="554" y="459" class="town" text-anchor="middle">New Plymouth</text>
+<circle cx="1069" cy="243" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="1069" y="229" class="town" text-anchor="middle">Gisborne</text>
+<circle cx="1075" cy="362" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="1075" y="348" class="town" text-anchor="middle">Napier</text>
+<circle cx="889" cy="470" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="889" y="456" class="town" text-anchor="middle">Whanganui</text>
+<circle cx="1003" cy="510" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="1003" y="538" class="town" text-anchor="middle">Palmerston North</text>
+<circle cx="1090" cy="684" r="6" fill="white" stroke="#102431" stroke-width="3"/><text x="1090" y="715" class="town" text-anchor="middle">Wellington</text>
+<g transform="translate(54 331)"><rect width="5" height="98" fill="#62e4c9"/><text x="20" y="16" class="k" style="fill:#62e4c9">01   LAUNCH</text><text x="20" y="54" class="big">Auckland &amp; Northland</text><text x="20" y="84" font-size="17">Harbour streets, coastal highways and gravel</text></g>
+<g transform="translate(54 473)"><rect width="5" height="98" fill="#ffc471"/><text x="20" y="16" class="k" style="fill:#ffc471">02   UPDATE 1</text><text x="20" y="54" class="big">Volcanic Plateau &amp; East Cape</text><text x="20" y="84" font-size="17">Lake roads, mountain passes and surf coast</text></g>
+<g transform="translate(54 615)"><rect width="5" height="98" fill="#b7afff"/><text x="20" y="16" class="k" style="fill:#b7afff">03   UPDATE 2</text><text x="20" y="54" class="big">Lower North Island</text><text x="20" y="84" font-size="17">Hill climbs, wine country and Wellington harbour</text></g>
+<text x="54" y="786" font-size="17" style="fill:#abc4d5">Dashed lines show release boundaries. Solid lines show proposed connections. Northland is at left.</text>
+</svg>
+

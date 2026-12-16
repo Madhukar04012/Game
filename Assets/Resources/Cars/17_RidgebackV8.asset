@@ -16,7 +16,6 @@ MonoBehaviour:
   carClass: B Muscle
   body: 1
   paint: {r: 0.105882354, g: 0.36862746, b: 0.23137255, a: 1}
-  model: {fileID: 4052348860378964989, guid: e395769de9337f149817c50243990c80, type: 3}
   mass: 1600
   halfTrack: 0.802
   frontAxle: 1.42

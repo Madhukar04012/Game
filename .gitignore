@@ -16,3 +16,5 @@
 *.aab
 *.log
 /.utmp/
+# Raw OpenStreetMap download (408 MB); MapData/extract_osm_northland.py fetches it again
+*.osm.pbf

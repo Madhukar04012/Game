@@ -24,7 +24,7 @@ public static class ApexBuild
             AssetDatabase.CreateAsset(new Material(Shader.Find("Universal Render Pipeline/Simple Lit")), MatPath);
 
         MakeRenderAssets();
-        if (!File.Exists("Assets/Resources/Island.prefab")) IslandBaker.Bake();
+        if (!File.Exists("Assets/Resources/Island0.prefab") || !File.Exists("Assets/Resources/Island1.prefab")) IslandBaker.Bake();
 
         // Cars: one spec per car in the car-design catalogue (Assets/Cars/Models/cars.json);
         // without it, three primitive-bodied starter cars.
@@ -53,8 +53,8 @@ public static class ApexBuild
 
         PlayerSettings.companyName = "ApexCoastDev";
         PlayerSettings.productName = "Apex Coast";
-        PlayerSettings.bundleVersion = "0.1.0";
-        PlayerSettings.Android.bundleVersionCode = 1;
+        PlayerSettings.bundleVersion = "0.2.4";
+        PlayerSettings.Android.bundleVersionCode = Mathf.Max(6, PlayerSettings.Android.bundleVersionCode);
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.apexcoastdev.apexcoast");
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
         // ARMv7 too: many Android 8 / 3 GB phones still run a 32-bit OS.
@@ -199,9 +199,45 @@ public static class ApexBuild
         Setup();
         PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
         PlayerSettings.resizableWindow = true;
-        BuildReport report = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Builds/Win/ApexCoast.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
+        BuildReport report = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Builds/World/ApexCoast.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
         Debug.Log($"[ApexBuild] Result {report.summary.result}, errors {report.summary.totalErrors}");
         if (Application.isBatchMode && report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
+    }
+
+    // Use the imported terrain, materials and cars without regenerating assets.
+    [MenuItem("Apex Coast/Build MuMu Android Test")]
+    public static void BuildEmulator()
+    {
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+            throw new BuildFailedException("Switch to the Android build target first.");
+        foreach (var file in new[] { ScenePath, "Assets/Resources/Island0.prefab", "Assets/Resources/Island1.prefab", "Assets/Resources/World.bytes" })
+            if (!File.Exists(file)) throw new BuildFailedException("Missing " + file);
+        Directory.CreateDirectory("Builds");
+        EditorUserBuildSettings.buildAppBundle = false;
+        PlayerSettings.bundleVersion = "0.2.4";
+        PlayerSettings.Android.bundleVersionCode = Mathf.Max(6, PlayerSettings.Android.bundleVersionCode);
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.apexcoastdev.apexcoast");
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+        var arch = PlayerSettings.Android.targetArchitectures;
+        var apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
+        bool automatic = PlayerSettings.GetUseDefaultGraphicsAPIs(BuildTarget.Android);
+        try
+        {
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
+            var result = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Builds/ApexCoast-0.2.4-MuMu.apk",
+                BuildTarget.Android, BuildOptions.StrictMode);
+            Debug.Log($"[ApexBuild] Result {result.summary.result}, errors {result.summary.totalErrors}");
+            if (result.summary.result != BuildResult.Succeeded || result.summary.totalErrors > 0)
+                throw new BuildFailedException("MuMu APK failed validation");
+        }
+        finally
+        {
+            PlayerSettings.Android.targetArchitectures = arch;
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, apis);
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, automatic);
+        }
     }
 
     [MenuItem("Apex Coast/Build Android APK")]

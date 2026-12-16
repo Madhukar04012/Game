@@ -20,7 +20,16 @@ public class AIDriver : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!car || Finished) { if (car) { car.throttleInput = 0f; car.brakeInput = 1f; } return; }
+        if (!car) return;
+        if (Finished)
+        {
+            // Holding the service brake below 1 m/s engages reverse.
+            car.throttleInput = 0f;
+            car.brakeInput = car.Speed > 1.2f ? 1f : 0f;
+            car.nitroInput = false;
+            car.handbrake = car.Speed <= 1.2f;
+            return;
+        }
         Vector3 p = car.transform.position;
         int before = Index;
         Index = Advance(path, Index, p);
@@ -52,6 +61,11 @@ public class AIDriver : MonoBehaviour
         }
 
         vTarget = Mathf.Min(vTarget, maxSpeed);
+        if (!cautious)
+        {
+            vTarget = Mathf.Min(vTarget, CornerLimit(v));
+            if (v >= vTarget - 2f) car.nitroInput = false;
+        }
         if (cautious && Physics.SphereCast(p + Vector3.up * 0.7f + car.transform.forward * 2.6f, 1f, car.transform.forward, out RaycastHit h, 4f + v * 1.3f, ~0, QueryTriggerInteraction.Ignore)
             && h.rigidbody && h.rigidbody != car.GetComponent<Rigidbody>())
             vTarget = Mathf.Min(vTarget, h.distance < 5f ? 0f : h.rigidbody.linearVelocity.magnitude * 0.8f);
@@ -92,6 +106,31 @@ public class AIDriver : MonoBehaviour
             dist -= d; from = path[i];
         }
         return path[path.Count - 1];
+    }
+
+    // Look beyond the steering target. Estimate the speed a bend supports from its
+    // radius, then allow for the distance still available to brake before entry.
+    float CornerLimit(float speed)
+    {
+        float grip = Mathf.Lerp(1f, 0.79f, Weather.Wet);
+        float distance = 0f, limitSquared = float.PositiveInfinity;
+        float horizon = 45f + speed * speed / (13f * grip);
+        for (int i = Mathf.Max(1,Index); i < path.Count-1 && distance < horizon; i++)
+        {
+            var incoming = path[i]-path[i-1];
+            var outgoing = path[i+1]-path[i];
+            incoming.y = outgoing.y = 0;
+            float curvature = (incoming.normalized-outgoing.normalized).magnitude /
+                              Mathf.Max(1f,0.5f*(incoming.magnitude+outgoing.magnitude));
+            if (curvature > 0.0001f)
+            {
+                float cornerSquared = 8f * grip / curvature;
+                float braking = 13f * grip * Mathf.Max(0f,distance-12f);
+                limitSquared = Mathf.Min(limitSquared,cornerSquared+braking);
+            }
+            distance += outgoing.magnitude;
+        }
+        return Mathf.Max(14f,Mathf.Sqrt(limitSquared));
     }
 
     float BendAhead(int idx, float dist)

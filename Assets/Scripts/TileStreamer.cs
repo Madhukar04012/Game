@@ -19,7 +19,7 @@ public class TileStreamer : MonoBehaviour
     Vector2Int lastCentre;
     int lastRadius = -1;
     Material[] buildingMats, awnings;
-    Material roofMat, lampMat, pavement, paint, pool;
+    Material roofMat, lampMat, pavement, paint, pool, slabs, lawn, kerb, gutter, yellow, red, green;
     readonly Dictionary<Vector2Int, GameObject> farCity = new(); // plain buildings shown where the detailed tile is not loaded
     public Material[] Facades => buildingMats; // lit windows at night (DayNight)
 
@@ -44,6 +44,14 @@ public class TileStreamer : MonoBehaviour
         pool = Resources.Load<Material>("PoolMat");
         awnings = new[] { mat(new Color(0.08f, 0.38f, 0.41f)), mat(new Color(0.70f, 0.28f, 0.13f)),
                           mat(new Color(0.14f, 0.22f, 0.34f)), mat(new Color(0.82f, 0.61f, 0.26f)) };
+        slabs = new Material(pavement); slabs.SetFloat("_Slabs", 1f);
+        kerb = mat(new Color(0.6f, 0.6f, 0.58f)); gutter = mat(new Color(0.27f, 0.27f, 0.265f)); yellow = mat(new Color(0.9f, 0.68f, 0.12f));
+        Material Lamp(Color c) { var m = new Material(glow); m.SetColor("_BaseColor", c); m.SetColor("_EmissionColor", c * 1.6f); return m; } // traffic lights shine by day too
+        red = Lamp(new Color(1f, 0.1f, 0.06f)); green = Lamp(new Color(0.1f, 0.95f, 0.45f));
+        // Park lawn: the same grass photo as the land, drawn by the road shader
+        var grass = Island.Parts[0].terrainData.terrainLayers[0]; lawn = new Material(pavement);
+        lawn.SetTexture("_BaseMap", grass.diffuseTexture); lawn.SetTextureScale("_BaseMap", Vector2.one / 4f); lawn.SetColor("_BaseColor", new Color(0.8f, 0.95f, 0.62f));
+        lawn.SetTexture("_GrainMap", grass.diffuseTexture); lawn.SetColor("_GrainMean", Island.Parts[0].materialTemplate.GetColor("_Mean0")); lawn.SetTexture("_BumpMap", grass.normalMapTexture); lawn.SetFloat("_Grain", 1.7f);
         BuildFarCity();
     }
 
@@ -143,7 +151,8 @@ public class TileStreamer : MonoBehaviour
         bool park = (bx == 4 && bz == 3) || (bx == 7 && bz == 7) || (bx == 2 && bz == 6);
         if (!far)
         {
-            mb.Box(c + Vector3.up * 0.02f, new Vector3(side, 0.2f, side), Quaternion.identity, pavement, true, Surfaces.Asphalt);
+            mb.Box(c + Vector3.up * 0.02f, new Vector3(side, 0.2f, side), Quaternion.identity, slabs, true, Surfaces.Asphalt);
+            Street(mb, c, half, bx, bz);
             for (float s = -half + 8f; s < half - 4f; s += 10f) // centre dashes on the two streets this block owns
             {
                 mb.Box(c + new Vector3(-Level.Block * 0.5f, 0.025f, s), new Vector3(0.2f, 0.02f, 4f), Quaternion.identity, paint);
@@ -157,7 +166,7 @@ public class TileStreamer : MonoBehaviour
         }
         if (park)
         {
-            if (!far) mb.Box(c + Vector3.up * 0.05f, new Vector3(side - 10f, 0.2f, side - 10f), Quaternion.identity, mat(new Color(0.3f, 0.46f, 0.18f)), true, Surfaces.Grass);
+            if (!far) mb.Box(c + Vector3.up * 0.05f, new Vector3(side - 10f, 0.2f, side - 10f), Quaternion.identity, lawn, true, Surfaces.Grass);
         }
         else
         {
@@ -176,12 +185,72 @@ public class TileStreamer : MonoBehaviour
                     float h1 = h > 44f ? 4f * Mathf.Round(h * step / 4f) : h;
                     Tower(mb, lc, 4.2f, h1, w - 0.6f, d - 0.6f, m, far);
                     if (h1 < h) { Tower(mb, lc, h1, h - h1, w * 0.72f, d * 0.72f, m, far); if (h > 90f) Tower(mb, lc, h, 16f, w * 0.42f, d * 0.42f, m, far); }
+                    // District silhouettes are seeded independently of detail density.
+                    int form = (bx * 13 + bz * 7 + i * 3 + j + style) % 5;
+                    float crown = h1 == h ? h + 4.2f : h > 90f ? h + 16f : h;
+                    float cap = h1 == h ? 0.93f : h > 90f ? 0.39f : 0.68f;
+                    if (form == 0 && h < 46f)
+                        mb.Gable(lc + Vector3.up * (crown + 0.46f), new Vector3(w * cap, 3.8f, d * cap),
+                            Quaternion.identity, roofMat, pavement);
+                    else if (form == 1 || form == 4)
+                    {
+                        float bw = w * cap * 0.55f, bd = d * cap * 0.67f;
+                        Vector3 pent = lc + new Vector3(w * cap * 0.14f, crown + 0.48f, 0);
+                        Tower(mb, pent, 0, form == 1 ? 4f : 8f, bw, bd, buildingMats[style % 2], far);
+                    }
+                    if (!far && density > 0.5f)
+                    {
+                        float sign = j * 2 - 1, wall = sign * (d - 0.6f) * 0.5f;
+                        if (form == 2 || form == 3)
+                        {
+                            int floors = Mathf.Min(8, Mathf.FloorToInt(h1 / 4f));
+                            for (int f = 1; f < floors; f++)
+                            {
+                                float x = ((f + i) % 2 == 0 ? 1 : -1) * w * 0.205f;
+                                Vector3 deck = lc + new Vector3(x, 4.2f + f * h1 / floors, wall + sign * 0.68f);
+                                mb.Box(deck, new Vector3(w * 0.38f, 0.21f, 1.58f), Quaternion.identity, pavement);
+                                mb.Box(deck + new Vector3(0, 0.53f, sign * 0.71f),
+                                    new Vector3(w * 0.38f, 0.91f, 0.11f), Quaternion.identity, lampMat);
+                            }
+                        }
+                        else if (h > 30f)
+                            for (int fin = -2; fin <= 2; fin++)
+                                mb.Box(lc + new Vector3(w * fin * 0.18f, 4.2f + h1 * 0.5f, wall),
+                                    new Vector3(0.28f, h1, 1.05f), Quaternion.identity, pavement);
+                    }
+                    // A stepped observation tower anchors the harbour skyline.
+                    // Keep its silhouette in both tile representations.
+                    if (bx == 5 && bz == 5 && i == 0 && j == 0)
+                    {
+                        float roof = h + (h1 < h ? (h > 90f ? 16f : 0f) : 4.2f);
+                        void Ring(float y, float bottom, float upper, float height, Material material)
+                            => mb.Cylinder(lc + Vector3.up * (roof + y), bottom, upper, height, far ? 12 : 32, material);
+                        Ring(0, 5.8f, 3.4f, 71f, pavement);
+                        Ring(62, 4.1f, 11.2f, 6f, roofMat);
+                        Ring(68, 11.2f, 11.7f, 0.8f, glow);
+                        Ring(68.8f, 11.7f, 13f, 4.2f, lampMat);
+                        Ring(73, 13.5f, 10f, 1.2f, pavement);
+                        Ring(74.2f, 10f, 7f, 3.8f, roofMat);
+                        Ring(78, 3.4f, 2f, 22f, pavement);
+                        Ring(100, 1.4f, 0.38f, 34f, roofMat);
+                        Ring(134, 0.62f, 0.62f, 1.3f, glow);
+                        if (!far)
+                            for (int rib = 0; rib < 24; rib++)
+                            {
+                                Quaternion turn = Quaternion.Euler(0f, 15f * rib, 0f);
+                                mb.Box(lc + turn * new Vector3(0, roof + 70.9f, 12.36f),
+                                    new Vector3(0.15f, 4.4f, 0.22f), turn * Quaternion.Euler(17f, 0, 0), pavement);
+                            }
+                    }
                     if (far || density <= 0.5f) continue;
                     int district = (bx / 3 + 2 * (bz / 3) + i + j) % awnings.Length;
                     Vector3 outward = (i == j) ? Vector3.forward * (2 * j - 1) : Vector3.right * (2 * i - 1);
                     Vector3 door = lc + outward * ((i == j ? d : w) * 0.5f);
                     Shop(mb, door, outward, awnings[district], style);
+                    if (bx == 5 && bz == 5 && i == 0 && j == 0) continue;
                     float top = h + (h1 < h && h > 90f ? 20.2f : 4.2f) - (h1 < h ? 4.2f : 0f);
+                    if (form == 0 && h < 46f) continue;
+                    if (form == 1 || form == 4) top += form == 1 ? 4.5f : 8.5f;
                     for (int k = 0; k < 3; k++)
                         mb.Box(new Vector3(lc.x + Rand(deco, -w, w) * 0.14f, top + 1f, lc.z + Rand(deco, -d, d) * 0.14f), new Vector3(Rand(deco, 1.5f, 4f), 2f, Rand(deco, 1.5f, 4f)), Quaternion.identity, roofMat);
                     if (h > 90f) { mb.Box(new Vector3(lc.x, top + 9f, lc.z), new Vector3(0.5f, 18f, 0.5f), Quaternion.identity, roofMat); mb.Box(new Vector3(lc.x, top + 18f, lc.z), Vector3.one * 0.9f, Quaternion.identity, glow); }
@@ -199,6 +268,56 @@ public class TileStreamer : MonoBehaviour
             mb.Box(p + new Vector3(sx * 1.2f, 7f, 0f), new Vector3(2.6f, 0.12f, 0.14f), Quaternion.identity, lampMat);
             mb.Box(p + new Vector3(sx * 2.2f, 6.9f, 0f), new Vector3(0.9f, 0.1f, 0.32f), Quaternion.identity, glow);
             mb.Patch(p + new Vector3(sx * 3f, 0.16f, 0f), 18f, Quaternion.identity, pool);
+        }
+    }
+
+    // Kerbs, gutters, markings and street furniture along the four sides of a block. Pictures only: nothing here stops a car.
+    void Street(MeshBuilder mb, Vector3 c, float half, int bx, int bz)
+    {
+        if (density <= 0.3f) return; // Lite keeps bare streets
+        bool full = density > 0.8f;
+        for (int s = 0; s < 4; s++)
+        {
+            Quaternion turn = Quaternion.Euler(0f, s * 90f, 0f);
+            // x runs along the kerb, z out to the road, 0 = the kerb line
+            void Part(float x, float y, float z, float w, float h, float d, Material m) => mb.Box(c + turn * new Vector3(x, y, half + z), new Vector3(w, h, d), turn, m);
+            Part(0f, 0.04f, -0.13f, half * 2f, 0.21f, 0.26f, kerb);
+            Part(0f, 0.022f, 0.22f, half * 2f - 0.6f, 0.012f, 0.42f, gutter);
+            for (float x = -26f; x <= 26.1f; x += 6.5f) // parking bays
+            {
+                Part(x, 0.028f, 1.5f, 0.12f, 0.012f, 2.1f, paint);
+                Part(x, 0.028f, 2.55f, 1.1f, 0.012f, 0.12f, paint);
+            }
+            for (int e = -1; e <= 1; e += 2)
+            {
+                for (float x = 29f; x < half - 6f; x += 2f) Part(e * x, 0.028f, 0.6f, 1.1f, 0.012f, 0.12f, yellow); // no stopping near the corner
+                if (!full) continue;
+                for (float x = half - 9f; x < half - 3f; x += 1.6f) { Vector3 b = c + turn * new Vector3(e * x, 0.12f, half - 0.75f); mb.Cylinder(b, 0.09f, 0.08f, 0.85f, 8, lampMat); mb.Cylinder(b + Vector3.up * 0.62f, 0.095f, 0.095f, 0.1f, 8, paint); } // bollards
+                Part(e * 19f, 0.032f, 0.24f, 1f, 0.012f, 0.36f, lampMat); // drain
+                for (int k = -2; k <= 2; k++) Part(e * 19f + k * 0.17f, 0.036f, 0.24f, 0.05f, 0.012f, 0.3f, kerb);
+            }
+            // Stop line for the traffic that drives on the left, and its signal
+            Part(half - 5f, 0.028f, 4f, 0.4f, 0.012f, 7f, paint);
+            float px = half - 5f;
+            Part(px, 2.7f, -0.9f, 0.16f, 5.2f, 0.16f, lampMat); Part(px, 5.2f, 0.7f, 0.12f, 0.12f, 3.2f, lampMat);
+            foreach (float z in new[] { -0.9f, 2.1f })
+            {
+                float y = z < 0f ? 3.3f : 5f; bool go = s % 2 == 0;
+                Part(px - 0.16f, y, z, 0.26f, 1.05f, 0.4f, gutter);
+                Part(px - 0.3f, y + (go ? -0.32f : 0.32f), z, 0.06f, 0.24f, 0.24f, go ? green : red);
+            }
+            if (!full) continue;
+            Vector3 bin = c + turn * new Vector3(-8f, 0.12f, half - 1.1f);
+            mb.Cylinder(bin, 0.26f, 0.3f, 0.95f, 10, awnings[(bx + s) % awnings.Length]); mb.Cylinder(bin + Vector3.up * 0.95f, 0.33f, 0.2f, 0.12f, 10, lampMat);
+            if ((bx + bz * 2 + s) % 4 == 0) // bus shelter
+            {
+                Part(4f, 2.55f, -1.5f, 4.6f, 0.1f, 1.7f, lampMat);
+                for (int e = -1; e <= 1; e += 2) { Part(4f + e * 2.2f, 1.35f, -2.2f, 0.09f, 2.4f, 0.09f, lampMat); Part(4f + e * 2.2f, 1.35f, -0.8f, 0.09f, 2.4f, 0.09f, lampMat); }
+                Part(4f, 1.5f, -2.22f, 4.3f, 1.7f, 0.04f, buildingMats[0]);
+                Part(6.2f, 1.45f, -1.5f, 0.12f, 1.9f, 1.15f, awnings[(bz + s) % awnings.Length]);
+                Part(3.6f, 0.58f, -1.9f, 2.8f, 0.09f, 0.45f, roofMat); Part(2.6f, 0.34f, -1.9f, 0.09f, 0.44f, 0.4f, lampMat); Part(4.6f, 0.34f, -1.9f, 0.09f, 0.44f, 0.4f, lampMat);
+                Part(4f, 0.028f, 1.5f, 12f, 0.014f, 0.14f, yellow);
+            }
         }
     }
 

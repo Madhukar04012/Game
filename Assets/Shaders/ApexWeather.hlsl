@@ -8,11 +8,31 @@ float _ApexPuddle;  // 0 none .. 1 full puddles (fill and dry slower than the fi
 float _ApexRain;    // falling now
 TEXTURE2D(_ApexNoise); SAMPLER(sampler_ApexNoise); // tiling, smooth; Weather.PuddleAt reads the same picture for the tyres
 
+float4 _ApexAir; // advected cloud offset (xz), mist density, daylight
+half ApexCloudLight(float3 w, float3 sunDir)
+{
+    #ifdef APEX_PLAIN
+    return 1;
+    #else
+    float2 cloud = w.xz + sunDir.xz * max(0, 520 - w.y) / max(0.22, sunDir.y);
+    half density = SAMPLE_TEXTURE2D_LOD(_ApexNoise, sampler_ApexNoise, (cloud - _ApexAir.xy) / 2350, 0).r;
+    return 1 - 0.36 * _ApexAir.w * smoothstep(0.48, 0.72, density);
+    #endif
+}
+
 half3 ApexHaze(half3 c, float fog, float3 w) // MixFog with the sun's glow in it
 {
     float3 d = normalize(w - GetCameraPositionWS()); Light s = GetMainLight(); float a = saturate(dot(d, s.direction));
     half3 haze = unity_FogColor.rgb + s.color * (pow(a, 8) * 0.22 + pow(a, 60) * 0.25) * (1 - 0.8 * _ApexWet);
-    return lerp(haze, c, ComputeFogIntensity(fog));
+    float visibility = ComputeFogIntensity(fog);
+    #ifndef APEX_PLAIN
+    float3 eye = GetCameraPositionWS();
+    float valley = exp2(-max(0, w.y * 0.7 + eye.y * 0.3) / 82);
+    float path = max(0, length(w - eye) - 45);
+    float air = exp2(-path * (0.00022 + 0.0017 * _ApexAir.z * valley));
+    visibility *= air;
+    #endif
+    return lerp(haze, c, visibility);
 }
 
 float ApexPuddle(float2 p) // same formula as Weather.PuddleAt

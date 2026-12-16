@@ -75,12 +75,17 @@ public class TierManager : MonoBehaviour
         var cull = new float[32]; cull[Landmarks.PropsLayer] = new[] { 110f, 180f, 350f, 700f, 1100f }[i]; // rails, signs, umbrellas
         cam.layerCullDistances = cull;
         BlobShadow.On = t <= Tier.Low;
-        cam.GetUniversalAdditionalCameraData().renderPostProcessing = t >= Tier.Mid;
+        var cameraData = cam.GetUniversalAdditionalCameraData();
+        cameraData.renderPostProcessing = t >= Tier.Mid;
+        cameraData.antialiasing = t == Tier.Ultra ? AntialiasingMode.SubpixelMorphologicalAntiAliasing :
+            t == Tier.Mid ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None;
+        cameraData.antialiasingQuality = AntialiasingQuality.High;
         QualitySettings.lodBias = new[] { 0.6f, 0.8f, 1.2f, 2f, 3f }[i];
+        TreeField.Distance = new[] { 180f, 350f, 800f, 1800f, 3000f }[i];
         foreach (var land in Island.Parts)
         {
             land.heightmapPixelError = new[] { 18f, 11f, 6f, 4f, 2.5f }[i];
-            land.treeDistance = new[] { 180f, 350f, 800f, 1800f, 3000f }[i];
+            land.treeDistance = 0f; // TreeField draws them
             land.detailObjectDistance = new[] { 0f, 25f, 60f, 110f, 170f }[i];     // grass
             land.detailObjectDensity = new[] { 0f, 0.4f, 0.7f, 1f, 1f }[i];
             land.shadowCastingMode = t >= Tier.High ? ShadowCastingMode.On : ShadowCastingMode.Off;

@@ -8,17 +8,37 @@ public static partial class IslandBaker
     static (string name, Vector2 at, float radius, string kind)[] towns;
     static void FindTowns()
     {
-        towns = new (string, Vector2, float, string)[]
+        var list = new List<(string name, Vector2 at, float radius, string kind)>
         {
-            ("Rotorua", NzMap.Place(-38.15, 176.24), 190f, "house"), ("Taupō", NzMap.Place(-38.69, 176.09), 180f, "house"), ("New Plymouth", NzMap.Place(-39.12, 173.95), 170f, "house"), ("Wellington", NzMap.Place(-41.30, 174.76), 270f, "office"),
-            ("Kaikōura", NzMap.Place(-42.40, 173.62), 150f, "house"), ("Christchurch", NzMap.Place(-43.40, 172.50), 250f, "office"), ("Queenstown", NzMap.Place(-45.03, 168.66), 210f, "chalet"), ("Franz Josef", NzMap.Place(-43.46, 170.02), 110f, "chalet"),
-            ("Mount Cook Village", NzMap.Place(-43.73, 170.13), 100f, "chalet"), ("Milford Sound", NzMap.Place(-44.68, 167.93), 90f, "chalet"), ("Bay of Islands", NzMap.Place(-35.3, 173.6), 160f, "house"), ("Picton", new Vector2(-560, 3800), 120f, "house"),
+            ("Hamilton", NzMap.Place(-37.787, 175.279), 300f, "office"),
+            ("Whangārei", NzMap.Place(-35.725, 174.323), 250f, "office"),
+            ("Kerikeri", NzMap.Place(-35.228, 173.950), 200f, "house"),
         };
-        for (int i = 0; i < towns.Length; i++) // centre each town on its main road
+        const string osmPlaces = "MapData/Northland/osm_places.txt";
+        if (System.IO.File.Exists(osmPlaces))
+        {
+            foreach (var line in System.IO.File.ReadAllLines(osmPlaces))
+            {
+                var c = line.Split('|');
+                if (c.Length < 4) continue;
+                string name = c[0], kind = c[1];
+                if (kind == "beach" || name == "Auckland" || name == "Hamilton" || name == "Whangarei" || name == "Whangārei" || name == "Kerikeri") continue;
+                double lat = double.Parse(c[2], System.Globalization.CultureInfo.InvariantCulture);
+                double lon = double.Parse(c[3], System.Globalization.CultureInfo.InvariantCulture);
+                Vector2 at = NzMap.Place(lat, lon);
+                if (at.x < Island.Origin.x + 120f || at.x > Island.Origin.x + Island.Size - 120f || at.y < Island.Origin.z + 120f || at.y > Island.Origin.z + Island.Length - 120f) continue;
+                if (InTown(at.x, at.y) || NzMap.Shore(at.x, at.y) < 30f) continue;
+                float r = kind == "city" ? 260f : kind == "town" ? 170f : 120f;
+                string bkind = kind == "city" ? "office" : "house";
+                list.Add((name, at, r, bkind));
+            }
+        }
+        towns = list.ToArray();
+        for (int i = 0; i < towns.Length; i++) // centre each town on its nearest road
         {
             Vector2 best = towns[i].at; float bd = 1e9f;
-            foreach (var r in Level.Roads) if (!r.dirt) for (int k = 12; k < r.path.Count - 12; k++) { if (r.bridge[k]) continue; var q = new Vector2(r.path[k].x, r.path[k].z); float d = (q - towns[i].at).sqrMagnitude; if (d < bd) { bd = d; best = q; } }
-            towns[i].at = best;
+            foreach (var r in Level.Roads) for (int k = 4; k < r.path.Count - 4; k++) { if (r.bridge[k]) continue; var q = new Vector2(r.path[k].x, r.path[k].z); float d = (q - towns[i].at).sqrMagnitude; if (d < bd) { bd = d; best = q; } }
+            if (bd < 450f * 450f) towns[i].at = best;
         }
     }
 
@@ -129,9 +149,19 @@ public static partial class IslandBaker
                 else if (l.tussock > 0.5f) { if (roll < 0.012f) kind = 5; else if (roll < 0.03f) kind = 4; else if (south && l.y < 80f && roll < 0.045f) kind = 7; }
                 else if (roll < 0.035f) kind = south ? (dice < 5 ? 7 : 3) : new[] { 1, 2, 8, 6 }[dice % 4];
                 else if (roll < 0.055f) kind = 4;
+                // Fill gaps with secondary growth, retaining open meadows.
+                if (kind < 0 && l.wood > 0.42f && l.slope < 0.85f && l.road > 6f &&
+                    Hash((int)gx, (int)gz) < 0.37f) kind = dice < 5 ? 4 : south ? 3 : 0;
+                if (l.slope > 1.55f || (kind == 5 && l.slope > 1.05f)) continue;
                 if (kind < 0 || (kind != 4 && l.road < 7f) || vents.Exists(v => (v - new Vector2(x, z)).sqrMagnitude < 24f * 24f)) continue;
                 if (spots.Exists(s => (s.pos.x - x) * (s.pos.x - x) + (s.pos.z - z) * (s.pos.z - z) < 13f * 13f)) continue;
                 float size = kind switch { 5 => R(0.4f, 1f) * R(0.6f, 3f), 4 => R(0.7f, 1.6f), 3 => R(0.7f, 1.35f), 0 => R(0.75f, 1.25f), 7 => R(0.9f, 1.2f), _ => R(0.8f, 1.2f) * R(0.85f, 1.35f) };
+                if (kind != 5 && kind != 4 && l.wood > 0.42f && l.road > 10f && dice < 4)
+                {
+                    float sx = x + 2.6f, sz = z - 2.1f;
+                    if (Slope(sx,sz) < 0.68f && NzMap.Shore(sx,sz) > 6f && RoadAt(sx,sz) > 6f)
+                        Add(sx,sz,4,1.18f,0.8f);
+                }
                 Add(x, z, kind, kind == 7 ? size * 0.5f : size, kind == 7 ? size * 1.5f : size * R(0.9f, 1.15f));
             }
         if (part == 0) // cabbage trees and pohutukawa along the city pavements, and trees in the three parks (see TileStreamer.CityBlock)

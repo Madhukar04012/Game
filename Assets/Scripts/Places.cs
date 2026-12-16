@@ -62,6 +62,15 @@ public static class Places
                     mb.Box(p + q * (door ? at + Vector3.down * 0.45f : at), door ? new Vector3(1.3f, 2.3f, 0.12f) : new Vector3(1.9f, 1.5f, 0.1f), q, white);
                     mb.Box(p + q * ((door ? at + Vector3.down * 0.45f : at) + Vector3.forward * side * 0.05f), door ? new Vector3(0.95f, 2f, 0.1f) : new Vector3(1.6f, 1.2f, 0.08f), q, door ? roof : pane);
                 }
+        // Gutter, ridge cap and veranda rails. Keep an open path to the door.
+        mb.Box(p + q * new Vector3(0, h + rise + 0.43f, 0), new Vector3(w + 1.1f, 0.11f, 0.19f), q, roof);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            mb.Box(p + q * new Vector3(0, h + 0.38f, side * (d * 0.5f + 0.7f)),
+                new Vector3(w + 1.05f, 0.13f, 0.15f), q, steel);
+            mb.Box(p + q * new Vector3(side * (w / 3f - 0.15f), 1.27f, d * 0.5f + 2.3f),
+                new Vector3((w - 0.5f) / 3f, 0.1f, 0.12f), q, chalet ? wood : white);
+        }
         // veranda along the front
         mb.Box(p + q * new Vector3(0f, 0.3f, d * 0.5f + 1.2f), new Vector3(w, 0.25f, 2.4f), q, wood); mb.Box(p + q * new Vector3(0f, 3.15f, d * 0.5f + 1.3f), new Vector3(w + 0.6f, 0.12f, 2.8f), q * Quaternion.Euler(8f, 0f, 0f), roof);
         for (int i = 0; i < 4; i++) mb.Box(p + q * new Vector3((i / 3f - 0.5f) * (w - 0.5f), 1.7f, d * 0.5f + 2.3f), new Vector3(0.14f, 2.7f, 0.14f), q, white);
@@ -81,6 +90,18 @@ public static class Places
         float w = R(17f, 22f), d = R(16f, 21f), h = 4f * rng.Next(3, 12); var front = fronts[rng.Next(fronts.Length - 1)];
         mb.Box(p + Vector3.down * 1.5f, new Vector3(w + 4f, 3.3f, d + 4f), q, concrete, true);
         mb.Box(p + Vector3.up * 2.2f, new Vector3(w, 4.2f, d), q, fronts[^1], true, null, true); mb.Box(p + Vector3.up * (4.3f + h * 0.5f), new Vector3(w - 0.6f, h, d - 0.6f), q, front, true, null, true);
+        int form = rng.Next(4);
+        if (form == 0)
+            mb.Gable(p + Vector3.up * (4.8f + h), new Vector3(w, 3.5f, d), q, steel, concrete);
+        if (form == 1 || form == 3)
+        {
+            float upper = form == 1 ? 4f : 8f;
+            mb.Box(p + q * new Vector3(-w * 0.11f, 4.7f + h + upper * 0.5f, 0),
+                new Vector3(w * 0.64f, upper, d * 0.76f), q, fronts[0], false, null, true);
+        }
+        for (int floor = 1; floor < h / 4; floor += form == 2 ? 1 : 3)
+            mb.Box(p + q * new Vector3(0, 4.3f + floor * 4f, d * 0.5f),
+                new Vector3(w, 0.23f, 1.6f), q, concrete);
         mb.Box(p + Vector3.up * (4.5f + h), new Vector3(w, 0.5f, d), q, concrete); mb.Box(p + q * new Vector3(w * 0.15f, h + 5.8f, 0f), new Vector3(4f, 2.4f, 5f), q, steel);
     }
 

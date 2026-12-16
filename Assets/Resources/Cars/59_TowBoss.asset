@@ -16,7 +16,6 @@ MonoBehaviour:
   carClass: Fun
   body: 1
   paint: {r: 0.9490196, g: 0.75686276, b: 0.30588236, a: 1}
-  model: {fileID: 3869634910431975844, guid: 335e9b559bcebd2468089e14247bb02f, type: 3}
   mass: 3500
   halfTrack: 0.782
   frontAxle: 1.05

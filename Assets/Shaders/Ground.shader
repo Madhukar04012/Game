@@ -133,10 +133,18 @@ Shader "ApexCoast/Ground"
                 #else
                 col *= lerp(1, (TEX(_Splat0, p / 5) / _Mean0.rgb).ggg, 0.7 * (1 - w.a) * saturate(1.1 - far / 120)) * (1 - 0.3 * _ApexWet * (1 - snow));
                 #endif
+                #ifdef APEX_FINE
+                // Keep ridges and snowfields textured beyond the near splat fade.
+                half stone = saturate(w.a + snow);
+                half relief = saturate((rBig.g - 0.45) * 0.93);
+                half snowBreak = smoothstep(0.28, 0.74, steep + (0.5 - relief) * 0.48);
+                col *= 1 - snow * snowBreak * (1 - relief) * 0.42;
+                col *= lerp(1, clamp(rBig.g, 0.55, 1.45), 0.22 * stone);
+                #endif
                 col *= lerp(1, rBig.ggg, 0.8 * w.a);                                     // rock walls, near and far
                 col *= lerp(1, 0.86 + 0.28 * TEX(_Splat1, p / 210).g / _Mean1.g * 0.5, 0.9); // slow patches, so fields are never one flat colour
 
-                Light sun = GetMainLight(TransformWorldToShadowCoord(i.w));
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.w)); sun.color *= ApexCloudLight(i.w, sun.direction);
                 float3 light = sun.color * (sun.shadowAttenuation * saturate(dot(n, sun.direction))) * (0.35 + 0.65 * paint.a) + SampleSH(n) * paint.a;
                 #if defined(_ADDITIONAL_LIGHTS)
                 uint count = GetAdditionalLightsCount();

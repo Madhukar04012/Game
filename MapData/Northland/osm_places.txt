@@ -1,0 +1,50 @@
+Hamilton|city|-37.78788|175.28179
+Whangārei|city|-35.72753|174.31942
+Auckland|city|-36.85209|174.76318
+Hibiscus Coast|city|-36.60953|174.70862
+Thames|town|-37.13798|175.5418
+Coromandel|town|-36.76016|175.49727
+Ngāruawāhia|town|-37.66627|175.15005
+Cambridge|town|-37.89179|175.46911
+Morrinsville|town|-37.65815|175.52814
+Te Awamutu|town|-38.01016|175.32578
+Pukekohe|town|-37.20064|174.90369
+Dargaville|town|-35.94121|173.86857
+Ōpua|town|-35.31263|174.12142
+Paihia|town|-35.28124|174.09209
+Wellsford|town|-36.29574|174.52326
+Warkworth|town|-36.39767|174.66585
+Helensville|town|-36.67992|174.45054
+Mangawhai|town|-36.12561|174.57593
+Kawakawa|town|-35.38003|174.06718
+Huapai|town|-36.77205|174.54432
+Beachlands|town|-36.88236|174.99715
+Ngunguru|town|-35.63336|174.50078
+Hikurangi|town|-35.59874|174.28495
+Waiuku|town|-37.24919|174.73034
+Tuakau|town|-37.26259|174.94735
+Maraetai|town|-36.88071|175.04237
+Raglan|town|-37.79977|174.86825
+Waimauku|town|-36.76926|174.49206
+Muriwai|town|-36.82465|174.43393
+Te Kauwhata|town|-37.40346|175.1468
+Kumeū|town|-36.77531|174.55466
+Snells Beach|town|-36.42048|174.72398
+Ōrewa|town|-36.58576|174.6915
+Parakai|town|-36.66041|174.43313
+Huntly|town|-37.5584|175.15883
+Patumāhoe|town|-37.18774|174.82823
+Kihikihi|town|-38.03727|175.34501
+Kaikohe|town|-35.40744|173.80041
+Ngatea|town|-37.27572|175.49165
+Pōkeno|town|-37.24482|175.02195
+Kerikeri|town|-35.22726|173.94911
+Mangawhai Heads|town|-36.09479|174.5872
+Moerewa|town|-35.38779|174.0144
+Pirongia|town|-37.98883|175.20316
+Waipū|town|-35.98501|174.4475
+Clarks Beach|town|-37.13687|174.70449
+Ruakākā|town|-35.87544|174.45571
+Haruru|town|-35.28024|174.05786
+Riverhead|town|-36.75844|174.59185
+Whangaparāoa|town|-36.6347|174.74032

@@ -14,10 +14,10 @@ public static class Level
 
     public static readonly Vector3 SpawnPos = new(500f, 0.6f, -60f);
     public static readonly Bounds DriftArea = new(new Vector3(200f, 0f, -80f), new Vector3(80f, 8f, 80f));
-    public static readonly Rect HQ = new(460f, -150f, 80f, 40f);
+    public static readonly Rect HQ = new(42f, -150f, 80f, 40f);
 
     // Danger jump: ramp on the harbour plaza heading +x. Speed trap: gantry at this highway sample.
-    public static readonly Vector3 RampBase = new(620f, 0f, -85f);
+    public static readonly Vector3 RampBase = new(763f, 0f, -85f);
     public const float RampLength = 15f;
 
     public static Road[] Roads;                 // 0 is the main highway: race, traffic, speed trap
@@ -63,12 +63,13 @@ public static class Level
             land.GetComponent<TerrainCollider>().sharedMaterial = Surfaces.Grass;
         }
         Island.Parts[0].SetNeighbors(null, Island.Parts[1], null, null); Island.Parts[1].SetNeighbors(null, null, null, Island.Parts[0]);
+        new GameObject("Trees").AddComponent<TreeField>().Init(Island.Parts);
 
         var sea = GameObject.CreatePrimitive(PrimitiveType.Plane);
         sea.name = "Sea";
         Object.DestroyImmediate(sea.GetComponent<Collider>());
         sea.transform.SetPositionAndRotation(new Vector3(Island.Origin.x + Island.Size * 0.5f, Island.SeaY, Island.Origin.z + Island.Size), Quaternion.identity);
-        sea.transform.localScale = Vector3.one * 2400f;
+        sea.transform.localScale = Vector3.one * 4000f;
         sea.GetComponent<Renderer>().sharedMaterial = Res("WaterMat");
         sea.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         sea.transform.SetParent(root);
@@ -104,7 +105,7 @@ public static class Level
         for (int r = 0; r < Roads.Length; r++)
         {
             var road = Roads[r]; var path = road.path;
-            Ribbon(root, path, road.width, Res(road.dirt ? "DirtMat" : "RoadMat"), road.dirt ? Surfaces.Dirt : Surfaces.Asphalt, 0.02f + (Roads.Length - r) * 0.008f); // where two roads meet, the main one lies on top
+            Ribbon(root, path, road.width, Res(road.dirt ? "DirtMat" : "RoadMat"), road.dirt ? Surfaces.Dirt : Surfaces.Asphalt, road.dirt ? 0.02f : 0.04f + Mathf.Max(0, 20 - r) * 0.004f); // main highways slightly above secondary/dirt crossings
             for (int i = 0; i < path.Count - 1; i++)
             {
                 if (!road.bridge[i] && !road.bridge[i + 1]) continue;
@@ -134,10 +135,48 @@ public static class Level
 
         // Crew HQ (Tide Runners garage)
         var hq = new MeshBuilder();
-        Material teal = mat(new Color(0.17f, 0.7f, 0.64f)), glass = mat(new Color(0.15f, 0.2f, 0.28f));
+        Material teal = mat(new Color(0.12f, 0.34f, 0.35f)), glass = mat(new Color(0.15f, 0.2f, 0.28f));
         hq.Box(new Vector3(HQ.center.x, 6f, HQ.center.y - 5f), new Vector3(HQ.width, 12f, HQ.height - 10f), Quaternion.identity, teal, true);
         hq.Box(new Vector3(HQ.center.x, 3f, HQ.yMax - 9.8f), new Vector3(HQ.width - 20f, 5f, 0.4f), Quaternion.identity, glass);
-        hq.Box(new Vector3(HQ.center.x, 13f, HQ.yMax - 10.5f), new Vector3(40f, 3f, 1f), Quaternion.identity, paint);
+        // Glazed service doors, a deep fascia and louvred upper workshop.
+        float face = HQ.yMax - 10f;
+        Material frame = mat(new Color(0.11f, 0.14f, 0.17f));
+        hq.Box(new Vector3(HQ.center.x, 13f, face - 0.5f), new Vector3(40f, 3f, 1f), Quaternion.identity, frame);
+        hq.Box(new Vector3(HQ.center.x, 6.1f, face + 2f), new Vector3(72f, 0.46f, 4.2f), Quaternion.identity, frame);
+        hq.Box(new Vector3(HQ.center.x, 6f, face + 4.12f), new Vector3(72f, 0.15f, 0.12f), Quaternion.identity, orange);
+        for (int seam = -39; seam <= 39; seam++)
+            hq.Box(new Vector3(HQ.center.x + seam, 9.2f, face + 0.025f),
+                new Vector3(0.055f, 5.55f, 0.095f), Quaternion.identity, frame);
+        for (int bay = -3; bay <= 3; bay++)
+        {
+            float x = HQ.center.x + bay * 8.6f;
+            for (int slat = 0; slat < 7; slat++)
+                hq.Box(new Vector3(x, 0.28f + slat * 0.34f, face + 0.525f),
+                    new Vector3(8.10f, 0.055f, 0.05f), Quaternion.identity, glass);
+            for (int edge = -1; edge <= 1; edge += 2)
+            {
+                Vector3 foot = new(x + edge * 3.72f, 0f, face + 1.4f);
+                hq.Cylinder(foot, 0.13f, 0.11f, 0.96f, 8, orange);
+                hq.Cylinder(foot + Vector3.up * 0.67f, 0.125f, 0.124f, 0.13f, 8, paint);
+            }
+            hq.Box(new Vector3(x, 8.8f, face + 0.08f), new Vector3(7.85f, 3.2f, 0.3f), Quaternion.identity, glass);
+            for (int k = -2; k <= 2; k++)
+                hq.Box(new Vector3(x + k * 1.55f, 8.8f, face + 0.32f), new Vector3(0.09f, 3.3f, 0.32f), Quaternion.identity, frame);
+            hq.Box(new Vector3(x, 1.3f, face + 0.44f), new Vector3(8.55f, 2.55f, 0.14f), Quaternion.identity, frame);
+            for (int k = 0; k < 4; k++)
+                hq.Box(new Vector3(x, 2.65f + k * 0.94f, face + 0.48f), new Vector3(8.55f, 0.095f, 0.15f), Quaternion.identity, paint);
+            hq.Box(new Vector3(x - 4.3f, 3f, face + 0.46f), new Vector3(0.38f, 6f, 0.65f), Quaternion.identity, concrete);
+        }
+        var sign = new GameObject("Tide Runners lettering");
+        sign.transform.SetParent(root, false);
+        sign.transform.SetPositionAndRotation(new Vector3(HQ.center.x, 13f, face + 0.1f), Quaternion.Euler(0, 180, 0));
+        var type = sign.AddComponent<TextMesh>();
+        type.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        type.fontSize = 96; type.characterSize = 0.23f; type.anchor = TextAnchor.MiddleCenter;
+        type.text = "T I D E   R U N N E R S    /    0 1";
+        var ink = new Material(Res("SignMat"));
+        ink.mainTexture = type.font.material.mainTexture;
+        sign.GetComponent<MeshRenderer>().sharedMaterial = ink;
         hq.Build("CrewHQ", root);
 
         // Road sample buckets for "keep scenery off the roads" checks

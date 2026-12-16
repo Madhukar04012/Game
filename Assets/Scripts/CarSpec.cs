@@ -11,7 +11,18 @@ public class CarSpec : ScriptableObject
     public Body body = Body.Coupe;
     public Color paint = Color.red;
     // Loaded when the car appears, so 60 models never sit in memory together. "01_VexaCoupe" uses CarModels/VexaCoupe; primitives if missing.
-    public GameObject Model => name.Length > 3 ? Resources.Load<GameObject>("CarModels/" + name.Substring(3)) : null;
+    public GameObject Model => held ? held : name.Length > 3 ? Resources.Load<GameObject>("CarModels/" + name.Substring(3)) : null;
+
+    // Rivals and traffic: load in the background first, so a car arriving on the road does not cost a frame.
+    GameObject held; ResourceRequest loading;
+    public bool Ready => loading == null || held || loading.isDone;
+    public void Preload()
+    {
+        if (loading != null || name.Length <= 3) return;
+        var r = loading = Resources.LoadAsync<GameObject>("CarModels/" + name.Substring(3));
+        r.completed += _ => { if (loading == r) held = (GameObject)r.asset; };
+    }
+    public void Release() { held = null; loading = null; }
 
     [Header("Chassis")]
     public float mass = 1200f;

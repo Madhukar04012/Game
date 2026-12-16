@@ -10,6 +10,7 @@ public class Traffic : MonoBehaviour
     readonly List<AIDriver> cars = new();
     readonly List<(List<Vector3> there, List<Vector3> back)> roads = new();
     CarSpec[] pool;
+    CarSpec coming; // the next car, loading in the background
 
     public void SetCount(int n) => count = n;
 
@@ -32,9 +33,11 @@ public class Traffic : MonoBehaviour
         while (cars.Count > count) { Destroy(cars[^1].gameObject); cars.RemoveAt(cars.Count - 1); }
         if (cars.Count < count && Time.frameCount % 10 == 0) // one new car every few frames, not all at once
         {
-            if (Place(out var pos, out var rot, out var dirPath, out int idx))
+            if (!coming) { coming = pool[Random.Range(0, pool.Length)]; coming.Preload(); }
+            else if (coming.Ready && Place(out var pos, out var rot, out var dirPath, out int idx))
             {
-                var c = World.I.SpawnRival(pool[Random.Range(0, pool.Length)], pos, rot);
+                var c = World.I.SpawnRival(coming, pos, rot);
+                coming.Release(); coming = null;
                 c.gameObject.name = "Traffic " + c.gameObject.name;
                 var ai = c.gameObject.AddComponent<AIDriver>();
                 ai.car = c; ai.path = dirPath; ai.Index = idx; ai.lane = 4.5f; ai.cautious = true;
@@ -47,7 +50,7 @@ public class Traffic : MonoBehaviour
         for (int i = 0; i < cars.Count; i++)
         {
             var ai = cars[i];
-            if (ai && !ai.Finished && (ai.transform.position - player.position).sqrMagnitude < 450f * 450f) continue;
+            if (ai && !ai.Finished && ai.car.Respawns == 0 /* got stuck: resetting it on the spot would stack it on the next stuck car */ && (ai.transform.position - player.position).sqrMagnitude < 450f * 450f) continue;
             if (ai) Destroy(ai.gameObject);
             cars.RemoveAt(i);
             break;

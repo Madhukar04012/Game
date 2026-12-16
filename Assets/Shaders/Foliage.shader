@@ -63,7 +63,8 @@ Shader "ApexCoast/Foliage"
                 half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uvf.xy);
                 clip(t.a - _Cutoff);
                 float3 n = normalize(i.n), view = normalize(GetCameraPositionWS() - i.w);
-                Light sun = GetMainLight(TransformWorldToShadowCoord(i.w));
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.w)); sun.color *= ApexCloudLight(i.w, sun.direction);
+                sun.shadowAttenuation = lerp(sun.shadowAttenuation, 1, 0.38 * saturate(_Through * 2));
                 float d = dot(n, sun.direction);
                 float diff = saturate(d * 0.7 + 0.3);
                 float back = pow(saturate(dot(-view, sun.direction)), 3) * _Through;

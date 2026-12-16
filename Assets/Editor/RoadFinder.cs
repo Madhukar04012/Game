@@ -15,16 +15,8 @@ public static class RoadFinder
 
     static Plan[] Plans() => new Plan[]
     {
-        new() { name = "Thermal Explorer Highway", lines = new[] { "north" }, via = new[] { new Vector2(0, 500), new(-80, 500), P(-38.15, 176.24), P(-38.45, 176.22), P(-38.69, 176.09), new(-860, 2010) } },
-        new() { name = "Desert Road", from = true, lines = new[] { "north" }, via = new[] { new Vector2(-860, 2010), new(-1170, 2330), new(-1230, 2680), new(-900, 3060), P(-41.22, 174.83), P(-41.30, 174.76) } },
-        new() { name = "Surf Highway", to = true, via = new[] { new Vector2(600, 1000), new(600, 1080), new(80, 1640), P(-39.12, 173.95), P(-39.32, 173.84), P(-39.46, 174.02), new(-250, 2620), new(-620, 3080) } },
-        new() { name = "Twin Coast Highway", via = new[] { new Vector2(1000, 500), new(1080, 500), P(-35.95, 174.1), P(-35.3, 173.6), P(-34.95, 173.25) } },
-        new() { name = "Alpine Pacific Highway", from = true, lines = new[] { "south" }, via = new[] { P(-41.30, 174.76), new(-560, 3800), P(-42.40, 173.62), P(-43.40, 172.50) } },
-        new() { name = "Inland Scenic Route", from = true, lines = new[] { "south", "lakes" }, via = new[] { P(-43.40, 172.50), new(-470, 5900), new(-150, 6230), P(-45.03, 168.74), P(-45.03, 168.66) } },
-        new() { name = "Mount Cook Road", from = true, via = new[] { new Vector2(-150, 6230), new(0, 5680) } },
-        new() { name = "Milford Road", from = true, lines = new[] { "lakes" }, via = new[] { P(-45.03, 168.66), P(-45.07, 168.50), new(700, 7050), P(-44.75, 167.95), P(-44.68, 167.93) } },
-        new() { name = "Glacier Highway", from = true, to = true, lines = new[] { "west" }, via = new[] { P(-45.03, 168.66), new(560, 6250), P(-43.46, 170.02), P(-42.75, 171.00), P(-43.40, 172.50) } },
-        new() { name = "Northland Trail", width = 10f, dirt = true, via = new[] { new Vector2(1000, 200), new(1070, 200), new(1230, 420), new(1180, 760), new(1070, 900), new(1000, 900) } },
+        new() { name = "SH1 Northern Motorway", lines = new[] { "sh1_north" }, via = new[] { new Vector2(500, 1000), new(500, 1080), P(-36.400, 174.664), P(-36.128, 174.525), P(-35.725, 174.323), P(-35.382, 174.066), P(-35.228, 173.950) } },
+        new() { name = "SH1 Southern Motorway", lines = new[] { "sh1_north" }, via = new[] { new Vector2(500, 0), new(500, -80), P(-37.260, 175.050), P(-37.787, 175.279) } },
     };
 
     public static Road[] Find()
@@ -36,7 +28,7 @@ public static class RoadFinder
                 float s = 0f; for (int a = 0; a < 4; a++) for (int b = 0; b < 4; b++) s += NzMap.Height[j * 4 + a, i * 4 + b];
                 var w = World(i, j); int id = NzMap.WaterAt(w.x, w.y); wet[j, i] = id != 0; ground[j, i] = id != 0 ? NzMap.Level(id) + 6f : s / 16f;
             }
-        var real = Json(File.ReadAllText("MapData/NZ/routes.json")); var roads = new List<Road>();
+        var real = Json(File.ReadAllText("MapData/Northland/routes.json")); var roads = new List<Road>();
         foreach (var plan in Plans())
         {
             System.Array.Clear(line, 0, line.Length);
@@ -64,7 +56,54 @@ public static class RoadFinder
             float len = 0f, sea = 0f, up = 0f; for (int i = 1; i < r.path.Count; i++) { float d = Vector3.Distance(r.path[i], r.path[i - 1]); len += d; if (r.bridge[i]) sea += d; up = Mathf.Max(up, r.path[i].y); }
             Debug.Log($"[NZ] {r.name}: {len:0} m, bridges {sea:0} m, highest {up:0} m, ends {r.path[^1]}; long bridges: {Spans(r)}");
         }
+        LoadOsmRoads(roads);
         return roads.ToArray();
+    }
+
+    static void LoadOsmRoads(List<Road> roads)
+    {
+        const string path = "MapData/Northland/merged_roads.txt";
+        if (!File.Exists(path)) return;
+        float x0 = Island.Origin.x + 80f, x1 = Island.Origin.x + Island.Size - 80f;
+        float z0 = Island.Origin.z + 80f, z1 = Island.Origin.z + Island.Length - 80f;
+        bool InsideIsland(Vector2 p) => p.x > x0 && p.x < x1 && p.y > z0 && p.y < z1;
+        bool InsideCbd(Vector2 p) => p.x > -25f && p.x < 1025f && p.y > -25f && p.y < 1025f;
+        var spine = new List<Vector2>();
+        foreach (var r in roads) foreach (var q in r.path) spine.Add(new Vector2(q.x, q.z));
+        bool NearSpine(Vector2 p) { foreach (var s in spine) if ((s - p).sqrMagnitude < 85f * 85f) return true; return false; }
+        int added = 0; float totalMeters = 0f;
+        foreach (var line in File.ReadAllLines(path))
+        {
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var cols = line.Split('|');
+            if (cols.Length < 4) continue;
+            string name = cols[0], tier = cols[1]; bool dirt = cols[2] == "1";
+            float width = tier == "highway" ? 18f : tier == "primary" ? 15f : tier == "secondary" ? 13f : tier == "tertiary" ? 11f : 10f;
+            var chunks = new List<List<Vector2>>();
+            var cur = new List<Vector2>();
+            foreach (var pair in cols[3].Split(';'))
+            {
+                var xy = pair.Split(',');
+                if (xy.Length < 2) continue;
+                float lon = float.Parse(xy[0], System.Globalization.CultureInfo.InvariantCulture);
+                float lat = float.Parse(xy[1], System.Globalization.CultureInfo.InvariantCulture);
+                Vector2 p = NzMap.Place(lat, lon);
+                if (InsideIsland(p) && !InsideCbd(p) && !NearSpine(p)) cur.Add(p);
+                else if (cur.Count > 1) { chunks.Add(cur); cur = new List<Vector2>(); }
+                else cur.Clear();
+            }
+            if (cur.Count > 1) chunks.Add(cur);
+            foreach (var raw in chunks)
+            {
+                float d = 0f; for (int i = 1; i < raw.Count; i++) d += Vector2.Distance(raw[i], raw[i - 1]);
+                if (d < 80f) continue;
+                var plan = new Plan { name = name, width = width, dirt = dirt, from = true, grade = 0.14f };
+                var r = Shape(plan, raw, Natural(raw[0]), float.NaN);
+                roads.Add(r);
+                added++; totalMeters += d;
+            }
+        }
+        Debug.Log($"[NZ] OSM network: {added} road segments, {totalMeters / 1000f:0.1} game km");
     }
 
     static Vector2 World(int i, int j) => new(Island.Origin.x + (i + 0.5f) * C, Island.Origin.z + (j + 0.5f) * C);
@@ -99,7 +138,7 @@ public static class RoadFinder
     static void Block(List<Road> roads, Vector2 a, Vector2 b)
     {
         System.Array.Clear(taken, 0, taken.Length);
-        for (int j = 0; j < NZ; j++) for (int i = 0; i < NX; i++) { var w = World(i, j); if (w.x > -45f && w.x < 1045f && w.y > -260f && w.y < 1045f) taken[j, i] = true; }
+        for (int j = 0; j < NZ; j++) for (int i = 0; i < NX; i++) { var w = World(i, j); if (w.x > -45f && w.x < 1045f && w.y > -45f && w.y < 1045f) taken[j, i] = true; }
         foreach (var r in roads)
             foreach (var q in r.path)
             {

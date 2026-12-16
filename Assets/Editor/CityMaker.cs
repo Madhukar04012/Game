@@ -11,12 +11,14 @@ public static class CityMaker
 
     struct Px { public Color col, glow; public float shine, metal, h; }
 
-    public static void Make()
+    public static void Make() => BuildFacades(0);
+    public static void RefreshShops() => BuildFacades(4);
+    static void BuildFacades(int firstStyle)
     {
         Directory.CreateDirectory(Out);
         var src = new Texture2D(2, 2); src.LoadImage(File.ReadAllBytes("Assets/World/Textures/Concrete034_4K-JPG_Color.jpg"));
         Color[] grain = src.GetPixels(); Object.DestroyImmediate(src);
-        for (int style = 0; style < 5; style++) One(style, grain);
+        for (int style = firstStyle; style < 5; style++) One(style, grain);
         AssetDatabase.SaveAssets();
     }
 
@@ -119,13 +121,41 @@ public static class CityMaker
             }
             default: // ground floor: shop windows, coloured sign band and awning
             {
-                Color sign = Color.HSVToRGB(hue, 0.65f, 0.75f);
+                Color sign = Color.HSVToRGB(hue, 0.52f, 0.43f);
                 if (v > 0.93f) return wall(new Color(0.85f, 0.84f, 0.82f), 1.6f);
-                if (v > 0.76f) { bool txt = In(u, v, 0.2f, 0.8f, 0.81f, 0.88f) && Mathf.Repeat(u * 22f, 1f) < 0.62f; return new Px { col = txt ? Color.white : sign, shine = 0.4f, h = 1.6f, glow = txt ? Color.white : sign * 0.5f }; }
+                if (v > 0.76f)
+                {
+                    // Separate the cornice from the fascia with a narrow brass reveal.
+                    bool trim = v < 0.782f || v > 0.91f;
+                    return new Px { col = trim ? new Color(0.74f,0.62f,0.43f) : sign * grain,
+                        shine = 0.4f, h = trim ? 1.8f : 1.6f, glow = trim ? warm * 0.45f : Color.black };
+                }
                 if (v > 0.64f && tone < 0.6f) return new Px { col = Mathf.Repeat(u * 8f, 1f) < 0.5f ? sign : new Color(0.95f, 0.94f, 0.9f), shine = 0.1f, h = 2.2f };
                 if (v < 0.1f || u < 0.05f || u > 0.95f) return wall(new Color(0.4f, 0.4f, 0.42f), 1f);
                 if (Mathf.Abs(u - 0.66f) < 0.012f || u < 0.065f || u > 0.935f || v < 0.12f) return new Px { col = new Color(0.12f, 0.12f, 0.13f), shine = 0.6f, metal = 0.5f, h = 0.6f };
-                { blind = 0f; lit = 0f; var p = window(1f); p.glow *= 0.9f; return p; }
+                // Bake a display behind the glass. Each cell has its own shelves,
+                // shelving stock, lamp spacing, counter and ceiling recess.
+                float x = (u - 0.065f) / 0.87f;
+                float y = (v - 0.12f) / 0.52f;
+                float inset = Mathf.Abs(x - 0.5f);
+                float luminance = 0.39f + 0.22f * y - 0.24f * inset;
+                if (y > 0.83f + inset * 0.23f) luminance *= 0.4f;
+                if (x < 0.12f || x > 0.87f) luminance *= 0.53f;
+                if (y < 0.22f + tone * 0.11f) luminance = 0.10f;
+                float shelf = Mathf.Repeat(y * 4 + tone, 1);
+                if (x > 0.13f && x < 0.84f && y > 0.26f && y < 0.71f && blind < 0.78f)
+                {
+                    float item = Mathf.Repeat(x * (11 + cx) + cy * 0.22f, 1f);
+                    if (shelf < 0.082f) luminance = 0.045f;
+                    else if (shelf < 0.37f + 0.24f * Mathf.Sin(Mathf.Floor(x * (11 + cx)) * 7f) && item < 0.74f)
+                        luminance *= 0.35f;
+                }
+                float bulb = Mathf.Abs(Mathf.Repeat(x * 3, 1f) - 0.5f);
+                if (y > 0.77f && y < 0.90f && bulb < (0.91f - y) * 1.35f) luminance = 1f;
+                if (y > 0.89f && bulb < 0.025f) luminance = 0.02f;
+                float tint = Mathf.Clamp01(luminance * grain);
+                return new Px { col = Color.Lerp(glass, warm, tint * 0.43f), shine = 0.88f,
+                    metal = 0.34f, glow = warm * tint * (lit < 0.18f ? 0.23f : 1f) };
             }
         }
     }

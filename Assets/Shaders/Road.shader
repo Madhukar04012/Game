@@ -9,6 +9,7 @@ Shader "ApexCoast/Road"
         _GrainMap ("Close-up grain", 2D) = "grey" {}
         _GrainMean ("Grain mean", Color) = (0.5,0.5,0.5,1)
         [Normal] _BumpMap ("Grain bumps", 2D) = "bump" {}
+        _Slabs ("Paving slabs", Range(0,1)) = 0
         _SideMap ("Gravel shoulder", 2D) = "grey" {}
         _SideMean ("Gravel mean", Color) = (0.5,0.5,0.5,1)
         _Grain ("Grain size (m)", Float) = 2.2
@@ -24,7 +25,7 @@ Shader "ApexCoast/Road"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/PackNormalsTexture.hlsl"
         #include "ApexWeather.hlsl"
         CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST, _BaseColor, _GrainMean, _SideMean; float _Grain, _Cracks, _Verge;
+        float4 _BaseMap_ST, _BaseColor, _GrainMean, _SideMean; float _Grain, _Cracks, _Verge, _Slabs;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -59,6 +60,12 @@ Shader "ApexCoast/Road"
                 float near = saturate(1.2 - far / 40);
                 half3 grain = SAMPLE_TEXTURE2D(_GrainMap, sampler_GrainMap, p / _Grain).rgb / _GrainMean.rgb; col *= lerp(1, grain.ggg, near * 0.75 * flatness * (1 - shoulder));
                 float3 b = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_GrainMap, p / _Grain)); n = normalize(n + float3(b.x, 0, b.y) * near * 0.8 * flatness);
+                if (_Slabs > 0 && far < 90) // 1.2 x 0.8 m paving slabs, every second row shifted, each a little different
+                {
+                    float2 q = p / float2(1.2, 0.8); q.x += 0.5 * fmod(abs(floor(q.y)), 2); float2 id = floor(q), e = min(frac(q), 1 - frac(q)) * float2(1.2, 0.8), soft = max(fwidth(p), 0.002);
+                    half joint = 1 - min(smoothstep(0.008, 0.008 + soft.x * 1.5, e.x), smoothstep(0.008, 0.008 + soft.y * 1.5, e.y)), show = _Slabs * flatness * saturate(1.5 - far / 60);
+                    col *= lerp(1, (0.88 + 0.2 * frac(sin(dot(id, float2(12.9898, 78.233))) * 43758.5453)) * (1 - 0.45 * joint), show);
+                }
                 half line1 = SAMPLE_TEXTURE2D(_ApexNoise, sampler_ApexNoise, p / 6.3 + wide * 0.4).r, line2 = SAMPLE_TEXTURE2D(_ApexNoise, sampler_ApexNoise, p / 2.1 + 0.3).r;
                 half crack = smoothstep(0.016, 0.004, abs(line1 - 0.5 + (line2 - 0.5) * 0.12)) * smoothstep(0.58, 0.72, wide) * _Cracks * (1 - shoulder) * saturate(1.4 - far / 60) * flatness; // thin broken lines in the older parts
                 col *= 1 - crack * 0.32;
@@ -86,7 +93,7 @@ Shader "ApexCoast/Road"
                 #endif
                 float shine = saturate(0.06 + polish * 0.14 + 0.5 * wet + 0.5 * pool), power = exp2(3 + 7 * shine);
 
-                Light sun = GetMainLight(TransformWorldToShadowCoord(i.w)); half3 sunLight = sun.color * sun.shadowAttenuation;
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.w)); sun.color *= ApexCloudLight(i.w, sun.direction); half3 sunLight = sun.color * sun.shadowAttenuation;
                 half3 c = col * (sunLight * saturate(dot(n, sun.direction)) + SampleSH(n)), gloss = sunLight * Gloss(n, view, sun.direction, power);
                 #if defined(_ADDITIONAL_LIGHTS)
                 uint count = GetAdditionalLightsCount();

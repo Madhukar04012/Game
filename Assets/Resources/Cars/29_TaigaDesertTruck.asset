@@ -16,7 +16,6 @@ MonoBehaviour:
   carClass: B Off-road
   body: 1
   paint: {r: 0.8509804, g: 0.8509804, b: 0.8509804, a: 1}
-  model: {fileID: 6482847891682243459, guid: 5be5beeca7fa7de4cb511231774d77e2, type: 3}
   mass: 2400
   halfTrack: 0.933
   frontAxle: 1.75

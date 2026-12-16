@@ -3,6 +3,8 @@ Shader "ApexCoast/Sky"
 {
     Properties
     {
+        _SkyPhoto ("Daylight panorama", Cube) = "black" {}
+        _Day ("Day", Range(0,1)) = 1
         _Top ("Top", Color) = (0.12,0.33,0.72,1)
         _Low ("Horizon", Color) = (0.7,0.82,0.92,1)
         _SunCol ("Sun", Color) = (1,0.9,0.7,1)
@@ -21,8 +23,11 @@ Shader "ApexCoast/Sky"
             #pragma fragment frag
             #pragma multi_compile _ APEX_PLAIN
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            TEXTURECUBE(_SkyPhoto); SAMPLER(sampler_SkyPhoto);
+            TEXTURE2D(_ApexNoise); SAMPLER(sampler_ApexNoise);
+            float4 _ApexAir;
             CBUFFER_START(UnityPerMaterial)
-            float4 _Top, _Low, _SunCol, _CloudCol, _SunDir; float _Cover, _Night;
+            float4 _Top, _Low, _SunCol, _CloudCol, _SunDir; float _Cover, _Night, _Day;
             CBUFFER_END
             struct V { float4 pos : SV_POSITION; float3 d : TEXCOORD0; };
             V vert(float4 v : POSITION) { V o; o.pos = TransformObjectToHClip(v.xyz); o.d = v.xyz; return o; }
@@ -38,8 +43,14 @@ Shader "ApexCoast/Sky"
                 float3 d = normalize(i.d);
                 float y = max(d.y, 0);
                 float3 col = lerp(_Low.rgb, _Top.rgb, pow(saturate(y * 1.25), 0.55));
+                #ifndef APEX_PLAIN
+                // Only the upper hemisphere, excluding the photographed horizon.
+                float3 photo = SAMPLE_TEXTURECUBE_LOD(_SkyPhoto, sampler_SkyPhoto, d, 0).rgb;
+                photo = min(photo, 1.6);
+                col = lerp(col, photo, smoothstep(0.10, 0.38, y) * _ApexAir.w * 0.46);
+                #endif
                 float s = saturate(dot(d, _SunDir.xyz));
-                col += _SunCol.rgb * (pow(s, 1800) * 12 + pow(s, 60) * 0.25 + pow(s, 6) * 0.12);
+                col += _SunCol.rgb * (smoothstep(0.99989, 0.99998, s) * 11 + pow(s, 720) * 1.1 + pow(s, 60) * 0.25 + pow(s, 6) * 0.12);
                 if (_Night > 0.01)
                 {
                     float2 g = d.xz / (1 + y) * 190;
@@ -47,14 +58,20 @@ Shader "ApexCoast/Sky"
                 }
                 if (d.y > 0.02)
                 {
-                    float2 p = d.xz / (d.y + 0.12) * 1.1 + _Time.y * 0.004;
+                    float3 eye = GetCameraPositionWS();
+                    float2 plane = eye.xz + d.xz * max(70, 520 - eye.y) / max(d.y, 0.035) - _ApexAir.xy;
+                    float2 p = plane / 235;
+                    float sheet = SAMPLE_TEXTURE2D_LOD(_ApexNoise, sampler_ApexNoise, plane / 2350, 0).r;
                     float c = fbm(p);
                     #ifdef APEX_PLAIN
                     float c2 = c;
                     #else
                     float c2 = fbm(p + _SunDir.xz * 0.16);
                     #endif
-                    float cover = smoothstep(1 - _Cover - 0.12, 1 - _Cover + 0.22, c);
+                    float cover = smoothstep(1 - _Cover - 0.12, 1 - _Cover + 0.22, lerp(c, sheet, 0.52));
+                    float2 highUV = d.xz / (0.17 + y) * float2(0.26, 0.075) - _ApexAir.yx / 7400;
+                    float cirrus = smoothstep(0.53, 0.77, SAMPLE_TEXTURE2D_LOD(_ApexNoise, sampler_ApexNoise, highUV, 0).r);
+                    col = lerp(col, _CloudCol.rgb, cirrus * 0.26 * _Day * smoothstep(0.04, 0.34, y));
                     float shade = saturate(0.62 + (c - c2) * 2.6);          // lit edge toward the sun
                     float3 cloud = lerp(lerp(_Low.rgb, _Top.rgb, 0.45) * 0.75, _CloudCol.rgb, shade);
                     // Forward scattering through thin cloud near the sun.

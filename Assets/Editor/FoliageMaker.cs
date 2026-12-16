@@ -201,7 +201,15 @@ public static class FoliageMaker
             if (t[1].Count > 0) m.SetTriangles(t[1], bark ? 1 : 0);
             m.RecalculateBounds(); m.RecalculateTangents();
             string path = Dir + name + ".asset";
-            AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(m, path);
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing)
+            {
+                EditorUtility.CopySerialized(m, existing);
+                Object.DestroyImmediate(m);
+                EditorUtility.SetDirty(existing);
+                return existing;
+            }
+            AssetDatabase.CreateAsset(m, path);
             return m;
         }
     }
@@ -255,20 +263,36 @@ public static class FoliageMaker
         return m.Save("TreeFern_" + lod);
     }
 
+    public static void RefreshPines()
+    {
+        for (int lod = 0; lod < 3; lod++)
+            AssetDatabase.SaveAssetIfDirty(Pine(lod));
+    }
+
     static Mesh Pine(int lod)
     {
         rng = new System.Random(21);
         var m = new M(); const float h = 13f;
         m.Tube(new[] { Vector3.zero, Vector3.up * h * 0.5f, Vector3.up * h * 0.96f }, 0.3f, 0.04f, lod == 0 ? 7 : 3, 0.15f);
-        int tiers = new[] { 14, 8, 5 }[lod], per = new[] { 7, 5, 4 }[lod];
+        int tiers = new[] { 17, 12, 8 }[lod], per = new[] { 8, 6, 4 }[lod];
+        float width = new[] { 0.49f, 0.65f, 0.84f }[lod];
         for (int i = 0; i < tiers; i++)
         {
             float t = i / (float)tiers, y = Mathf.Lerp(1.8f, h * 0.97f, t), len = Mathf.Lerp(3.3f, 0.7f, Mathf.Pow(t, 0.85f)) * (lod == 0 ? 1f : 1.1f);
             for (int k = 0; k < per; k++)
             {
                 float a = (k + i * 0.37f) * 6.283f / per + R(-0.2f, 0.2f); Vector3 o = new(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new(-o.z, 0f, o.x);
-                Vector3 up = (o + Vector3.down * Mathf.Lerp(0.5f, -0.5f, t)).normalized;
-                m.Card(Vector3.up * y + up * len * 0.5f, side * len * new[] { 0.42f, 0.6f, 0.8f }[lod], up * len * 0.5f, o + Vector3.up * 0.7f, 0.25f * (t + 0.3f), Mathf.Lerp(0.9f, 1.4f, t));
+                float reach = len * R(0.80f, 1.18f);
+                Vector3 branch = (o + Vector3.down * (Mathf.Lerp(0.68f, -0.5f, t) + R(-0.18f, 0.21f))).normalized;
+                Vector3 centre = Vector3.up * (y + R(-0.29f, 0.29f)) + branch * reach * 0.48f;
+                Vector3 cross = (side + Vector3.up * R(-0.63f, 0.63f)).normalized;
+                float sway = 0.25f * (t + 0.3f), shade = Mathf.Lerp(0.82f, 1.26f, t);
+                m.Card(centre, cross * reach * width, branch * reach * 0.55f, o + Vector3.up * 0.7f, sway, shade);
+                // Cross the drooping bough with an upright spray so the canopy
+                // retains volume when the camera is level with the branches.
+                if (lod < 2 || k % 2 == 0)
+                    m.Card(centre, side * reach * width, Vector3.up * (reach * 0.37f + 0.32f),
+                        o + Vector3.up * 0.36f, sway, shade * 0.95f);
             }
         }
         m.Card(Vector3.up * h, Vector3.right * 0.5f, Vector3.up * 0.9f, Vector3.up, 0.4f, 1.1f);
