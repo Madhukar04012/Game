@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Apex Coast Mobile</title>
+<meta name="claude:search" content="A 3D arcade racing game for phones and desktop browsers. Pick one of three cars and race five rivals for three laps around a sunny coastal circuit with beaches, red-flowering trees, a hillside city and a volcanic island. Touch buttons for steering, gas, brake, drift and nitro, or keyboard arrows on a computer, with lap times, best laps and a results table.">
+<meta name="theme-color" content="#0b4f5e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#0b4f5e;--deep:#062a33;--red:#e0303a;--sand:#f3e2b3;--ink:#fff;--glass:rgba(10,28,34,.62);--line:rgba(255,255,255,.18);
+  --safe-l:env(safe-area-inset-left,0px);--safe-r:env(safe-area-inset-right,0px);--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:16px/1.4 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:none}
+#menu button,.card button{touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hidden{display:none!important}
+
+/* loading */
+#load{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#0e6476,#062a33);z-index:50;text-align:center;padding:24px}
+#load h1{font:900 clamp(40px,9vw,72px)/1 Archivo,system-ui,sans-serif;font-stretch:115%;margin:0;letter-spacing:-.01em}
+#load p{opacity:.8;margin:12px 0 0}
+
+/* menu */
+#menu{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;gap:12px;overflow-y:auto;touch-action:pan-y;
+  padding:calc(16px + var(--safe-t)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l));
+  background:linear-gradient(90deg,rgba(6,42,51,.92) 0,rgba(6,42,51,.55) 46%,rgba(6,42,51,0) 75%)}
+.brand h1{font:900 clamp(38px,8vw,68px)/.92 Archivo,system-ui,sans-serif;font-stretch:120%;margin:0}
+.brand h1 b{color:var(--red);display:block;font-size:.5em;font-stretch:100%;letter-spacing:.02em;margin-top:6px}
+.brand p{margin:8px 0 0;opacity:.85;max-width:34ch;font-size:15px}
+.panel{max-width:520px;display:grid;gap:12px}
+.cars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.car{background:var(--glass);border:2px solid var(--line);border-radius:14px;padding:10px;text-align:left;display:grid;gap:4px;min-height:44px}
+.car[aria-pressed=true]{border-color:#fff;background:rgba(255,255,255,.14)}
+.car .sw{height:6px;border-radius:3px}
+.car strong{font-size:15px;line-height:1.15;font-stretch:90%}
+.car small{opacity:.75;font-size:12.5px}
+.stat{display:grid;grid-template-columns:4.5em 1fr;gap:6px;align-items:center;font-size:12.5px;opacity:.9}
+.stat i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}
+.stat i:after{content:"";display:block;height:100%;width:var(--v);background:#fff}
+#blurb{font-size:14px;opacity:.9;margin:0;min-height:2.6em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>span{font-size:13px;opacity:.8;width:5.5em}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;background:var(--glass);border:2px solid var(--line);font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:#fff;color:#0b2f38;border-color:#fff}
+.go{min-height:56px;border-radius:16px;background:var(--red);font-weight:800;font-size:22px;font-stretch:115%;letter-spacing:.02em;box-shadow:0 6px 0 #8e141b}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 #8e141b}
+#bestline{font-size:13px;opacity:.85}
+
+/* hud */
+#hud{position:fixed;inset:0;z-index:10;pointer-events:none}
+.box{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#speedo{position:absolute;left:calc(10px + var(--safe-l));top:calc(10px + var(--safe-t));padding:8px 12px 10px;width:min(46vw,230px)}
+#spd{font:800 clamp(34px,7vmin,54px)/1 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#spd small{font-size:14px;font-weight:600;opacity:.85;margin-left:4px}
+#gear{position:absolute;right:12px;top:8px;font:800 clamp(22px,4.5vmin,32px)/1 Archivo,system-ui,sans-serif;color:#ffcd4a}
+#carname{font-size:12.5px;opacity:.85;margin-top:2px}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.16);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:3px}
+#rpm i{background:#ff8a1e}#nos i{background:#35a7ff}
+#map{position:absolute;left:calc(10px + var(--safe-l));top:calc(var(--safe-t) + 128px);width:min(30vmin,150px);height:min(30vmin,150px)}
+#race{position:absolute;left:50%;transform:translateX(-50%);top:calc(8px + var(--safe-t));display:flex;gap:6px;text-align:center}
+#race>div{padding:6px 12px}
+#race b{display:block;font:800 clamp(20px,4.6vmin,32px)/1.05 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#race span{font-size:11.5px;opacity:.8}
+#times{position:absolute;right:calc(10px + var(--safe-r));top:calc(70px + var(--safe-t));text-align:right;font-size:13px;padding:6px 10px;font-variant-numeric:tabular-nums;line-height:1.5}
+#topbtns{position:absolute;right:calc(10px + var(--safe-r));top:calc(10px + var(--safe-t));display:flex;gap:6px;pointer-events:auto}
+#topbtns button{min-width:48px;height:48px;padding:0 12px;font-weight:700;font-size:14px}
+#fps{position:absolute;right:calc(12px + var(--safe-r));top:calc(var(--safe-t) + 150px);font-size:11px;opacity:.6}
+#msg{position:absolute;left:0;right:0;top:32%;text-align:center;font:900 clamp(40px,12vmin,110px)/1 Archivo,system-ui,sans-serif;font-stretch:120%;
+  text-shadow:0 4px 18px rgba(0,0,0,.45);transition:opacity .25s}
+#msg small{display:block;font-size:.32em;font-stretch:100%;font-weight:700;margin-top:8px}
+#msg.warn{color:#ffd23f}
+
+/* touch controls */
+#pad{position:fixed;inset:auto 0 0 0;z-index:11;pointer-events:none;height:0}
+.k{position:fixed;pointer-events:auto;display:grid;place-items:center;font-weight:800;font-size:clamp(14px,3.4vmin,20px);letter-spacing:.03em;
+  background:rgba(20,40,46,.42);border:2px solid rgba(255,255,255,.28);border-radius:18px;color:#fff;transition:background .06s}
+.k.on{background:rgba(255,255,255,.38)}
+.k:after{content:"";position:absolute;left:14%;right:14%;bottom:8px;height:4px;border-radius:2px;background:var(--c,#7fb2ff)}
+.k svg{width:44%;height:44%}
+#kL,#kR{bottom:calc(14px + var(--safe-b));width:clamp(72px,17vmin,130px);height:clamp(84px,22vmin,150px)}
+#kL{left:calc(14px + var(--safe-l))}#kR{left:calc(28px + var(--safe-l) + clamp(72px,17vmin,130px))}
+#kG{right:calc(14px + var(--safe-r));bottom:calc(14px + var(--safe-b));width:clamp(82px,19vmin,140px);height:clamp(110px,28vmin,190px);--c:#33d17a}
+#kB{right:calc(28px + var(--safe-r) + clamp(82px,19vmin,140px));bottom:calc(14px + var(--safe-b));width:clamp(76px,17vmin,128px);height:clamp(70px,16vmin,112px);--c:#ff4b4b}
+#kD{right:calc(28px + var(--safe-r) + clamp(82px,19vmin,140px));bottom:calc(26px + var(--safe-b) + clamp(70px,16vmin,112px));width:clamp(76px,17vmin,128px);height:clamp(54px,12vmin,86px);--c:#ff9b2e}
+#kN{right:calc(14px + var(--safe-r));bottom:calc(26px + var(--safe-b) + clamp(110px,28vmin,190px));width:clamp(82px,19vmin,140px);height:clamp(54px,12vmin,86px);--c:#35a7ff}
+@media (orientation:portrait){
+  #map{left:auto;right:calc(10px + var(--safe-r));top:calc(var(--safe-t) + 66px);width:min(26vw,120px);height:min(26vw,120px)}
+  #times{top:auto;bottom:calc(var(--safe-b) + 50vw);right:calc(10px + var(--safe-r))}
+  #fps{top:calc(var(--safe-t) + 190px)}
+  #race{top:calc(var(--safe-t) + 132px);left:calc(10px + var(--safe-l));transform:none}
+  #menu{background:linear-gradient(180deg,rgba(6,42,51,.86) 0,rgba(6,42,51,.25) 34%,rgba(6,42,51,.25) 44%,rgba(6,42,51,.94) 70%)}
+}
+@media (pointer:fine) and (hover:hover){#pad.auto{display:none}}
+
+/* overlays */
+.sheet{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(4,22,28,.72);padding:calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b))}
+.card{width:min(560px,100%);max-height:100%;overflow:auto;touch-action:pan-y;background:#0c3540;border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:14px}
+.card h2{font:900 clamp(28px,6vw,42px)/1 Archivo,system-ui,sans-serif;font-stretch:115%;margin:0}
+.card p{margin:0;opacity:.9}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.btn{min-height:50px;border-radius:14px;background:rgba(255,255,255,.12);border:2px solid var(--line);font-weight:700}
+.btn.primary{background:var(--red);border-color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+td,th{padding:7px 6px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12px;opacity:.7;font-weight:600}
+td:nth-child(n+3),th:nth-child(n+3){text-align:right}
+tr.me td{background:rgba(224,48,58,.28);font-weight:700}
+.big{display:flex;gap:18px;flex-wrap:wrap}
+.big div b{display:block;font:800 30px/1.1 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.big div span{font-size:12px;opacity:.75}
+.new{color:#ffd23f;font-weight:800}
+.help{font-size:13.5px;opacity:.85;line-height:1.5}
+@media (prefers-reduced-motion:reduce){#msg{transition:none}}
+</style>
+</head>
+<body>
+<div id="load"><div><h1>APEX COAST</h1><p id="loadmsg">Building the coast road…</p></div></div>
+<canvas id="gl"></canvas>
+
+<div id="menu" class="hidden">
+  <div class="brand">
+    <h1>APEX COAST<b>COASTAL SPRINT · MOBILE</b></h1>
+    <p>Three laps of the harbour coast road against five rivals. Drift to fill your nitro.</p>
+  </div>
+  <div class="panel">
+    <div class="cars" id="cars"></div>
+    <p id="blurb"></p>
+    <div class="row" id="lapsRow"><span>Laps</span></div>
+    <div class="row" id="diffRow"><span>Rivals</span></div>
+    <div class="row" id="optRow"><span>Options</span></div>
+    <div id="bestline"></div>
+    <button class="go" id="goBtn">RACE</button>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="speedo" class="box">
+    <div id="spd">0<small>km/h</small></div><div id="gear">N</div>
+    <div id="carname"></div>
+    <div class="bar" id="rpm"><i></i></div>
+    <div class="bar" id="nos"><i></i></div>
+  </div>
+  <canvas id="map"></canvas>
+  <div id="race"><div class="box"><b id="pos">6/6</b><span>Position</span></div><div class="box"><b id="lap">1/3</b><span>Lap</span></div><div class="box"><b id="clock">0:00.0</b><span>Time</span></div></div>
+  <div id="times" class="box"><div>Last <span id="tLast">-</span></div><div>Best <span id="tBest">-</span></div></div>
+  <div id="topbtns"><button class="box" id="camBtn" aria-label="Change camera">CAM</button><button class="box" id="resetBtn" aria-label="Put the car back on the road">RESET</button><button class="box" id="pauseBtn" aria-label="Pause">II</button></div>
+  <div id="fps"></div>
+  <div id="msg"></div>
+</div>
+
+<div id="pad" class="hidden">
+  <button class="k" id="kL" data-k="left" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="k" id="kR" data-k="right" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="k" id="kN" data-k="nitro">NITRO</button>
+  <button class="k" id="kD" data-k="drift">DRIFT</button>
+  <button class="k" id="kB" data-k="brake">BRAKE</button>
+  <button class="k" id="kG" data-k="gas">GAS</button>
+</div>
+
+<div id="pause" class="sheet hidden"><div class="card">
+  <h2>Paused</h2>
+  <p class="help">Phone: left and right arrows steer, GAS and BRAKE on the right, hold DRIFT through a bend to fill NITRO. Keyboard: arrows or WASD, Space to drift, Shift to boost, C camera, R reset, P pause.</p>
+  <div class="btns"><button class="btn primary" id="resumeBtn">Resume</button><button class="btn" id="restartBtn">Restart race</button><button class="btn" id="soundBtn">Sound: on</button><button class="btn" id="quitBtn">Back to menu</button></div>
+</div></div>
+
+<div id="results" class="sheet hidden"><div class="card">
+  <h2 id="resTitle">Finished</h2>
+  <div class="big" id="resBig"></div>
+  <table><thead><tr><th>Pos</th><th>Car</th><th>Time</th><th>Best lap</th></tr></thead><tbody id="resBody"></tbody></table>
+  <div class="btns"><button class="btn primary" id="againBtn">Race again</button><button class="btn" id="menuBtn">Change car</button></div>
+</div></div>
+
+<script src="three.min.js"></script>
+<script src="sim.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
