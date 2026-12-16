@@ -1,0 +1,100 @@
+== VexaGT
+pass  prefab loads
+pass  the game's car entry points at this prefab
+pass  Wheel_FL sits on the physics axle
+pass  Wheel_FR sits on the physics axle
+pass  Wheel_RL sits on the physics axle
+pass  Wheel_RR sits on the physics axle
+pass  five detail levels
+pass  LOD0 materials and shaders
+pass  LOD0 meshes
+pass  LOD0 70,832 triangles (target 45,000-75,000), 52,592 vertices, 11 draw calls, 3 materials
+pass  LOD0 normals, UVs, bounds
+pass  LOD1 materials and shaders
+pass  LOD1 meshes
+pass  LOD1 34,039 triangles (target 20,000-35,000), 27,288 vertices, 11 draw calls, 3 materials
+pass  LOD1 normals, UVs, bounds
+pass  LOD2 materials and shaders
+pass  LOD2 meshes
+pass  LOD2 14,700 triangles (target 8,000-15,000), 12,325 vertices, 6 draw calls, 2 materials
+pass  LOD2 normals, UVs, bounds
+pass  LOD3 materials and shaders
+pass  LOD3 meshes
+pass  LOD3 3,202 triangles (target 1,500-4,000), 2,532 vertices, 6 draw calls, 2 materials
+pass  LOD3 normals, UVs, bounds
+pass  LOD4 materials and shaders
+pass  LOD4 meshes
+pass  LOD4 718 triangles (target 300-800), 590 vertices, 6 draw calls, 2 materials
+pass  LOD4 normals, UVs, bounds
+      body 4.68 long x 2.20 wide (with mirrors) x 1.25 high, ground clearance 0.09 m; mesh data 2.83 MB
+pass  far silhouette matches the near one
+pass  one paint material the garage can recolour
+pass  garage repaint changes 5 paint slots and leaves the shared paint alone
+pass  lamps and calipers wired
+== OrinStradale
+pass  prefab loads
+pass  the game's car entry points at this prefab
+pass  Wheel_FL sits on the physics axle
+pass  Wheel_FR sits on the physics axle
+pass  Wheel_RL sits on the physics axle
+pass  Wheel_RR sits on the physics axle
+pass  five detail levels
+pass  LOD0 materials and shaders
+pass  LOD0 meshes
+pass  LOD0 74,158 triangles (target 45,000-75,000), 54,953 vertices, 11 draw calls, 3 materials
+pass  LOD0 normals, UVs, bounds
+pass  LOD1 materials and shaders
+pass  LOD1 meshes
+pass  LOD1 34,422 triangles (target 20,000-35,000), 27,732 vertices, 11 draw calls, 3 materials
+pass  LOD1 normals, UVs, bounds
+pass  LOD2 materials and shaders
+pass  LOD2 meshes
+pass  LOD2 14,692 triangles (target 8,000-15,000), 12,086 vertices, 6 draw calls, 2 materials
+pass  LOD2 normals, UVs, bounds
+pass  LOD3 materials and shaders
+pass  LOD3 meshes
+pass  LOD3 3,372 triangles (target 1,500-4,000), 2,838 vertices, 6 draw calls, 2 materials
+pass  LOD3 normals, UVs, bounds
+pass  LOD4 materials and shaders
+pass  LOD4 meshes
+pass  LOD4 692 triangles (target 300-800), 576 vertices, 6 draw calls, 2 materials
+pass  LOD4 normals, UVs, bounds
+      body 4.56 long x 2.21 wide (with mirrors) x 1.17 high, ground clearance 0.10 m; mesh data 2.89 MB
+pass  far silhouette matches the near one
+pass  one paint material the garage can recolour
+pass  garage repaint changes 5 paint slots and leaves the shared paint alone
+pass  lamps and calipers wired
+== TaigaTrekker
+pass  prefab loads
+pass  the game's car entry points at this prefab
+pass  Wheel_FL sits on the physics axle
+pass  Wheel_FR sits on the physics axle
+pass  Wheel_RL sits on the physics axle
+pass  Wheel_RR sits on the physics axle
+pass  five detail levels
+pass  LOD0 materials and shaders
+pass  LOD0 meshes
+pass  LOD0 74,202 triangles (target 45,000-75,000), 56,032 vertices, 11 draw calls, 3 materials
+pass  LOD0 normals, UVs, bounds
+pass  LOD1 materials and shaders
+pass  LOD1 meshes
+pass  LOD1 34,085 triangles (target 20,000-35,000), 28,373 vertices, 11 draw calls, 3 materials
+pass  LOD1 normals, UVs, bounds
+pass  LOD2 materials and shaders
+pass  LOD2 meshes
+pass  LOD2 12,850 triangles (target 8,000-15,000), 10,762 vertices, 6 draw calls, 2 materials
+pass  LOD2 normals, UVs, bounds
+pass  LOD3 materials and shaders
+pass  LOD3 meshes
+pass  LOD3 3,262 triangles (target 1,500-4,000), 2,569 vertices, 6 draw calls, 2 materials
+pass  LOD3 normals, UVs, bounds
+pass  LOD4 materials and shaders
+pass  LOD4 meshes
+pass  LOD4 752 triangles (target 300-800), 760 vertices, 6 draw calls, 2 materials
+pass  LOD4 normals, UVs, bounds
+      body 4.85 long x 2.20 wide (with mirrors) x 1.85 high, ground clearance 0.27 m; mesh data 2.92 MB
+pass  far silhouette matches the near one
+pass  one paint material the garage can recolour
+pass  garage repaint changes 5 paint slots and leaves the shared paint alone
+pass  lamps and calipers wired
+ALL PASS

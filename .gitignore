@@ -1,0 +1,7 @@
+# The game has its own repo folder (main branch)
+/ApexCoast/
+# Other people's projects
+/freefall/
+/opensky/
+__pycache__/
+*.log

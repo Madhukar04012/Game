@@ -1,0 +1,26 @@
+[
+ {"cls":"D Street","feel":"Slow, easy, great for learning","ref":"Small city cars and hot hatches: 3.9 to 4.3 m long, 1,000 to 1,250 kg","cars":[
+  ["Kairo Hatch","3-door hatch, FWD, 110 kW","M1"],["Miro Compact","5-door supermini, FWD, 75 kW",""],["Pella City","Tall city box car, FWD, 70 kW",""],["Sato Kei R","Tiny kei sports car, mid engine RWD, 47 kW",""],
+  ["Lumo Wagon","Small estate, FWD, 95 kW",""],["Dacra Saloon","Plain 4-door saloon, FWD, 90 kW",""],["Fenn Roadster","Light 2-seat roadster, RWD, 100 kW",""],["Kairo Hatch RS","Hot version of the Kairo, FWD, 180 kW",""]]},
+ {"cls":"C Sport","feel":"Balanced, good drifters","ref":"Sports coupes and tuner cars: 4.2 to 4.6 m, 1,200 to 1,450 kg, 200 to 300 kW","cars":[
+  ["Vexa Coupe","2+2 coupe, RWD, 240 kW","M1"],["Selka RS","Sport saloon, AWD, 230 kW",""],["Tora 2000","90s tuner coupe with pop-up lamps, RWD, 210 kW",""],["Hikari GT-S","Twin-turbo tuner coupe, AWD, 260 kW",""],
+  ["Marlo Spider","Soft-top roadster, RWD, 200 kW",""],["Selka Sport Wagon","Fast estate, AWD, 250 kW",""],["Rion Turbo","Rally-bred turbo saloon, AWD, 235 kW",""],["Kestrel Roadster","Lightweight track roadster, RWD, 190 kW",""]]},
+ {"cls":"B Muscle","feel":"Torquey, loud, wild","ref":"Late-1960s US muscle cars: 4.9 to 5.3 m, 1,500 to 1,800 kg, front V8","cars":[
+  ["Bronte 69","Fastback V8 coupe, RWD, 300 kW","M1"],["Ridgeback V8","Notchback hardtop, RWD, 280 kW",""],["Galeon 455","Big-block 2-door, RWD, 320 kW",""],["Harrow SS","Pony car, RWD, 260 kW",""],
+  ["Ridgeback Hauler","Muscle pickup, RWD, 290 kW",""],["Bronte 24","Modern retro muscle, RWD, 520 kW",""],["Vantor Hellfire","Supercharged widebody, RWD, 600 kW",""],["Galeon Cruiser","Long 4-door muscle saloon, RWD, 270 kW",""]]},
+ {"cls":"B Off-road","feel":"Rally stages and trails","ref":"Rally cars, desert trucks and 4x4s: 280 to 330 mm ground clearance on trucks","cars":[
+  ["Kairo Rally 4","Rally hatch, AWD, 220 kW",""],["Taiga Trekker","Boxy 4x4 SUV, 4WD, 200 kW",""],["Ridgeback Dune Runner","Desert race pickup, 4WD, 330 kW",""],["Basalt 4x4","Short-wheelbase off-roader, 4WD, 150 kW",""],
+  ["Mesa Crawler","Rock-crawler buggy, 4WD, 180 kW",""],["Taiga Desert Truck","Long-travel trophy truck, RWD, 600 kW",""],["Kairo Rally Classic","80s rally coupe, AWD, 260 kW",""],["Selka Allroad","Raised estate, AWD, 240 kW",""]]},
+ {"cls":"A Super","feel":"Fast, needs braking skill","ref":"Mid-engine supercars: 4.4 to 4.6 m long, 1.95 to 2.15 m wide, 1.13 to 1.21 m tall","cars":[
+  ["Vexa GT","Front-mid V8 grand tourer, RWD, 450 kW",""],["Orin Stradale","Mid V8 supercar, RWD, 530 kW",""],["Orin Aria","Mid V8 targa, RWD, 500 kW",""],["Skua V10","Mid V10 wedge, AWD, 470 kW",""],
+  ["Halcyon RS","Rear-engine flat-6, RWD, 380 kW",""],["Cirra GT Road","Road version of a GT racer, RWD, 520 kW",""],["Velo Spyder","Open mid-engine, RWD, 460 kW",""],["Lyra Hybrid","Hybrid supercar, AWD, 560 kW",""]]},
+ {"cls":"S Hyper","feel":"Top speed and boss races","ref":"Hypercars: 2.0 to 2.1 m wide, 1,000+ kW, often hybrid AWD","cars":[
+  ["Aethon X","Hybrid V12 hypercar, AWD, 900 kW",""],["Nuvo Zero","Electric hypercar, 4 motors, 1,400 kW",""],["Orin Ultimo","Mid V12 flagship, AWD, 750 kW",""],["Halcyon Zenith","Twin-turbo V8 hybrid, AWD, 880 kW",""],
+  ["Volta Arc","Electric coupe, AWD, 1,100 kW",""],["Zephra Gale","Quad-turbo top-speed car, AWD, 1,200 kW",""],["Kairo Sentinel","Hydrogen concept, AWD, 700 kW",""]]},
+ {"cls":"X Extreme","feel":"Endgame, hardest events","ref":"Group C and Le Mans prototypes: about 1.05 to 1.15 m tall, 800 to 1,050 kg","cars":[
+  ["Aethon X-R","Track-only Aethon, AWD, 1,000 kW",""],["Vexa P1 Prototype","Closed Le Mans-style prototype, hybrid AWD, 500 kW",""],["Orin Endura C","80s Group C style racer, RWD, 600 kW",""],["Nuvo Zero Track","Fan-assisted electric track car, AWD, 1,400 kW",""],
+  ["Halcyon GTR-E","GT racer with big wing, RWD, 450 kW",""],["Cirra Group 88","Retro endurance racer, RWD, 560 kW",""]]},
+ {"cls":"Fun","feel":"Silly events and showcases","ref":"Vans, buggies and work trucks","cars":[
+  ["Solara Cargo Van","Delivery van, RWD, 110 kW",""],["Sandfly","Beach dune buggy, RWD, 90 kW",""],["Basalt 58","Classic pickup, RWD, 140 kW",""],["Scoop","Ice-cream truck, RWD, 100 kW",""],
+  ["Tako Kei Truck","Tiny flatbed, RWD, 40 kW",""],["Ruta 3","Island tuk-tuk, RWD, 10 kW",""],["Tow Boss","Airport tug, 4WD, 60 kW",""]]}
+]

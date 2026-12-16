@@ -1,0 +1,7 @@
+Roads: 113380 points, 0 covered, 0 steps
+Garage: ok, paint slots 3
+Events: jump 77 m, speed trap 147 km/h, upright 1.00
+Tree trunk: closest 2.2 m before centre, collision True, up 1.00
+Sound: peak 0.00 (muted) (first read 0.00, clip 0.60, listener volume 0.0, focused True, playing True, volume 0.18, sample 3464, dsp 82.0 s of 80.9)
+AI race: widest 3.6 m from the road's middle, at path index 3
+AI race: finished 1 of 4 in 201.9 s; player respawns 0, rival respawns 1

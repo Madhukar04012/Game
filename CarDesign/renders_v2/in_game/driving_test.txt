@@ -1,0 +1,39 @@
+road: State Highway 12
+== Vexa GT: spawned in 2 ms
+pass  new visuals are on the car
+pass  wheels on the ground: 4
+pass  tyres meet the road within 0.0 cm
+pass  drives off (83 km/h after 3 s) and the wheels turn
+pass  brake lights off under power
+pass  front calipers steer (5 deg) and no caliper spins (upright 1.000)
+pass  brake lights on while braking
+pass  reverse lamp on when backing up (-5.2 m/s)
+pass  lamps switch to night
+pass  garage colour is kept and shown on the car
+== Orin Stradale: spawned in 1 ms
+pass  new visuals are on the car
+pass  wheels on the ground: 4
+pass  tyres meet the road within 0.0 cm
+pass  drives off (83 km/h after 3 s) and the wheels turn
+pass  brake lights off under power
+pass  front calipers steer (5 deg) and no caliper spins (upright 1.000)
+pass  brake lights on while braking
+pass  reverse lamp on when backing up (-5.3 m/s)
+pass  lamps switch to night
+pass  garage colour is kept and shown on the car
+== Taiga Trekker: spawned in 1 ms
+pass  new visuals are on the car
+pass  wheels on the ground: 4
+pass  tyres meet the road within 0.1 cm
+pass  drives off (49 km/h after 3 s) and the wheels turn
+pass  brake lights off under power
+pass  front calipers steer (7 deg) and no caliper spins (upright 1.000)
+pass  brake lights on while braking
+pass  reverse lamp on when backing up (-5.1 m/s)
+pass  lamps switch to night
+pass  garage colour is kept and shown on the car
+frame time with VexaCoupe: 16.68 ms average, 17.1 ms worst (High, NVIDIA GeForce RTX 3050 Laptop GPU)
+frame time with VexaGT: 16.68 ms average, 16.8 ms worst (High, NVIDIA GeForce RTX 3050 Laptop GPU)
+frame time with OrinStradale: 16.68 ms average, 17.0 ms worst (High, NVIDIA GeForce RTX 3050 Laptop GPU)
+frame time with TaigaTrekker: 16.68 ms average, 16.9 ms worst (High, NVIDIA GeForce RTX 3050 Laptop GPU)
+ALL PASS

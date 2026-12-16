@@ -1,0 +1,733 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Apex Coast car designs</title>
+
+<meta name="claude:search" content="Car design book for Apex Coast, a mobile open-world racing game. Shows blueprint sheets with side, top, front and rear views, spec sheets and 3D model renders for the first three cars, and the planned 60-car lineup in eight classes. Styled like a technical blueprint.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+
+:root{color-scheme:light dark;--bg:light-dark(#f3f7fb,#0b1d30);--ink:light-dark(#10243a,#e6f0fb);--soft:light-dark(#4b6077,#9fb6cd);--line:light-dark(#cfdbe7,#1f3a57);--card:light-dark(#fff,#10263d);--blue:#0f3a63;--acc:#ffb020}
+
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;margin:0}
+
+.hero{background:var(--blue);color:#e8f1ff;padding:28px 16px 32px}.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+
+.hero h1{font-size:clamp(34px,6vw,52px);color:#fff}.hero p{max-width:68ch;color:#cfe0f5}.hero img{width:100%;margin-top:18px;border:1px solid #3e6d99;border-radius:6px}
+
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}nav a{color:#0f3a63;background:var(--acc);padding:10px 14px;border-radius:6px;font-weight:600;text-decoration:none}
+
+.note{background:#123f6b;border-left:4px solid var(--acc);padding:10px 14px;border-radius:4px;color:#e8f1ff;max-width:80ch}
+
+.car{padding:34px 0;border-bottom:1px solid var(--line)}.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.head h2{font-size:clamp(30px,5vw,44px)}
+
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink)}.cls{background:var(--acc);color:#10243a;font-weight:600;padding:3px 10px;border-radius:4px}
+
+.tag{color:var(--soft);font-size:17px}.bp{width:100%;border-radius:6px;display:block}
+
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:18px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+
+table{border-collapse:collapse;width:100%;background:var(--card)}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:600;width:42%}
+
+h3{font-size:24px;margin:4px 0 6px}.mono{font:14px/1.6 ui-monospace,Consolas,monospace;color:var(--soft)}
+
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:16px}.shots img{width:100%;border-radius:6px;border:1px solid var(--line)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+
+.card>img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}.cb{padding:10px 14px 14px}.cb p{margin:6px 0;font-size:15px}h4{font:700 22px "Barlow Condensed",Inter,sans-serif;margin:0;display:flex;align-items:center;gap:8px}
+
+.dot.sm{width:14px;height:14px;border-width:1px}.key{color:var(--soft);font-size:14px!important}summary{cursor:pointer;font-weight:600;padding:8px 0;min-height:44px}
+
+.m1tag{border:2px solid var(--acc);padding:2px 8px;border-radius:4px;font-weight:600}.cls-block{padding:22px 0;border-top:1px solid var(--line)}.cls-name{margin-bottom:12px}.cls-name h3{font-size:30px}
+
+.lineup h2{font-size:clamp(30px,5vw,44px);margin:34px 0 6px}.cls-row{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px solid var(--line)}
+
+@media(max-width:700px){.cls-row{grid-template-columns:minmax(0,1fr)}}.cls-name p{margin:2px 0;color:var(--soft)}.ref{font-size:14px}
+
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+
+li{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 12px}li b{display:block}li span{color:var(--soft);font-size:14px}
+
+li.m1{border:2px solid var(--acc)}li em{display:block;font-style:normal;font-size:13px;color:#b5740a;font-weight:600}
+
+footer{padding:30px 0 50px;color:var(--soft);font-size:14px}footer a{color:inherit}
+
+</style></head><body>
+
+<header class="hero"><div class="wrap"><h1>Apex Coast car designs</h1>
+
+<p>Blueprints, spec sheets and game-ready low-poly models for all 60 cars in eight classes, starting with the three Milestone 1 cars. All names and shapes are our own; sizes and weights follow the published figures of each real-world car type.</p>
+
+<p class="note">Why not traced real blueprints: no blueprint source online lets you reuse its drawings, and carmakers protect their car shapes and badges. So every car here uses real-world proportions with our own body, grille, lights and name.</p>
+
+<nav><a href="#kairohatch">Kairo Hatch</a><a href="#vexacoupe">Vexa Coupe</a><a href="#bronte69">Bronte 69</a><a href="#d-street">D Street</a><a href="#c-sport">C Sport</a><a href="#b-muscle">B Muscle</a><a href="#b-off-road">B Off-road</a><a href="#a-super">A Super</a><a href="#s-hyper">S Hyper</a><a href="#x-extreme">X Extreme</a><a href="#fun">Fun</a></nav>
+
+<img src="blueprints/TowBoss.svg" alt="Blueprint sheet of the Tow Boss"></div></header>
+
+<main class="wrap"><section class="car" id="kairohatch">
+
+<div class="head"><span class="dot" style="background:#2BB3A3"></span><h2>Kairo Hatch</h2><span class="cls">D Street</span><span class="m1tag">Milestone 1</span></div>
+
+<p class="tag">Cheap, light, forgiving. The car every Tide Runner starts in.</p>
+
+<img class="bp" src="blueprints/KairoHatch.svg" alt="Kairo Hatch blueprint: side, top, front and rear views with dimensions">
+
+<div class="two"><table><tr><th>Class</th><td>D Street</td></tr><tr><th>Length × width × height</th><td>3.95 × 1.75 × 1.44 m</td></tr><tr><th>Wheelbase / track</th><td>2.50 m / 1.52 m</td></tr><tr><th>Mass</th><td>1,080 kg</td></tr><tr><th>Engine</th><td>1.4 L turbo inline-4, front, transverse</td></tr><tr><th>Power / torque</th><td>110 kW (148 hp) / 200 Nm</td></tr><tr><th>Drivetrain</th><td>FWD, 62/38 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed manual</td></tr><tr><th>0–100 km/h / top speed</th><td>8.4 s / 195 km/h</td></tr><tr><th>Tyres</th><td>195/55 R16 all-round</td></tr></table>
+
+<div><h3>How it drives</h3><p>Grips hard and turns in sharply. Pushes wide (understeer) if you go in too fast. Lift-off in a corner swings the tail a little, which helps beginners rotate the car. Drifts only with the handbrake.</p><h3>Unity values (CarSpec)</h3><p class="mono">mass 1080 Â· halfTrack 0.76 Â· frontAxle 1.25 Â· rearAxle -1.25 Â· driveForce 6200 Â· topSpeed 54 Â· rearDriveShare 0.0 Â· frontGrip 1.2 Â· rearGrip 1.1 Â· wheelRadius 0.31 Â· springK 32000 Â· damper 3600</p></div></div>
+
+<div class="shots"><img src="renders/KairoHatch_front.png" alt="Kairo Hatch 3D model, front three-quarter view" loading="lazy"><img src="renders/KairoHatch_rear.png" alt="Kairo Hatch 3D model, rear three-quarter view" loading="lazy"></div></section><section class="car" id="vexacoupe">
+
+<div class="head"><span class="dot" style="background:#E2402F"></span><h2>Vexa Coupe</h2><span class="cls">C Sport</span><span class="m1tag">Milestone 1</span></div>
+
+<p class="tag">Front engine, rear drive, short tail. The balanced drifter.</p>
+
+<img class="bp" src="blueprints/VexaCoupe.svg" alt="Vexa Coupe blueprint: side, top, front and rear views with dimensions">
+
+<div class="two"><table><tr><th>Class</th><td>C Sport</td></tr><tr><th>Length × width × height</th><td>4.35 × 1.82 × 1.30 m</td></tr><tr><th>Wheelbase / track</th><td>2.58 m / 1.57 m</td></tr><tr><th>Mass</th><td>1,290 kg</td></tr><tr><th>Engine</th><td>2.0 L turbo inline-4, front-mid</td></tr><tr><th>Power / torque</th><td>240 kW (322 hp) / 420 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 52/48 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed manual, limited-slip diff</td></tr><tr><th>0–100 km/h / top speed</th><td>5.2 s / 255 km/h</td></tr><tr><th>Tyres</th><td>245/40 R18 performance</td></tr></table>
+
+<div><h3>How it drives</h3><p>Neutral and playful. Turns in cleanly, and throttle steers the rear. Easy to hold long drifts. Gets nervous over bumps at very high speed.</p><h3>Unity values (CarSpec)</h3><p class="mono">mass 1290 Â· halfTrack 0.785 Â· frontAxle 1.29 Â· rearAxle -1.29 Â· driveForce 8800 Â· topSpeed 70 Â· rearDriveShare 1.0 Â· frontGrip 1.15 Â· rearGrip 1.0 Â· wheelRadius 0.33 Â· springK 40000 Â· damper 4400</p></div></div>
+
+<div class="shots"><img src="renders/VexaCoupe_front.png" alt="Vexa Coupe 3D model, front three-quarter view" loading="lazy"><img src="renders/VexaCoupe_rear.png" alt="Vexa Coupe 3D model, rear three-quarter view" loading="lazy"></div></section><section class="car" id="bronte69">
+
+<div class="head"><span class="dot" style="background:#F2A81D"></span><h2>Bronte 69</h2><span class="cls">B Muscle</span><span class="m1tag">Milestone 1</span></div>
+
+<p class="tag">Long hood, big V8, fastback tail. Loud and a bit wild.</p>
+
+<img class="bp" src="blueprints/Bronte69.svg" alt="Bronte 69 blueprint: side, top, front and rear views with dimensions">
+
+<div class="two"><table><tr><th>Class</th><td>B Muscle</td></tr><tr><th>Length × width × height</th><td>4.95 × 1.90 × 1.33 m</td></tr><tr><th>Wheelbase / track</th><td>2.80 m / 1.56 m</td></tr><tr><th>Mass</th><td>1,560 kg</td></tr><tr><th>Engine</th><td>6.4 L naturally aspirated V8, front</td></tr><tr><th>Power / torque</th><td>300 kW (402 hp) / 600 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 56/44 weight front/rear</td></tr><tr><th>Gearbox</th><td>4-speed manual, open diff</td></tr><tr><th>0–100 km/h / top speed</th><td>5.0 s / 245 km/h</td></tr><tr><th>Tyres</th><td>255/60 R15 bias-look radials</td></tr></table>
+
+<div><h3>How it drives</h3><p>Huge torque, soft springs, heavy nose. Fast in a straight line, slow to change direction. Too much throttle out of a corner lights up the rear tyres. Brakes fade if you lean on them.</p><h3>Unity values (CarSpec)</h3><p class="mono">mass 1560 Â· halfTrack 0.78 Â· frontAxle 1.4 Â· rearAxle -1.4 Â· driveForce 11500 Â· topSpeed 68 Â· rearDriveShare 1.0 Â· frontGrip 1.05 Â· rearGrip 0.9 Â· wheelRadius 0.34 Â· springK 30000 Â· damper 3200</p></div></div>
+
+<div class="shots"><img src="renders/Bronte69_front.png" alt="Bronte 69 3D model, front three-quarter view" loading="lazy"><img src="renders/Bronte69_rear.png" alt="Bronte 69 3D model, rear three-quarter view" loading="lazy"></div></section>
+
+<section class="lineup" id="lineup"><h2>The 60-car lineup</h2><p>Every car has a blueprint, a spec sheet and a low-poly 3D model with three levels of detail in the Unity project. Open "Blueprint and full specs" on any card.</p><div class="cls-block" id="d-street"><div class="cls-name"><h3>D Street</h3><p>Slow, easy, great for learning</p><p class="ref">Sized from: Small city cars and hot hatches: 3.9 to 4.3 m long, 1,000 to 1,250 kg</p></div>
+
+<div class="cards"><article class="card"><img src="renders/KairoHatch_front.png" alt="Kairo Hatch 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#2BB3A3"></span>Kairo Hatch</h4>
+
+<p class="key">110 kW · 1,080 kg · FWD · 0–100 8.4 s · 195 km/h</p>
+
+<p>Grips hard and turns in sharply. Pushes wide (understeer) if you go in too fast. Lift-off in a corner swings the tail a little, which helps beginners rotate the car. Drifts only with the handbrake.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/KairoHatch.svg" alt="Kairo Hatch blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>D Street</td></tr><tr><th>Length × width × height</th><td>3.95 × 1.75 × 1.44 m</td></tr><tr><th>Wheelbase / track</th><td>2.50 m / 1.52 m</td></tr><tr><th>Mass</th><td>1,080 kg</td></tr><tr><th>Engine</th><td>1.4 L turbo inline-4, front, transverse</td></tr><tr><th>Power / torque</th><td>110 kW (148 hp) / 200 Nm</td></tr><tr><th>Drivetrain</th><td>FWD, 62/38 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed manual</td></tr><tr><th>0–100 km/h / top speed</th><td>8.4 s / 195 km/h</td></tr><tr><th>Tyres</th><td>195/55 R16 all-round</td></tr></table><p class="mono">mass 1080 Â· halfTrack 0.76 Â· frontAxle 1.25 Â· rearAxle -1.25 Â· driveForce 6200 Â· topSpeed 54 Â· rearDriveShare 0.0 Â· frontGrip 1.2 Â· rearGrip 1.1 Â· wheelRadius 0.31 Â· springK 32000 Â· damper 3600</p></details></div></article><article class="card"><img src="renders/MiroCompact_front.png" alt="Miro Compact 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#6FA8DC"></span>Miro Compact</h4>
+
+<p class="key">75 kW · 1,110 kg · FWD · 0–100 12.0 s · 145 km/h</p>
+
+<p>A sensible five-door with a big smile of a grille. Soft and safe, it leans a lot but never bites.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/MiroCompact.svg" alt="Miro Compact blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>D Street</td></tr><tr><th>Length × width × height</th><td>4.05 × 1.74 × 1.48 m</td></tr><tr><th>Wheelbase / track</th><td>2.56 m / 1.50 m</td></tr><tr><th>Mass</th><td>1,110 kg</td></tr><tr><th>Engine</th><td>1.2 L inline-3, front</td></tr><tr><th>Power / torque</th><td>75 kW (101 hp) / 140 Nm</td></tr><tr><th>Drivetrain</th><td>FWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>12.0 s / 145 km/h</td></tr><tr><th>Tyres</th><td>185 mm wide, 24 in overall</td></tr></table><p class="mono">mass 1110 Â· halfTrack 0.75 Â· frontAxle 1.28 Â· rearAxle -1.28 Â· driveForce 5000 Â· topSpeed 40.3 Â· rearDriveShare 0.0 Â· frontGrip 1.15 Â· rearGrip 1.08 Â· wheelRadius 0.3 Â· springK 33300 Â· damper 3600</p></details></div></article><article class="card"><img src="renders/PellaCity_front.png" alt="Pella City 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#F7C6D0"></span>Pella City</h4>
+
+<p class="key">70 kW · 980 kg · FWD · 0–100 11.4 s · 120 km/h</p>
+
+<p>A tall little box with round eyes. Tips onto two wheels if you flick it hard, which is half the fun.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/PellaCity.svg" alt="Pella City blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>D Street</td></tr><tr><th>Length × width × height</th><td>3.70 × 1.68 × 1.62 m</td></tr><tr><th>Wheelbase / track</th><td>2.42 m / 1.44 m</td></tr><tr><th>Mass</th><td>980 kg</td></tr><tr><th>Engine</th><td>1.0 L inline-3, front</td></tr><tr><th>Power / torque</th><td>70 kW (94 hp) / 130 Nm</td></tr><tr><th>Drivetrain</th><td>FWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>11.4 s / 120 km/h</td></tr><tr><th>Tyres</th><td>185 mm wide, 24 in overall</td></tr></table><p class="mono">mass 980 Â· halfTrack 0.721 Â· frontAxle 1.21 Â· rearAxle -1.21 Â· driveForce 4800 Â· topSpeed 33.3 Â· rearDriveShare 0.0 Â· frontGrip 1.15 Â· rearGrip 1.08 Â· wheelRadius 0.3 Â· springK 29400 Â· damper 3100</p></details></div></article><article class="card"><img src="renders/SatoKeiR_front.png" alt="Sato Kei R 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#F4E04D"></span>Sato Kei R</h4>
+
+<p class="key">47 kW · 820 kg · RWD · 0–100 14.0 s · 155 km/h</p>
+
+<p>A tiny mid-engine roadster coupe. Slow on paper but it carries huge speed through corners and spins easily on lift-off.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/SatoKeiR.svg" alt="Sato Kei R blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>D Street</td></tr><tr><th>Length × width × height</th><td>3.39 × 1.47 × 1.18 m</td></tr><tr><th>Wheelbase / track</th><td>2.37 m / 1.24 m</td></tr><tr><th>Mass</th><td>820 kg</td></tr><tr><th>Engine</th><td>0.66 L turbo inline-3, mid</td></tr><tr><th>Power / torque</th><td>47 kW (63 hp) / 90 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>14.0 s / 155 km/h</td></tr><tr><th>Tyres</th><td>180 mm wide, 24 in overall</td></tr></table><p class="mono">mass 820 Â· halfTrack 0.619 Â· frontAxle 1.185 Â· rearAxle -1.185 Â· driveForce 4200 Â· topSpeed 43.1 Â· rearDriveShare 1.0 Â· frontGrip 1.15 Â· rearGrip 1.08 Â· wheelRadius 0.3 Â· springK 24600 Â· damper 2600</p></details></div></article><article class="card"><img src="renders/LumoWagon_front.png" alt="Lumo Wagon 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#3E7D5A"></span>Lumo Wagon</h4>
+
+<p class="key">95 kW · 1,250 kg · FWD · 0–100 10.8 s · 160 km/h</p>
+
+<p>A long-roof family estate. Stable and calm, great for long highway runs and beginner speed traps.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/LumoWagon.svg" alt="Lumo Wagon blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>D Street</td></tr><tr><th>Length × width × height</th><td>4.45 × 1.79 × 1.47 m</td></tr><tr><th>Wheelbase / track</th><td>2.64 m / 1.55 m</td></tr><tr><th>Mass</th><td>1,250 kg</td></tr><tr><th>Engine</th><td>1.5 L turbo inline-4, front</td></tr><tr><th>Power / torque</th><td>95 kW (127 hp) / 180 Nm</td></tr><tr><th>Drivetrain</th><td>FWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>10.8 s / 160 km/h</td></tr><tr><th>Tyres</th><td>190 mm wide, 24 in overall</td></tr></table><p class="mono">mass 1250 Â· halfTrack 0.774 Â· frontAxle 1.32 Â· rearAxle -1.32 Â· driveForce 5500 Â· topSpeed 44.4 Â· rearDriveShare 0.0 Â· frontGrip 1.15 Â· rearGrip 1.08 Â· wheelRadius 0.3 Â· springK 37500 Â· damper 4000</p></details></div></article><article class="card"><img src="renders/DacraSaloon_front.png" alt="Dacra Saloon 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#B8BCC2"></span>Dacra Saloon</h4>
+
+<p class="key">90 kW · 1,180 kg · FWD · 0–100 10.8 s · 165 km/h</p>
+
+<p>The island taxi. Boxy, cheap and tough, with a soft ride that soaks up curbs.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/DacraSaloon.svg" alt="Dacra Saloon blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>D Street</td></tr><tr><th>Length × width × height</th><td>4.40 × 1.75 × 1.46 m</td></tr><tr><th>Wheelbase / track</th><td>2.60 m / 1.51 m</td></tr><tr><th>Mass</th><td>1,180 kg</td></tr><tr><th>Engine</th><td>1.6 L inline-4, front</td></tr><tr><th>Power / torque</th><td>90 kW (121 hp) / 170 Nm</td></tr><tr><th>Drivetrain</th><td>FWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>10.8 s / 165 km/h</td></tr><tr><th>Tyres</th><td>190 mm wide, 24 in overall</td></tr></table><p class="mono">mass 1180 Â· halfTrack 0.754 Â· frontAxle 1.3 Â· rearAxle -1.3 Â· driveForce 5300 Â· topSpeed 45.8 Â· rearDriveShare 0.0 Â· frontGrip 1.15 Â· rearGrip 1.08 Â· wheelRadius 0.3 Â· springK 35400 Â· damper 3800</p></details></div></article><article class="card"><img src="renders/FennRoadster_front.png" alt="Fenn Roadster 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#2D6E8E"></span>Fenn Roadster</h4>
+
+<p class="key">100 kW · 990 kg · RWD · 0–100 8.5 s · 170 km/h</p>
+
+<p>A light open two-seater. The cheapest real drift car in the game: gentle, slow and easy to hold sideways.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/FennRoadster.svg" alt="Fenn Roadster blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>D Street</td></tr><tr><th>Length × width × height</th><td>3.95 × 1.70 × 1.23 m</td></tr><tr><th>Wheelbase / track</th><td>2.31 m / 1.46 m</td></tr><tr><th>Mass</th><td>990 kg</td></tr><tr><th>Engine</th><td>1.8 L inline-4, front-mid</td></tr><tr><th>Power / torque</th><td>100 kW (134 hp) / 190 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>8.5 s / 170 km/h</td></tr><tr><th>Tyres</th><td>190 mm wide, 24 in overall</td></tr></table><p class="mono">mass 990 Â· halfTrack 0.729 Â· frontAxle 1.155 Â· rearAxle -1.155 Â· driveForce 5600 Â· topSpeed 47.2 Â· rearDriveShare 1.0 Â· frontGrip 1.15 Â· rearGrip 1.08 Â· wheelRadius 0.3 Â· springK 29700 Â· damper 3200</p></details></div></article><article class="card"><img src="renders/KairoHatchRS_front.png" alt="Kairo Hatch RS 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#1E8C7E"></span>Kairo Hatch RS</h4>
+
+<p class="key">180 kW · 1,170 kg · FWD · 0–100 6.0 s · 195 km/h</p>
+
+<p>The hot Kairo with wider arches and a big roof wing. Fast but it fights the steering when you floor it out of corners.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/KairoHatchRS.svg" alt="Kairo Hatch RS blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>D Street</td></tr><tr><th>Length × width × height</th><td>4.02 × 1.80 × 1.42 m</td></tr><tr><th>Wheelbase / track</th><td>2.51 m / 1.54 m</td></tr><tr><th>Mass</th><td>1,170 kg</td></tr><tr><th>Engine</th><td>2.0 L turbo inline-4, front, transverse</td></tr><tr><th>Power / torque</th><td>180 kW (241 hp) / 340 Nm</td></tr><tr><th>Drivetrain</th><td>FWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>6.0 s / 195 km/h</td></tr><tr><th>Tyres</th><td>205 mm wide, 24 in overall</td></tr></table><p class="mono">mass 1170 Â· halfTrack 0.771 Â· frontAxle 1.255 Â· rearAxle -1.255 Â· driveForce 7700 Â· topSpeed 54.2 Â· rearDriveShare 0.0 Â· frontGrip 1.15 Â· rearGrip 1.08 Â· wheelRadius 0.3 Â· springK 35100 Â· damper 3700</p></details></div></article></div></div><div class="cls-block" id="c-sport"><div class="cls-name"><h3>C Sport</h3><p>Balanced, good drifters</p><p class="ref">Sized from: Sports coupes and tuner cars: 4.2 to 4.6 m, 1,200 to 1,450 kg, 200 to 300 kW</p></div>
+
+<div class="cards"><article class="card"><img src="renders/VexaCoupe_front.png" alt="Vexa Coupe 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#E2402F"></span>Vexa Coupe</h4>
+
+<p class="key">240 kW · 1,290 kg · RWD · 0–100 5.2 s · 255 km/h</p>
+
+<p>Neutral and playful. Turns in cleanly, and throttle steers the rear. Easy to hold long drifts. Gets nervous over bumps at very high speed.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/VexaCoupe.svg" alt="Vexa Coupe blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>C Sport</td></tr><tr><th>Length × width × height</th><td>4.35 × 1.82 × 1.30 m</td></tr><tr><th>Wheelbase / track</th><td>2.58 m / 1.57 m</td></tr><tr><th>Mass</th><td>1,290 kg</td></tr><tr><th>Engine</th><td>2.0 L turbo inline-4, front-mid</td></tr><tr><th>Power / torque</th><td>240 kW (322 hp) / 420 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 52/48 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed manual, limited-slip diff</td></tr><tr><th>0–100 km/h / top speed</th><td>5.2 s / 255 km/h</td></tr><tr><th>Tyres</th><td>245/40 R18 performance</td></tr></table><p class="mono">mass 1290 Â· halfTrack 0.785 Â· frontAxle 1.29 Â· rearAxle -1.29 Â· driveForce 8800 Â· topSpeed 70 Â· rearDriveShare 1.0 Â· frontGrip 1.15 Â· rearGrip 1.0 Â· wheelRadius 0.33 Â· springK 40000 Â· damper 4400</p></details></div></article><article class="card"><img src="renders/SelkaRS_front.png" alt="Selka RS 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#1F2A44"></span>Selka RS</h4>
+
+<p class="key">230 kW · 1,520 kg · AWD · 0–100 6.1 s · 225 km/h</p>
+
+<p>A quiet four-door that hides a rally engine. Grips everywhere, in rain too, but feels heavy in tight turns.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/SelkaRS.svg" alt="Selka RS blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>C Sport</td></tr><tr><th>Length × width × height</th><td>4.65 × 1.84 × 1.41 m</td></tr><tr><th>Wheelbase / track</th><td>2.78 m / 1.57 m</td></tr><tr><th>Mass</th><td>1,520 kg</td></tr><tr><th>Engine</th><td>2.5 L turbo inline-5, front</td></tr><tr><th>Power / torque</th><td>230 kW (308 hp) / 440 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>6.1 s / 225 km/h</td></tr><tr><th>Tyres</th><td>215 mm wide, 25 in overall</td></tr></table><p class="mono">mass 1520 Â· halfTrack 0.787 Â· frontAxle 1.39 Â· rearAxle -1.39 Â· driveForce 9000 Â· topSpeed 62.5 Â· rearDriveShare 0.6 Â· frontGrip 1.15 Â· rearGrip 1.0 Â· wheelRadius 0.32 Â· springK 45600 Â· damper 4900</p></details></div></article><article class="card"><img src="renders/Tora2000_front.png" alt="Tora 2000 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#E8E8E8"></span>Tora 2000</h4>
+
+<p class="key">210 kW · 1,250 kg · RWD · 0–100 5.6 s · 245 km/h</p>
+
+<p>A 1990s tuner coupe with pop-up lamps. Light and twitchy, it loves to drift and hates to stop.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/Tora2000.svg" alt="Tora 2000 blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>C Sport</td></tr><tr><th>Length × width × height</th><td>4.32 × 1.70 × 1.29 m</td></tr><tr><th>Wheelbase / track</th><td>2.48 m / 1.44 m</td></tr><tr><th>Mass</th><td>1,250 kg</td></tr><tr><th>Engine</th><td>2.0 L twin-turbo rotary, front-mid</td></tr><tr><th>Power / torque</th><td>210 kW (282 hp) / 400 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>5.6 s / 245 km/h</td></tr><tr><th>Tyres</th><td>210 mm wide, 25 in overall</td></tr></table><p class="mono">mass 1250 Â· halfTrack 0.719 Â· frontAxle 1.24 Â· rearAxle -1.24 Â· driveForce 8500 Â· topSpeed 68.1 Â· rearDriveShare 1.0 Â· frontGrip 1.15 Â· rearGrip 1.0 Â· wheelRadius 0.32 Â· springK 37500 Â· damper 4000</p></details></div></article><article class="card"><img src="renders/HikariGTS_front.png" alt="Hikari GT-S 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#3B5BA5"></span>Hikari GT-S</h4>
+
+<p class="key">260 kW · 1,540 kg · AWD · 0–100 5.6 s · 235 km/h</p>
+
+<p>A boxy twin-turbo coupe with four round tail lamps. Lag, then a big shove, and the AWD pulls it straight out of every corner.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/HikariGTS.svg" alt="Hikari GT-S blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>C Sport</td></tr><tr><th>Length × width × height</th><td>4.60 × 1.79 × 1.34 m</td></tr><tr><th>Wheelbase / track</th><td>2.67 m / 1.52 m</td></tr><tr><th>Mass</th><td>1,540 kg</td></tr><tr><th>Engine</th><td>2.6 L twin-turbo inline-6, front</td></tr><tr><th>Power / torque</th><td>260 kW (349 hp) / 490 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>5.6 s / 235 km/h</td></tr><tr><th>Tyres</th><td>220 mm wide, 25 in overall</td></tr></table><p class="mono">mass 1540 Â· halfTrack 0.759 Â· frontAxle 1.335 Â· rearAxle -1.335 Â· driveForce 9800 Â· topSpeed 65.3 Â· rearDriveShare 0.6 Â· frontGrip 1.15 Â· rearGrip 1.0 Â· wheelRadius 0.32 Â· springK 46200 Â· damper 4900</p></details></div></article><article class="card"><img src="renders/MarloSpider_front.png" alt="Marlo Spider 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#B22234"></span>Marlo Spider</h4>
+
+<p class="key">200 kW · 1,300 kg · RWD · 0–100 6.0 s · 215 km/h</p>
+
+<p>A soft-top cruiser with a sweet V6. Comfortable, sounds great, and rotates nicely on the throttle.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/MarloSpider.svg" alt="Marlo Spider blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>C Sport</td></tr><tr><th>Length × width × height</th><td>4.20 × 1.81 × 1.25 m</td></tr><tr><th>Wheelbase / track</th><td>2.45 m / 1.55 m</td></tr><tr><th>Mass</th><td>1,300 kg</td></tr><tr><th>Engine</th><td>2.9 L V6, front</td></tr><tr><th>Power / torque</th><td>200 kW (268 hp) / 380 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>6.0 s / 215 km/h</td></tr><tr><th>Tyres</th><td>210 mm wide, 25 in overall</td></tr></table><p class="mono">mass 1300 Â· halfTrack 0.774 Â· frontAxle 1.225 Â· rearAxle -1.225 Â· driveForce 8200 Â· topSpeed 59.7 Â· rearDriveShare 1.0 Â· frontGrip 1.15 Â· rearGrip 1.0 Â· wheelRadius 0.32 Â· springK 39000 Â· damper 4200</p></details></div></article><article class="card"><img src="renders/SelkaSportWagon_front.png" alt="Selka Sport Wagon 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#5B6770"></span>Selka Sport Wagon</h4>
+
+<p class="key">250 kW · 1,650 kg · AWD · 0–100 6.1 s · 220 km/h</p>
+
+<p>The fast estate. Carries its weight well and never loses grip, but brakes early: it is heavy.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/SelkaSportWagon.svg" alt="Selka Sport Wagon blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>C Sport</td></tr><tr><th>Length × width × height</th><td>4.75 × 1.86 × 1.44 m</td></tr><tr><th>Wheelbase / track</th><td>2.80 m / 1.59 m</td></tr><tr><th>Mass</th><td>1,650 kg</td></tr><tr><th>Engine</th><td>2.5 L turbo inline-5, front</td></tr><tr><th>Power / torque</th><td>250 kW (335 hp) / 480 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>6.1 s / 220 km/h</td></tr><tr><th>Tyres</th><td>220 mm wide, 25 in overall</td></tr></table><p class="mono">mass 1650 Â· halfTrack 0.795 Â· frontAxle 1.4 Â· rearAxle -1.4 Â· driveForce 9500 Â· topSpeed 61.1 Â· rearDriveShare 0.6 Â· frontGrip 1.15 Â· rearGrip 1.0 Â· wheelRadius 0.32 Â· springK 49500 Â· damper 5300</p></details></div></article><article class="card"><img src="renders/RionTurbo_front.png" alt="Rion Turbo 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#0E4DA4"></span>Rion Turbo</h4>
+
+<p class="key">235 kW · 1,400 kg · AWD · 0–100 5.6 s · 230 km/h</p>
+
+<p>A rally-bred saloon with a hood scoop. Brilliant on dirt and wet roads, slightly dull on dry tarmac.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/RionTurbo.svg" alt="Rion Turbo blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>C Sport</td></tr><tr><th>Length × width × height</th><td>4.45 × 1.77 × 1.45 m</td></tr><tr><th>Wheelbase / track</th><td>2.63 m / 1.50 m</td></tr><tr><th>Mass</th><td>1,400 kg</td></tr><tr><th>Engine</th><td>2.0 L turbo flat-4, front</td></tr><tr><th>Power / torque</th><td>235 kW (315 hp) / 450 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>5.6 s / 230 km/h</td></tr><tr><th>Tyres</th><td>215 mm wide, 25 in overall</td></tr></table><p class="mono">mass 1400 Â· halfTrack 0.751 Â· frontAxle 1.315 Â· rearAxle -1.315 Â· driveForce 9100 Â· topSpeed 63.9 Â· rearDriveShare 0.6 Â· frontGrip 1.15 Â· rearGrip 1.0 Â· wheelRadius 0.32 Â· springK 42000 Â· damper 4500</p></details></div></article><article class="card"><img src="renders/KestrelRoadster_front.png" alt="Kestrel Roadster 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#8DC63F"></span>Kestrel Roadster</h4>
+
+<p class="key">190 kW · 900 kg · RWD · 0–100 4.7 s · 210 km/h</p>
+
+<p>A bare track toy with no roof and no doors to speak of. Corners like a go-kart and punishes clumsy steering.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/KestrelRoadster.svg" alt="Kestrel Roadster blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>C Sport</td></tr><tr><th>Length × width × height</th><td>3.90 × 1.80 × 1.12 m</td></tr><tr><th>Wheelbase / track</th><td>2.40 m / 1.54 m</td></tr><tr><th>Mass</th><td>900 kg</td></tr><tr><th>Engine</th><td>2.0 L supercharged inline-4, mid</td></tr><tr><th>Power / torque</th><td>190 kW (255 hp) / 360 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>4.7 s / 210 km/h</td></tr><tr><th>Tyres</th><td>205 mm wide, 25 in overall</td></tr></table><p class="mono">mass 900 Â· halfTrack 0.77 Â· frontAxle 1.2 Â· rearAxle -1.2 Â· driveForce 7900 Â· topSpeed 58.3 Â· rearDriveShare 1.0 Â· frontGrip 1.15 Â· rearGrip 1.0 Â· wheelRadius 0.32 Â· springK 27000 Â· damper 2900</p></details></div></article></div></div><div class="cls-block" id="b-muscle"><div class="cls-name"><h3>B Muscle</h3><p>Torquey, loud, wild</p><p class="ref">Sized from: Late-1960s US muscle cars: 4.9 to 5.3 m, 1,500 to 1,800 kg, front V8</p></div>
+
+<div class="cards"><article class="card"><img src="renders/Bronte69_front.png" alt="Bronte 69 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#F2A81D"></span>Bronte 69</h4>
+
+<p class="key">300 kW · 1,560 kg · RWD · 0–100 5.0 s · 245 km/h</p>
+
+<p>Huge torque, soft springs, heavy nose. Fast in a straight line, slow to change direction. Too much throttle out of a corner lights up the rear tyres. Brakes fade if you lean on them.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/Bronte69.svg" alt="Bronte 69 blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Muscle</td></tr><tr><th>Length × width × height</th><td>4.95 × 1.90 × 1.33 m</td></tr><tr><th>Wheelbase / track</th><td>2.80 m / 1.56 m</td></tr><tr><th>Mass</th><td>1,560 kg</td></tr><tr><th>Engine</th><td>6.4 L naturally aspirated V8, front</td></tr><tr><th>Power / torque</th><td>300 kW (402 hp) / 600 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 56/44 weight front/rear</td></tr><tr><th>Gearbox</th><td>4-speed manual, open diff</td></tr><tr><th>0–100 km/h / top speed</th><td>5.0 s / 245 km/h</td></tr><tr><th>Tyres</th><td>255/60 R15 bias-look radials</td></tr></table><p class="mono">mass 1560 Â· halfTrack 0.78 Â· frontAxle 1.4 Â· rearAxle -1.4 Â· driveForce 11500 Â· topSpeed 68 Â· rearDriveShare 1.0 Â· frontGrip 1.05 Â· rearGrip 0.9 Â· wheelRadius 0.34 Â· springK 30000 Â· damper 3200</p></details></div></article><article class="card"><img src="renders/RidgebackV8_front.png" alt="Ridgeback V8 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#1B5E3B"></span>Ridgeback V8</h4>
+
+<p class="key">280 kW · 1,600 kg · RWD · 0–100 5.4 s · 240 km/h</p>
+
+<p>A long notchback hardtop with a full-width tail lamp. Smoother than the Bronte, still very happy to smoke the tyres.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/RidgebackV8.svg" alt="Ridgeback V8 blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Muscle</td></tr><tr><th>Length × width × height</th><td>5.05 × 1.88 × 1.36 m</td></tr><tr><th>Wheelbase / track</th><td>2.84 m / 1.60 m</td></tr><tr><th>Mass</th><td>1,600 kg</td></tr><tr><th>Engine</th><td>6.6 L V8, front</td></tr><tr><th>Power / torque</th><td>280 kW (375 hp) / 530 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>5.4 s / 240 km/h</td></tr><tr><th>Tyres</th><td>225 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1600 Â· halfTrack 0.802 Â· frontAxle 1.42 Â· rearAxle -1.42 Â· driveForce 10300 Â· topSpeed 66.7 Â· rearDriveShare 1.0 Â· frontGrip 1.05 Â· rearGrip 0.9 Â· wheelRadius 0.34 Â· springK 48000 Â· damper 5100</p></details></div></article><article class="card"><img src="renders/Galeon455_front.png" alt="Galeon 455 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#5E2A84"></span>Galeon 455</h4>
+
+<p class="key">320 kW · 1,700 kg · RWD · 0–100 5.1 s · 265 km/h</p>
+
+<p>The biggest engine on the islands. Massive torque, massive weight. Plan your braking a long way ahead.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/Galeon455.svg" alt="Galeon 455 blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Muscle</td></tr><tr><th>Length × width × height</th><td>5.15 × 1.92 × 1.32 m</td></tr><tr><th>Wheelbase / track</th><td>2.92 m / 1.64 m</td></tr><tr><th>Mass</th><td>1,700 kg</td></tr><tr><th>Engine</th><td>7.4 L big-block V8, front</td></tr><tr><th>Power / torque</th><td>320 kW (429 hp) / 610 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>5.1 s / 265 km/h</td></tr><tr><th>Tyres</th><td>230 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1700 Â· halfTrack 0.819 Â· frontAxle 1.46 Â· rearAxle -1.46 Â· driveForce 11300 Â· topSpeed 73.6 Â· rearDriveShare 1.0 Â· frontGrip 1.05 Â· rearGrip 0.9 Â· wheelRadius 0.34 Â· springK 51000 Â· damper 5400</p></details></div></article><article class="card"><img src="renders/HarrowSS_front.png" alt="Harrow SS 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#E35D3A"></span>Harrow SS</h4>
+
+<p class="key">260 kW · 1,480 kg · RWD · 0–100 5.4 s · 260 km/h</p>
+
+<p>A shorter pony car with twin stripes. The most agile muscle car and the best one for drift zones.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/HarrowSS.svg" alt="Harrow SS blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Muscle</td></tr><tr><th>Length × width × height</th><td>4.72 × 1.85 × 1.30 m</td></tr><tr><th>Wheelbase / track</th><td>2.74 m / 1.58 m</td></tr><tr><th>Mass</th><td>1,480 kg</td></tr><tr><th>Engine</th><td>5.7 L V8, front</td></tr><tr><th>Power / torque</th><td>260 kW (349 hp) / 490 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>5.4 s / 260 km/h</td></tr><tr><th>Tyres</th><td>220 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1480 Â· halfTrack 0.789 Â· frontAxle 1.37 Â· rearAxle -1.37 Â· driveForce 9800 Â· topSpeed 72.2 Â· rearDriveShare 1.0 Â· frontGrip 1.05 Â· rearGrip 0.9 Â· wheelRadius 0.34 Â· springK 44400 Â· damper 4700</p></details></div></article><article class="card"><img src="renders/RidgebackHauler_front.png" alt="Ridgeback Hauler 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#111111"></span>Ridgeback Hauler</h4>
+
+<p class="key">290 kW · 1,750 kg · RWD · 0–100 5.7 s · 210 km/h</p>
+
+<p>A lowered street pickup with a V8. The light rear end steps out on every throttle stab.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/RidgebackHauler.svg" alt="Ridgeback Hauler blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Muscle</td></tr><tr><th>Length × width × height</th><td>5.20 × 1.95 × 1.45 m</td></tr><tr><th>Wheelbase / track</th><td>3.05 m / 1.67 m</td></tr><tr><th>Mass</th><td>1,750 kg</td></tr><tr><th>Engine</th><td>6.6 L V8, front</td></tr><tr><th>Power / torque</th><td>290 kW (389 hp) / 550 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>5.7 s / 210 km/h</td></tr><tr><th>Tyres</th><td>225 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1750 Â· halfTrack 0.837 Â· frontAxle 1.525 Â· rearAxle -1.525 Â· driveForce 10500 Â· topSpeed 58.3 Â· rearDriveShare 1.0 Â· frontGrip 1.05 Â· rearGrip 0.9 Â· wheelRadius 0.34 Â· springK 52500 Â· damper 5600</p></details></div></article><article class="card"><img src="renders/Bronte24_front.png" alt="Bronte 24 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#C9A227"></span>Bronte 24</h4>
+
+<p class="key">520 kW · 1,850 kg · RWD · 0–100 3.9 s · 315 km/h</p>
+
+<p>The modern take on the Bronte 69. Huge power with modern brakes and tyres, but it still wants to go sideways.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/Bronte24.svg" alt="Bronte 24 blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Muscle</td></tr><tr><th>Length × width × height</th><td>5.00 × 1.93 × 1.35 m</td></tr><tr><th>Wheelbase / track</th><td>2.90 m / 1.61 m</td></tr><tr><th>Mass</th><td>1,850 kg</td></tr><tr><th>Engine</th><td>6.2 L supercharged V8, front</td></tr><tr><th>Power / torque</th><td>520 kW (697 hp) / 990 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>3.9 s / 315 km/h</td></tr><tr><th>Tyres</th><td>265 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1850 Â· halfTrack 0.805 Â· frontAxle 1.45 Â· rearAxle -1.45 Â· driveForce 16500 Â· topSpeed 87.5 Â· rearDriveShare 1.0 Â· frontGrip 1.05 Â· rearGrip 0.9 Â· wheelRadius 0.34 Â· springK 55500 Â· damper 5900</p></details></div></article><article class="card"><img src="renders/VantorHellfire_front.png" alt="Vantor Hellfire 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#7A0D0D"></span>Vantor Hellfire</h4>
+
+<p class="key">600 kW · 2,000 kg · RWD · 0–100 3.7 s · 310 km/h</p>
+
+<p>A widebody four-door with a supercharger whine. Brutal in a straight line, a handful everywhere else.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/VantorHellfire.svg" alt="Vantor Hellfire blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Muscle</td></tr><tr><th>Length × width × height</th><td>5.10 × 2.00 × 1.40 m</td></tr><tr><th>Wheelbase / track</th><td>3.05 m / 1.67 m</td></tr><tr><th>Mass</th><td>2,000 kg</td></tr><tr><th>Engine</th><td>6.4 L supercharged V8, front</td></tr><tr><th>Power / torque</th><td>600 kW (805 hp) / 1140 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>3.7 s / 310 km/h</td></tr><tr><th>Tyres</th><td>280 mm wide, 27 in overall</td></tr></table><p class="mono">mass 2000 Â· halfTrack 0.834 Â· frontAxle 1.525 Â· rearAxle -1.525 Â· driveForce 18600 Â· topSpeed 86.1 Â· rearDriveShare 1.0 Â· frontGrip 1.05 Â· rearGrip 0.9 Â· wheelRadius 0.34 Â· springK 60000 Â· damper 6400</p></details></div></article><article class="card"><img src="renders/GaleonCruiser_front.png" alt="Galeon Cruiser 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#2F4858"></span>Galeon Cruiser</h4>
+
+<p class="key">270 kW · 1,900 kg · RWD · 0–100 6.4 s · 240 km/h</p>
+
+<p>A long 1970s four-door land yacht. Floats over bumps, wallows in corners, and makes a great getaway car.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/GaleonCruiser.svg" alt="Galeon Cruiser blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Muscle</td></tr><tr><th>Length × width × height</th><td>5.40 × 1.98 × 1.40 m</td></tr><tr><th>Wheelbase / track</th><td>3.05 m / 1.71 m</td></tr><tr><th>Mass</th><td>1,900 kg</td></tr><tr><th>Engine</th><td>6.6 L V8, front</td></tr><tr><th>Power / torque</th><td>270 kW (362 hp) / 510 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>6.4 s / 240 km/h</td></tr><tr><th>Tyres</th><td>220 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1900 Â· halfTrack 0.853 Â· frontAxle 1.525 Â· rearAxle -1.525 Â· driveForce 10000 Â· topSpeed 66.7 Â· rearDriveShare 1.0 Â· frontGrip 1.05 Â· rearGrip 0.9 Â· wheelRadius 0.34 Â· springK 57000 Â· damper 6100</p></details></div></article></div></div><div class="cls-block" id="b-off-road"><div class="cls-name"><h3>B Off-road</h3><p>Rally stages and trails</p><p class="ref">Sized from: Rally cars, desert trucks and 4x4s: 280 to 330 mm ground clearance on trucks</p></div>
+
+<div class="cards"><article class="card"><img src="renders/KairoRally4_front.png" alt="Kairo Rally 4 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#FFFFFF"></span>Kairo Rally 4</h4>
+
+<p class="key">220 kW · 1,230 kg · AWD · 0–100 5.3 s · 210 km/h</p>
+
+<p>A rally Kairo with roof vent and mud flaps. Light and sharp on gravel, and it can jump without breaking.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/KairoRally4.svg" alt="Kairo Rally 4 blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Off-road</td></tr><tr><th>Length × width × height</th><td>4.10 × 1.82 × 1.46 m</td></tr><tr><th>Wheelbase / track</th><td>2.55 m / 1.55 m</td></tr><tr><th>Mass</th><td>1,230 kg</td></tr><tr><th>Engine</th><td>1.6 L turbo inline-4, front</td></tr><tr><th>Power / torque</th><td>220 kW (295 hp) / 420 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>5.3 s / 210 km/h</td></tr><tr><th>Tyres</th><td>215 mm wide, 26 in overall</td></tr></table><p class="mono">mass 1230 Â· halfTrack 0.777 Â· frontAxle 1.275 Â· rearAxle -1.275 Â· driveForce 8700 Â· topSpeed 58.3 Â· rearDriveShare 0.6 Â· frontGrip 1.05 Â· rearGrip 1.0 Â· wheelRadius 0.33 Â· springK 36900 Â· damper 3900</p></details></div></article><article class="card"><img src="renders/TaigaTrekker_front.png" alt="Taiga Trekker 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#6B7F4F"></span>Taiga Trekker</h4>
+
+<p class="key">200 kW · 2,200 kg · 4WD · 0–100 9.3 s · 185 km/h</p>
+
+<p>A boxy 4x4 with a roof rack. Slow, tall and tippy on tarmac, but it climbs anything.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/TaigaTrekker.svg" alt="Taiga Trekker blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Off-road</td></tr><tr><th>Length × width × height</th><td>4.80 × 1.92 × 1.85 m</td></tr><tr><th>Wheelbase / track</th><td>2.85 m / 1.66 m</td></tr><tr><th>Mass</th><td>2,200 kg</td></tr><tr><th>Engine</th><td>4.0 L V6, front</td></tr><tr><th>Power / torque</th><td>200 kW (268 hp) / 380 Nm</td></tr><tr><th>Drivetrain</th><td>4WD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>9.3 s / 185 km/h</td></tr><tr><th>Tyres</th><td>210 mm wide, 30 in overall</td></tr></table><p class="mono">mass 2200 Â· halfTrack 0.83 Â· frontAxle 1.425 Â· rearAxle -1.425 Â· driveForce 8200 Â· topSpeed 51.4 Â· rearDriveShare 0.5 Â· frontGrip 1.05 Â· rearGrip 1.0 Â· wheelRadius 0.38 Â· springK 66000 Â· damper 7000</p></details></div></article><article class="card"><img src="renders/RidgebackDuneRunner_front.png" alt="Ridgeback Dune Runner 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#2B2B2B"></span>Ridgeback Dune Runner</h4>
+
+<p class="key">330 kW · 2,600 kg · 4WD · 0–100 7.0 s · 220 km/h</p>
+
+<p>A desert race pickup with long-travel suspension. Flies over dunes and lands softly.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/RidgebackDuneRunner.svg" alt="Ridgeback Dune Runner blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Off-road</td></tr><tr><th>Length × width × height</th><td>5.50 × 2.15 × 1.98 m</td></tr><tr><th>Wheelbase / track</th><td>3.45 m / 1.87 m</td></tr><tr><th>Mass</th><td>2,600 kg</td></tr><tr><th>Engine</th><td>3.5 L twin-turbo V6, front</td></tr><tr><th>Power / torque</th><td>330 kW (443 hp) / 630 Nm</td></tr><tr><th>Drivetrain</th><td>4WD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>7.0 s / 220 km/h</td></tr><tr><th>Tyres</th><td>230 mm wide, 35 in overall</td></tr></table><p class="mono">mass 2600 Â· halfTrack 0.933 Â· frontAxle 1.725 Â· rearAxle -1.725 Â· driveForce 11600 Â· topSpeed 61.1 Â· rearDriveShare 0.5 Â· frontGrip 1.05 Â· rearGrip 1.0 Â· wheelRadius 0.44 Â· springK 78000 Â· damper 8300</p></details></div></article><article class="card"><img src="renders/Basalt4x4_front.png" alt="Basalt 4x4 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#C2B280"></span>Basalt 4x4</h4>
+
+<p class="key">150 kW · 1,800 kg · 4WD · 0–100 10.0 s · 170 km/h</p>
+
+<p>A short, square off-roader with a spare wheel on the back. Turns on the spot, rolls easily at speed.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/Basalt4x4.svg" alt="Basalt 4x4 blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Off-road</td></tr><tr><th>Length × width × height</th><td>4.10 × 1.80 × 1.82 m</td></tr><tr><th>Wheelbase / track</th><td>2.40 m / 1.55 m</td></tr><tr><th>Mass</th><td>1,800 kg</td></tr><tr><th>Engine</th><td>3.0 L diesel inline-6, front</td></tr><tr><th>Power / torque</th><td>150 kW (201 hp) / 280 Nm</td></tr><tr><th>Drivetrain</th><td>4WD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>10.0 s / 170 km/h</td></tr><tr><th>Tyres</th><td>200 mm wide, 30 in overall</td></tr></table><p class="mono">mass 1800 Â· halfTrack 0.774 Â· frontAxle 1.2 Â· rearAxle -1.2 Â· driveForce 6900 Â· topSpeed 47.2 Â· rearDriveShare 0.5 Â· frontGrip 1.05 Â· rearGrip 1.0 Â· wheelRadius 0.38 Â· springK 54000 Â· damper 5800</p></details></div></article><article class="card"><img src="renders/MesaCrawler_front.png" alt="Mesa Crawler 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#F28C28"></span>Mesa Crawler</h4>
+
+<p class="key">180 kW · 1,400 kg · 4WD · 0–100 6.9 s · 160 km/h</p>
+
+<p>A tube-frame rock crawler on giant tyres. Useless on the road, unstoppable on the volcano trails.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/MesaCrawler.svg" alt="Mesa Crawler blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Off-road</td></tr><tr><th>Length × width × height</th><td>3.80 × 1.95 × 1.75 m</td></tr><tr><th>Wheelbase / track</th><td>2.70 m / 1.69 m</td></tr><tr><th>Mass</th><td>1,400 kg</td></tr><tr><th>Engine</th><td>4.3 L V8, front</td></tr><tr><th>Power / torque</th><td>180 kW (241 hp) / 340 Nm</td></tr><tr><th>Drivetrain</th><td>4WD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>6.9 s / 160 km/h</td></tr><tr><th>Tyres</th><td>205 mm wide, 35 in overall</td></tr></table><p class="mono">mass 1400 Â· halfTrack 0.847 Â· frontAxle 1.35 Â· rearAxle -1.35 Â· driveForce 7700 Â· topSpeed 44.4 Â· rearDriveShare 0.5 Â· frontGrip 1.05 Â· rearGrip 1.0 Â· wheelRadius 0.45 Â· springK 42000 Â· damper 4500</p></details></div></article><article class="card"><img src="renders/TaigaDesertTruck_front.png" alt="Taiga Desert Truck 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#D9D9D9"></span>Taiga Desert Truck</h4>
+
+<p class="key">600 kW · 2,400 kg · RWD · 0–100 4.2 s · 270 km/h</p>
+
+<p>A trophy truck with 600 kW and a metre of suspension travel. The fastest thing in the sand, slow to turn.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/TaigaDesertTruck.svg" alt="Taiga Desert Truck blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Off-road</td></tr><tr><th>Length × width × height</th><td>5.60 × 2.20 × 2.00 m</td></tr><tr><th>Wheelbase / track</th><td>3.50 m / 1.87 m</td></tr><tr><th>Mass</th><td>2,400 kg</td></tr><tr><th>Engine</th><td>7.0 L V8, front</td></tr><tr><th>Power / torque</th><td>600 kW (805 hp) / 1140 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>4.2 s / 270 km/h</td></tr><tr><th>Tyres</th><td>280 mm wide, 36 in overall</td></tr></table><p class="mono">mass 2400 Â· halfTrack 0.933 Â· frontAxle 1.75 Â· rearAxle -1.75 Â· driveForce 18600 Â· topSpeed 75.0 Â· rearDriveShare 1.0 Â· frontGrip 1.05 Â· rearGrip 1.0 Â· wheelRadius 0.46 Â· springK 72000 Â· damper 7700</p></details></div></article><article class="card"><img src="renders/KairoRallyClassic_front.png" alt="Kairo Rally Classic 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#E6E6E6"></span>Kairo Rally Classic</h4>
+
+<p class="key">260 kW · 1,100 kg · AWD · 0–100 4.3 s · 260 km/h</p>
+
+<p>An 1980s rally legend with box arches and a lamp pod. Wild turbo lag and a sideways attitude.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/KairoRallyClassic.svg" alt="Kairo Rally Classic blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Off-road</td></tr><tr><th>Length × width × height</th><td>4.20 × 1.85 × 1.36 m</td></tr><tr><th>Wheelbase / track</th><td>2.45 m / 1.58 m</td></tr><tr><th>Mass</th><td>1,100 kg</td></tr><tr><th>Engine</th><td>2.1 L turbo inline-5, front</td></tr><tr><th>Power / torque</th><td>260 kW (349 hp) / 490 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>4.3 s / 260 km/h</td></tr><tr><th>Tyres</th><td>220 mm wide, 25 in overall</td></tr></table><p class="mono">mass 1100 Â· halfTrack 0.789 Â· frontAxle 1.225 Â· rearAxle -1.225 Â· driveForce 9800 Â· topSpeed 72.2 Â· rearDriveShare 0.6 Â· frontGrip 1.05 Â· rearGrip 1.0 Â· wheelRadius 0.32 Â· springK 33000 Â· damper 3500</p></details></div></article><article class="card"><img src="renders/SelkaAllroad_front.png" alt="Selka Allroad 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#7C5C3B"></span>Selka Allroad</h4>
+
+<p class="key">240 kW · 1,800 kg · AWD · 0–100 6.7 s · 215 km/h</p>
+
+<p>A raised estate with plastic arch guards. Comfortable on any surface, the do-it-all car.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/SelkaAllroad.svg" alt="Selka Allroad blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>B Off-road</td></tr><tr><th>Length × width × height</th><td>4.85 × 1.90 × 1.55 m</td></tr><tr><th>Wheelbase / track</th><td>2.82 m / 1.63 m</td></tr><tr><th>Mass</th><td>1,800 kg</td></tr><tr><th>Engine</th><td>2.9 L twin-turbo V6, front</td></tr><tr><th>Power / torque</th><td>240 kW (322 hp) / 460 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>6.7 s / 215 km/h</td></tr><tr><th>Tyres</th><td>215 mm wide, 28 in overall</td></tr></table><p class="mono">mass 1800 Â· halfTrack 0.816 Â· frontAxle 1.41 Â· rearAxle -1.41 Â· driveForce 9200 Â· topSpeed 59.7 Â· rearDriveShare 0.6 Â· frontGrip 1.05 Â· rearGrip 1.0 Â· wheelRadius 0.36 Â· springK 54000 Â· damper 5800</p></details></div></article></div></div><div class="cls-block" id="a-super"><div class="cls-name"><h3>A Super</h3><p>Fast, needs braking skill</p><p class="ref">Sized from: Mid-engine supercars: 4.4 to 4.6 m long, 1.95 to 2.15 m wide, 1.13 to 1.21 m tall</p></div>
+
+<div class="cards"><article class="card"><img src="renders/VexaGT_front.png" alt="Vexa GT 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#A40E1B"></span>Vexa GT</h4>
+
+<p class="key">450 kW · 1,620 kg · RWD · 0–100 3.9 s · 300 km/h</p>
+
+<p>A long-hood grand tourer. Fast and stable, it slides smoothly and catches you if you overdo it.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/VexaGT.svg" alt="Vexa GT blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>A Super</td></tr><tr><th>Length × width × height</th><td>4.65 × 1.95 × 1.25 m</td></tr><tr><th>Wheelbase / track</th><td>2.70 m / 1.64 m</td></tr><tr><th>Mass</th><td>1,620 kg</td></tr><tr><th>Engine</th><td>4.0 L twin-turbo V8, front-mid</td></tr><tr><th>Power / torque</th><td>450 kW (603 hp) / 860 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>3.9 s / 300 km/h</td></tr><tr><th>Tyres</th><td>255 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1620 Â· halfTrack 0.822 Â· frontAxle 1.35 Â· rearAxle -1.35 Â· driveForce 14700 Â· topSpeed 83.3 Â· rearDriveShare 1.0 Â· frontGrip 1.25 Â· rearGrip 1.15 Â· wheelRadius 0.34 Â· springK 48600 Â· damper 5200</p></details></div></article><article class="card"><img src="renders/OrinStradale_front.png" alt="Orin Stradale 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#F2C200"></span>Orin Stradale</h4>
+
+<p class="key">530 kW · 1,480 kg · RWD · 0–100 3.3 s · 350 km/h</p>
+
+<p>A wedge-shaped mid-engine V8. Razor sharp on turn-in, and the rear lets go suddenly if you lift.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/OrinStradale.svg" alt="Orin Stradale blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>A Super</td></tr><tr><th>Length × width × height</th><td>4.55 × 2.00 × 1.17 m</td></tr><tr><th>Wheelbase / track</th><td>2.65 m / 1.68 m</td></tr><tr><th>Mass</th><td>1,480 kg</td></tr><tr><th>Engine</th><td>4.0 L twin-turbo V8, mid</td></tr><tr><th>Power / torque</th><td>530 kW (711 hp) / 1010 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>3.3 s / 350 km/h</td></tr><tr><th>Tyres</th><td>270 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1480 Â· halfTrack 0.84 Â· frontAxle 1.325 Â· rearAxle -1.325 Â· driveForce 16800 Â· topSpeed 97.2 Â· rearDriveShare 1.0 Â· frontGrip 1.25 Â· rearGrip 1.15 Â· wheelRadius 0.34 Â· springK 44400 Â· damper 4700</p></details></div></article><article class="card"><img src="renders/OrinAria_front.png" alt="Orin Aria 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#7FB3D5"></span>Orin Aria</h4>
+
+<p class="key">500 kW · 1,500 kg · RWD · 0–100 3.5 s · 340 km/h</p>
+
+<p>The open-top Orin with flying buttresses. Softer than the Stradale and easier to drive fast.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/OrinAria.svg" alt="Orin Aria blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>A Super</td></tr><tr><th>Length × width × height</th><td>4.50 × 1.98 × 1.18 m</td></tr><tr><th>Wheelbase / track</th><td>2.65 m / 1.67 m</td></tr><tr><th>Mass</th><td>1,500 kg</td></tr><tr><th>Engine</th><td>3.9 L twin-turbo V8, mid</td></tr><tr><th>Power / torque</th><td>500 kW (670 hp) / 950 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>3.5 s / 340 km/h</td></tr><tr><th>Tyres</th><td>265 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1500 Â· halfTrack 0.833 Â· frontAxle 1.325 Â· rearAxle -1.325 Â· driveForce 16000 Â· topSpeed 94.4 Â· rearDriveShare 1.0 Â· frontGrip 1.25 Â· rearGrip 1.15 Â· wheelRadius 0.34 Â· springK 45000 Â· damper 4800</p></details></div></article><article class="card"><img src="renders/SkuaV10_front.png" alt="Skua V10 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#3FA34D"></span>Skua V10</h4>
+
+<p class="key">470 kW · 1,420 kg · AWD · 0–100 3.5 s · 335 km/h</p>
+
+<p>A sharp-edged V10 with hexagon vents. AWD grip and a scream to 8,500 rpm.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/SkuaV10.svg" alt="Skua V10 blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>A Super</td></tr><tr><th>Length × width × height</th><td>4.52 × 1.93 × 1.17 m</td></tr><tr><th>Wheelbase / track</th><td>2.62 m / 1.62 m</td></tr><tr><th>Mass</th><td>1,420 kg</td></tr><tr><th>Engine</th><td>5.2 L V10, mid</td></tr><tr><th>Power / torque</th><td>470 kW (630 hp) / 890 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>3.5 s / 335 km/h</td></tr><tr><th>Tyres</th><td>260 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1420 Â· halfTrack 0.81 Â· frontAxle 1.31 Â· rearAxle -1.31 Â· driveForce 15200 Â· topSpeed 93.1 Â· rearDriveShare 0.6 Â· frontGrip 1.25 Â· rearGrip 1.15 Â· wheelRadius 0.34 Â· springK 42600 Â· damper 4500</p></details></div></article><article class="card"><img src="renders/HalcyonRS_front.png" alt="Halcyon RS 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#D8D8D8"></span>Halcyon RS</h4>
+
+<p class="key">380 kW · 1,450 kg · RWD · 0–100 4.0 s · 295 km/h</p>
+
+<p>Engine behind the rear axle and a swan-neck wing. Huge traction out of corners, light at the front.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/HalcyonRS.svg" alt="Halcyon RS blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>A Super</td></tr><tr><th>Length × width × height</th><td>4.55 × 1.90 × 1.28 m</td></tr><tr><th>Wheelbase / track</th><td>2.45 m / 1.61 m</td></tr><tr><th>Mass</th><td>1,450 kg</td></tr><tr><th>Engine</th><td>4.0 L flat-6, rear</td></tr><tr><th>Power / torque</th><td>380 kW (510 hp) / 720 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 39/61 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>4.0 s / 295 km/h</td></tr><tr><th>Tyres</th><td>240 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1450 Â· halfTrack 0.803 Â· frontAxle 1.225 Â· rearAxle -1.225 Â· driveForce 12900 Â· topSpeed 81.9 Â· rearDriveShare 1.0 Â· frontGrip 1.25 Â· rearGrip 1.15 Â· wheelRadius 0.34 Â· springK 43500 Â· damper 4600</p></details></div></article><article class="card"><img src="renders/CirraGTRoad_front.png" alt="Cirra GT Road 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#0B3C5D"></span>Cirra GT Road</h4>
+
+<p class="key">520 kW · 1,420 kg · RWD · 0–100 3.3 s · 345 km/h</p>
+
+<p>A race car with plates. Big wing, big downforce: grippy at speed, nervous when slow.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/CirraGTRoad.svg" alt="Cirra GT Road blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>A Super</td></tr><tr><th>Length × width × height</th><td>4.62 × 2.05 × 1.15 m</td></tr><tr><th>Wheelbase / track</th><td>2.70 m / 1.73 m</td></tr><tr><th>Mass</th><td>1,420 kg</td></tr><tr><th>Engine</th><td>5.2 L V8, mid</td></tr><tr><th>Power / torque</th><td>520 kW (697 hp) / 990 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>3.3 s / 345 km/h</td></tr><tr><th>Tyres</th><td>265 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1420 Â· halfTrack 0.866 Â· frontAxle 1.35 Â· rearAxle -1.35 Â· driveForce 16500 Â· topSpeed 95.8 Â· rearDriveShare 1.0 Â· frontGrip 1.25 Â· rearGrip 1.15 Â· wheelRadius 0.34 Â· springK 42600 Â· damper 4500</p></details></div></article><article class="card"><img src="renders/VeloSpyder_front.png" alt="Velo Spyder 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#FF6F3C"></span>Velo Spyder</h4>
+
+<p class="key">460 kW · 1,380 kg · RWD · 0–100 3.5 s · 285 km/h</p>
+
+<p>An open mid-engine speedster with no windscreen frame. Loud, light and very pointy.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/VeloSpyder.svg" alt="Velo Spyder blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>A Super</td></tr><tr><th>Length × width × height</th><td>4.48 × 2.00 × 1.18 m</td></tr><tr><th>Wheelbase / track</th><td>2.62 m / 1.69 m</td></tr><tr><th>Mass</th><td>1,380 kg</td></tr><tr><th>Engine</th><td>3.8 L twin-turbo V8, mid</td></tr><tr><th>Power / torque</th><td>460 kW (617 hp) / 870 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>3.5 s / 285 km/h</td></tr><tr><th>Tyres</th><td>255 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1380 Â· halfTrack 0.846 Â· frontAxle 1.31 Â· rearAxle -1.31 Â· driveForce 15000 Â· topSpeed 79.2 Â· rearDriveShare 1.0 Â· frontGrip 1.25 Â· rearGrip 1.15 Â· wheelRadius 0.34 Â· springK 41400 Â· damper 4400</p></details></div></article><article class="card"><img src="renders/LyraHybrid_front.png" alt="Lyra Hybrid 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#E5E4E2"></span>Lyra Hybrid</h4>
+
+<p class="key">560 kW · 1,650 kg · AWD · 0–100 3.4 s · 355 km/h</p>
+
+<p>A quiet hybrid supercar that pulls instantly from any speed. Heavy but never loses traction.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/LyraHybrid.svg" alt="Lyra Hybrid blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>A Super</td></tr><tr><th>Length × width × height</th><td>4.60 × 1.98 × 1.19 m</td></tr><tr><th>Wheelbase / track</th><td>2.68 m / 1.65 m</td></tr><tr><th>Mass</th><td>1,650 kg</td></tr><tr><th>Engine</th><td>3.0 L twin-turbo V6 + 2 front motors, mid</td></tr><tr><th>Power / torque</th><td>560 kW (751 hp) / 1060 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>3.4 s / 355 km/h</td></tr><tr><th>Tyres</th><td>275 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1650 Â· halfTrack 0.827 Â· frontAxle 1.34 Â· rearAxle -1.34 Â· driveForce 17600 Â· topSpeed 98.6 Â· rearDriveShare 0.6 Â· frontGrip 1.25 Â· rearGrip 1.15 Â· wheelRadius 0.34 Â· springK 49500 Â· damper 5300</p></details></div></article></div></div><div class="cls-block" id="s-hyper"><div class="cls-name"><h3>S Hyper</h3><p>Top speed and boss races</p><p class="ref">Sized from: Hypercars: 2.0 to 2.1 m wide, 1,000+ kW, often hybrid AWD</p></div>
+
+<div class="cards"><article class="card"><img src="renders/AethonX_front.png" alt="Aethon X 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#14213D"></span>Aethon X</h4>
+
+<p class="key">900 kW · 1,650 kg · AWD · 0–100 2.6 s · 435 km/h</p>
+
+<p>The islands&#x27; flagship hypercar. Endless pull, active wing and a calm, planted feel at 400 km/h.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/AethonX.svg" alt="Aethon X blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>S Hyper</td></tr><tr><th>Length × width × height</th><td>4.75 × 2.05 × 1.15 m</td></tr><tr><th>Wheelbase / track</th><td>2.75 m / 1.67 m</td></tr><tr><th>Mass</th><td>1,650 kg</td></tr><tr><th>Engine</th><td>6.5 L V12 + 3 motors, mid</td></tr><tr><th>Power / torque</th><td>900 kW (1207 hp) / 1710 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>2.6 s / 435 km/h</td></tr><tr><th>Tyres</th><td>330 mm wide, 28 in overall</td></tr></table><p class="mono">mass 1650 Â· halfTrack 0.835 Â· frontAxle 1.375 Â· rearAxle -1.375 Â· driveForce 26400 Â· topSpeed 120.8 Â· rearDriveShare 0.6 Â· frontGrip 1.35 Â· rearGrip 1.25 Â· wheelRadius 0.35 Â· springK 49500 Â· damper 5300</p></details></div></article><article class="card"><img src="renders/NuvoZero_front.png" alt="Nuvo Zero 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#E0F2F1"></span>Nuvo Zero</h4>
+
+<p class="key">1400 kW · 2,050 kg · AWD · 0–100 2.3 s · 450 km/h</p>
+
+<p>An electric hypercar with torque vectoring. Silent, brutal off the line, and it rotates on command.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/NuvoZero.svg" alt="Nuvo Zero blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>S Hyper</td></tr><tr><th>Length × width × height</th><td>4.70 × 2.04 × 1.12 m</td></tr><tr><th>Wheelbase / track</th><td>2.80 m / 1.66 m</td></tr><tr><th>Mass</th><td>2,050 kg</td></tr><tr><th>Engine</th><td>4 electric motors, 120 kWh battery</td></tr><tr><th>Power / torque</th><td>1400 kW (1877 hp) / 2660 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>2.3 s / 450 km/h</td></tr><tr><th>Tyres</th><td>330 mm wide, 28 in overall</td></tr></table><p class="mono">mass 2050 Â· halfTrack 0.83 Â· frontAxle 1.4 Â· rearAxle -1.4 Â· driveForce 39400 Â· topSpeed 125.0 Â· rearDriveShare 0.6 Â· frontGrip 1.35 Â· rearGrip 1.25 Â· wheelRadius 0.35 Â· springK 61500 Â· damper 6600</p></details></div></article><article class="card"><img src="renders/OrinUltimo_front.png" alt="Orin Ultimo 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#D4AF37"></span>Orin Ultimo</h4>
+
+<p class="key">750 kW · 1,600 kg · AWD · 0–100 2.8 s · 410 km/h</p>
+
+<p>Orin&#x27;s V12 flagship with scissor doors. A purer, lighter hypercar that rewards smooth inputs.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/OrinUltimo.svg" alt="Orin Ultimo blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>S Hyper</td></tr><tr><th>Length × width × height</th><td>4.80 × 2.10 × 1.13 m</td></tr><tr><th>Wheelbase / track</th><td>2.70 m / 1.74 m</td></tr><tr><th>Mass</th><td>1,600 kg</td></tr><tr><th>Engine</th><td>6.5 L V12, mid</td></tr><tr><th>Power / torque</th><td>750 kW (1006 hp) / 1420 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>2.8 s / 410 km/h</td></tr><tr><th>Tyres</th><td>310 mm wide, 28 in overall</td></tr></table><p class="mono">mass 1600 Â· halfTrack 0.87 Â· frontAxle 1.35 Â· rearAxle -1.35 Â· driveForce 22500 Â· topSpeed 113.9 Â· rearDriveShare 0.6 Â· frontGrip 1.35 Â· rearGrip 1.25 Â· wheelRadius 0.35 Â· springK 48000 Â· damper 5100</p></details></div></article><article class="card"><img src="renders/HalcyonZenith_front.png" alt="Halcyon Zenith 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#4A4E69"></span>Halcyon Zenith</h4>
+
+<p class="key">880 kW · 1,680 kg · AWD · 0–100 2.7 s · 430 km/h</p>
+
+<p>A technical hybrid with rear-wheel steering. Turns tighter than any hypercar and grips like a race car.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/HalcyonZenith.svg" alt="Halcyon Zenith blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>S Hyper</td></tr><tr><th>Length × width × height</th><td>4.60 × 2.02 × 1.14 m</td></tr><tr><th>Wheelbase / track</th><td>2.73 m / 1.64 m</td></tr><tr><th>Mass</th><td>1,680 kg</td></tr><tr><th>Engine</th><td>4.6 L twin-turbo V8 + 2 motors, mid</td></tr><tr><th>Power / torque</th><td>880 kW (1180 hp) / 1670 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>2.7 s / 430 km/h</td></tr><tr><th>Tyres</th><td>330 mm wide, 28 in overall</td></tr></table><p class="mono">mass 1680 Â· halfTrack 0.82 Â· frontAxle 1.365 Â· rearAxle -1.365 Â· driveForce 25900 Â· topSpeed 119.4 Â· rearDriveShare 0.6 Â· frontGrip 1.35 Â· rearGrip 1.25 Â· wheelRadius 0.35 Â· springK 50400 Â· damper 5400</p></details></div></article><article class="card"><img src="renders/VoltaArc_front.png" alt="Volta Arc 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#00A6A6"></span>Volta Arc</h4>
+
+<p class="key">1100 kW · 2,200 kg · AWD · 0–100 2.7 s · 425 km/h</p>
+
+<p>A four-seat electric coupe. Unbeatable launch, then it runs out of breath above 300 km/h.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/VoltaArc.svg" alt="Volta Arc blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>S Hyper</td></tr><tr><th>Length × width × height</th><td>4.85 × 2.00 × 1.25 m</td></tr><tr><th>Wheelbase / track</th><td>2.90 m / 1.62 m</td></tr><tr><th>Mass</th><td>2,200 kg</td></tr><tr><th>Engine</th><td>3 electric motors, 100 kWh battery</td></tr><tr><th>Power / torque</th><td>1100 kW (1475 hp) / 2090 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>2.7 s / 425 km/h</td></tr><tr><th>Tyres</th><td>330 mm wide, 28 in overall</td></tr></table><p class="mono">mass 2200 Â· halfTrack 0.81 Â· frontAxle 1.45 Â· rearAxle -1.45 Â· driveForce 31600 Â· topSpeed 118.1 Â· rearDriveShare 0.6 Â· frontGrip 1.35 Â· rearGrip 1.25 Â· wheelRadius 0.35 Â· springK 66000 Â· damper 7000</p></details></div></article><article class="card"><img src="renders/ZephraGale_front.png" alt="Zephra Gale 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#1C3F95"></span>Zephra Gale</h4>
+
+<p class="key">1200 kW · 1,950 kg · AWD · 0–100 2.5 s · 450 km/h</p>
+
+<p>Built for one thing: top speed. Long, heavy and stable, it needs the airfield runway to show what it can do.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/ZephraGale.svg" alt="Zephra Gale blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>S Hyper</td></tr><tr><th>Length × width × height</th><td>4.80 × 2.05 × 1.20 m</td></tr><tr><th>Wheelbase / track</th><td>2.75 m / 1.67 m</td></tr><tr><th>Mass</th><td>1,950 kg</td></tr><tr><th>Engine</th><td>8.0 L quad-turbo W16, mid</td></tr><tr><th>Power / torque</th><td>1200 kW (1609 hp) / 2280 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>2.5 s / 450 km/h</td></tr><tr><th>Tyres</th><td>330 mm wide, 28 in overall</td></tr></table><p class="mono">mass 1950 Â· halfTrack 0.835 Â· frontAxle 1.375 Â· rearAxle -1.375 Â· driveForce 34200 Â· topSpeed 125.0 Â· rearDriveShare 0.6 Â· frontGrip 1.35 Â· rearGrip 1.25 Â· wheelRadius 0.35 Â· springK 58500 Â· damper 6200</p></details></div></article><article class="card"><img src="renders/KairoSentinel_front.png" alt="Kairo Sentinel 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#F5F5F5"></span>Kairo Sentinel</h4>
+
+<p class="key">700 kW · 1,750 kg · AWD · 0–100 3.1 s · 400 km/h</p>
+
+<p>A hydrogen concept car with a glowing light blade. Smooth, quiet and very easy to drive fast.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/KairoSentinel.svg" alt="Kairo Sentinel blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>S Hyper</td></tr><tr><th>Length × width × height</th><td>4.70 × 2.00 × 1.16 m</td></tr><tr><th>Wheelbase / track</th><td>2.80 m / 1.65 m</td></tr><tr><th>Mass</th><td>1,750 kg</td></tr><tr><th>Engine</th><td>Hydrogen fuel cell + 4 motors</td></tr><tr><th>Power / torque</th><td>700 kW (939 hp) / 1330 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>3.1 s / 400 km/h</td></tr><tr><th>Tyres</th><td>300 mm wide, 28 in overall</td></tr></table><p class="mono">mass 1750 Â· halfTrack 0.825 Â· frontAxle 1.4 Â· rearAxle -1.4 Â· driveForce 21200 Â· topSpeed 111.1 Â· rearDriveShare 0.6 Â· frontGrip 1.35 Â· rearGrip 1.25 Â· wheelRadius 0.35 Â· springK 52500 Â· damper 5600</p></details></div></article></div></div><div class="cls-block" id="x-extreme"><div class="cls-name"><h3>X Extreme</h3><p>Endgame, hardest events</p><p class="ref">Sized from: Group C and Le Mans prototypes: about 1.05 to 1.15 m tall, 800 to 1,050 kg</p></div>
+
+<div class="cards"><article class="card"><img src="renders/AethonXR_front.png" alt="Aethon X-R 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#0D0D0D"></span>Aethon X-R</h4>
+
+<p class="key">1000 kW · 1,450 kg · AWD · 0–100 2.3 s · 450 km/h</p>
+
+<p>The track-only Aethon with a giant wing. Mighty downforce: corners at speeds that feel impossible.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/AethonXR.svg" alt="Aethon X-R blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>X Extreme</td></tr><tr><th>Length × width × height</th><td>4.95 × 2.10 × 1.12 m</td></tr><tr><th>Wheelbase / track</th><td>2.80 m / 1.72 m</td></tr><tr><th>Mass</th><td>1,450 kg</td></tr><tr><th>Engine</th><td>6.5 L V12 + 3 motors, mid</td></tr><tr><th>Power / torque</th><td>1000 kW (1341 hp) / 1900 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>2.3 s / 450 km/h</td></tr><tr><th>Tyres</th><td>330 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1450 Â· halfTrack 0.86 Â· frontAxle 1.4 Â· rearAxle -1.4 Â· driveForce 29000 Â· topSpeed 125.0 Â· rearDriveShare 0.6 Â· frontGrip 1.5 Â· rearGrip 1.4 Â· wheelRadius 0.34 Â· springK 43500 Â· damper 4600</p></details></div></article><article class="card"><img src="renders/VexaP1_front.png" alt="Vexa P1 Prototype 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#C8102E"></span>Vexa P1 Prototype</h4>
+
+<p class="key">500 kW · 1,030 kg · AWD · 0–100 2.8 s · 340 km/h</p>
+
+<p>A closed Le Mans-style prototype with a shark fin. Light, stiff and very fast in fast corners.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/VexaP1.svg" alt="Vexa P1 Prototype blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>X Extreme</td></tr><tr><th>Length × width × height</th><td>5.00 × 2.00 × 1.10 m</td></tr><tr><th>Wheelbase / track</th><td>3.10 m / 1.69 m</td></tr><tr><th>Mass</th><td>1,030 kg</td></tr><tr><th>Engine</th><td>2.4 L twin-turbo V6 hybrid, mid</td></tr><tr><th>Power / torque</th><td>500 kW (670 hp) / 950 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>2.8 s / 340 km/h</td></tr><tr><th>Tyres</th><td>265 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1030 Â· halfTrack 0.843 Â· frontAxle 1.55 Â· rearAxle -1.55 Â· driveForce 16000 Â· topSpeed 94.4 Â· rearDriveShare 0.6 Â· frontGrip 1.5 Â· rearGrip 1.4 Â· wheelRadius 0.34 Â· springK 30900 Â· damper 3300</p></details></div></article><article class="card"><img src="renders/OrinEnduraC_front.png" alt="Orin Endura C 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#0E6BA8"></span>Orin Endura C</h4>
+
+<p class="key">600 kW · 900 kg · RWD · 0–100 2.4 s · 365 km/h</p>
+
+<p>An 1980s Group C style endurance racer with covered rear wheels. Ground effect grip, scary turbo lag.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/OrinEnduraC.svg" alt="Orin Endura C blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>X Extreme</td></tr><tr><th>Length × width × height</th><td>4.80 × 2.00 × 1.05 m</td></tr><tr><th>Wheelbase / track</th><td>2.80 m / 1.67 m</td></tr><tr><th>Mass</th><td>900 kg</td></tr><tr><th>Engine</th><td>3.0 L twin-turbo flat-6, mid</td></tr><tr><th>Power / torque</th><td>600 kW (805 hp) / 1140 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>2.4 s / 365 km/h</td></tr><tr><th>Tyres</th><td>280 mm wide, 27 in overall</td></tr></table><p class="mono">mass 900 Â· halfTrack 0.834 Â· frontAxle 1.4 Â· rearAxle -1.4 Â· driveForce 18600 Â· topSpeed 101.4 Â· rearDriveShare 1.0 Â· frontGrip 1.5 Â· rearGrip 1.4 Â· wheelRadius 0.34 Â· springK 27000 Â· damper 2900</p></details></div></article><article class="card"><img src="renders/NuvoZeroTrack_front.png" alt="Nuvo Zero Track 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#B9F18C"></span>Nuvo Zero Track</h4>
+
+<p class="key">1400 kW · 1,850 kg · AWD · 0–100 2.2 s · 450 km/h</p>
+
+<p>The Nuvo with a fan that sucks it to the road. Grips even when standing still, so corners are just straights.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/NuvoZeroTrack.svg" alt="Nuvo Zero Track blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>X Extreme</td></tr><tr><th>Length × width × height</th><td>4.80 × 2.10 × 1.08 m</td></tr><tr><th>Wheelbase / track</th><td>2.80 m / 1.72 m</td></tr><tr><th>Mass</th><td>1,850 kg</td></tr><tr><th>Engine</th><td>4 electric motors + suction fan</td></tr><tr><th>Power / torque</th><td>1400 kW (1877 hp) / 2660 Nm</td></tr><tr><th>Drivetrain</th><td>AWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>2.2 s / 450 km/h</td></tr><tr><th>Tyres</th><td>330 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1850 Â· halfTrack 0.86 Â· frontAxle 1.4 Â· rearAxle -1.4 Â· driveForce 39400 Â· topSpeed 125.0 Â· rearDriveShare 0.6 Â· frontGrip 1.5 Â· rearGrip 1.4 Â· wheelRadius 0.34 Â· springK 55500 Â· damper 5900</p></details></div></article><article class="card"><img src="renders/HalcyonGTRE_front.png" alt="Halcyon GTR-E 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#FFFFFF"></span>Halcyon GTR-E</h4>
+
+<p class="key">450 kW · 1,250 kg · RWD · 0–100 3.3 s · 315 km/h</p>
+
+<p>A GT racer with a huge wing and slick tyres. Rear-engine traction and a very light front, so brake straight.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/HalcyonGTRE.svg" alt="Halcyon GTR-E blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>X Extreme</td></tr><tr><th>Length × width × height</th><td>4.70 × 2.05 × 1.20 m</td></tr><tr><th>Wheelbase / track</th><td>2.50 m / 1.74 m</td></tr><tr><th>Mass</th><td>1,250 kg</td></tr><tr><th>Engine</th><td>4.2 L flat-6, rear</td></tr><tr><th>Power / torque</th><td>450 kW (603 hp) / 860 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 39/61 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>3.3 s / 315 km/h</td></tr><tr><th>Tyres</th><td>255 mm wide, 27 in overall</td></tr></table><p class="mono">mass 1250 Â· halfTrack 0.872 Â· frontAxle 1.25 Â· rearAxle -1.25 Â· driveForce 14700 Â· topSpeed 87.5 Â· rearDriveShare 1.0 Â· frontGrip 1.5 Â· rearGrip 1.4 Â· wheelRadius 0.34 Â· springK 37500 Â· damper 4000</p></details></div></article><article class="card"><img src="renders/CirraGroup88_front.png" alt="Cirra Group 88 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#1D3557"></span>Cirra Group 88</h4>
+
+<p class="key">560 kW · 950 kg · RWD · 0–100 2.5 s · 355 km/h</p>
+
+<p>A retro endurance racer in classic stripes. Smooth V12 power and a long-tail body built for top speed.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/CirraGroup88.svg" alt="Cirra Group 88 blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>X Extreme</td></tr><tr><th>Length × width × height</th><td>4.85 × 2.00 × 1.06 m</td></tr><tr><th>Wheelbase / track</th><td>2.78 m / 1.67 m</td></tr><tr><th>Mass</th><td>950 kg</td></tr><tr><th>Engine</th><td>5.0 L V12, mid</td></tr><tr><th>Power / torque</th><td>560 kW (751 hp) / 1060 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 42/58 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>2.5 s / 355 km/h</td></tr><tr><th>Tyres</th><td>275 mm wide, 27 in overall</td></tr></table><p class="mono">mass 950 Â· halfTrack 0.837 Â· frontAxle 1.39 Â· rearAxle -1.39 Â· driveForce 17600 Â· topSpeed 98.6 Â· rearDriveShare 1.0 Â· frontGrip 1.5 Â· rearGrip 1.4 Â· wheelRadius 0.34 Â· springK 28500 Â· damper 3000</p></details></div></article></div></div><div class="cls-block" id="fun"><div class="cls-name"><h3>Fun</h3><p>Silly events and showcases</p><p class="ref">Sized from: Vans, buggies and work trucks</p></div>
+
+<div class="cards"><article class="card"><img src="renders/SolaraCargoVan_front.png" alt="Solara Cargo Van 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#FAFAFA"></span>Solara Cargo Van</h4>
+
+<p class="key">110 kW · 2,100 kg · RWD · 0–100 15.1 s · 140 km/h</p>
+
+<p>A delivery van with a sliding door. Slow, tall and loads of fun to tip over in stunt events.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/SolaraCargoVan.svg" alt="Solara Cargo Van blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>Fun</td></tr><tr><th>Length × width × height</th><td>5.30 × 2.00 × 2.30 m</td></tr><tr><th>Wheelbase / track</th><td>3.30 m / 1.75 m</td></tr><tr><th>Mass</th><td>2,100 kg</td></tr><tr><th>Engine</th><td>2.2 L diesel inline-4, front</td></tr><tr><th>Power / torque</th><td>110 kW (148 hp) / 210 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>15.1 s / 140 km/h</td></tr><tr><th>Tyres</th><td>195 mm wide, 24 in overall</td></tr></table><p class="mono">mass 2100 Â· halfTrack 0.877 Â· frontAxle 1.65 Â· rearAxle -1.65 Â· driveForce 5900 Â· topSpeed 38.9 Â· rearDriveShare 1.0 Â· frontGrip 1.0 Â· rearGrip 0.95 Â· wheelRadius 0.3 Â· springK 63000 Â· damper 6700</p></details></div></article><article class="card"><img src="renders/Sandfly_front.png" alt="Sandfly 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#FF9F1C"></span>Sandfly</h4>
+
+<p class="key">90 kW · 750 kg · RWD · 0–100 7.3 s · 130 km/h</p>
+
+<p>A beach buggy with fat rear tyres. Bounces over everything and drifts on sand like a dream.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/Sandfly.svg" alt="Sandfly blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>Fun</td></tr><tr><th>Length × width × height</th><td>3.60 × 1.75 × 1.45 m</td></tr><tr><th>Wheelbase / track</th><td>2.30 m / 1.51 m</td></tr><tr><th>Mass</th><td>750 kg</td></tr><tr><th>Engine</th><td>1.6 L flat-4, rear</td></tr><tr><th>Power / torque</th><td>90 kW (121 hp) / 170 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 38/62 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>7.3 s / 130 km/h</td></tr><tr><th>Tyres</th><td>190 mm wide, 26 in overall</td></tr></table><p class="mono">mass 750 Â· halfTrack 0.754 Â· frontAxle 1.15 Â· rearAxle -1.15 Â· driveForce 5300 Â· topSpeed 36.1 Â· rearDriveShare 1.0 Â· frontGrip 1.0 Â· rearGrip 0.95 Â· wheelRadius 0.33 Â· springK 22500 Â· damper 2400</p></details></div></article><article class="card"><img src="renders/Basalt58_front.png" alt="Basalt 58 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#6CA0A3"></span>Basalt 58</h4>
+
+<p class="key">140 kW · 1,700 kg · RWD · 0–100 10.1 s · 165 km/h</p>
+
+<p>A 1950s style pickup with curvy fenders. Barn-find classic: soft, slow and full of character.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/Basalt58.svg" alt="Basalt 58 blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>Fun</td></tr><tr><th>Length × width × height</th><td>4.90 × 1.95 × 1.70 m</td></tr><tr><th>Wheelbase / track</th><td>2.95 m / 1.70 m</td></tr><tr><th>Mass</th><td>1,700 kg</td></tr><tr><th>Engine</th><td>4.8 L inline-6, front</td></tr><tr><th>Power / torque</th><td>140 kW (188 hp) / 270 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>10.1 s / 165 km/h</td></tr><tr><th>Tyres</th><td>200 mm wide, 24 in overall</td></tr></table><p class="mono">mass 1700 Â· halfTrack 0.85 Â· frontAxle 1.475 Â· rearAxle -1.475 Â· driveForce 6600 Â· topSpeed 45.8 Â· rearDriveShare 1.0 Â· frontGrip 1.0 Â· rearGrip 0.95 Â· wheelRadius 0.3 Â· springK 51000 Â· damper 5400</p></details></div></article><article class="card"><img src="renders/Scoop_front.png" alt="Scoop 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#FFD6E8"></span>Scoop</h4>
+
+<p class="key">100 kW · 3,200 kg · RWD · 0–100 24.5 s · 135 km/h</p>
+
+<p>An ice-cream truck that plays a jingle when you use nitro. Very slow, very tall, very silly.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/Scoop.svg" alt="Scoop blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>Fun</td></tr><tr><th>Length × width × height</th><td>5.60 × 2.10 × 2.60 m</td></tr><tr><th>Wheelbase / track</th><td>3.40 m / 1.86 m</td></tr><tr><th>Mass</th><td>3,200 kg</td></tr><tr><th>Engine</th><td>3.0 L diesel inline-4, front</td></tr><tr><th>Power / torque</th><td>100 kW (134 hp) / 190 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>24.5 s / 135 km/h</td></tr><tr><th>Tyres</th><td>190 mm wide, 24 in overall</td></tr></table><p class="mono">mass 3200 Â· halfTrack 0.928 Â· frontAxle 1.7 Â· rearAxle -1.7 Â· driveForce 5600 Â· topSpeed 37.5 Â· rearDriveShare 1.0 Â· frontGrip 1.0 Â· rearGrip 0.95 Â· wheelRadius 0.3 Â· springK 96000 Â· damper 10200</p></details></div></article><article class="card"><img src="renders/TakoKeiTruck_front.png" alt="Tako Kei Truck 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#E9E3D5"></span>Tako Kei Truck</h4>
+
+<p class="key">40 kW · 740 kg · RWD · 0–100 14.7 s · 110 km/h</p>
+
+<p>A tiny flatbed truck. Turns on a coin, tops out at 130 km/h, and somehow wins drift zones.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/TakoKeiTruck.svg" alt="Tako Kei Truck blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>Fun</td></tr><tr><th>Length × width × height</th><td>3.40 × 1.48 × 1.78 m</td></tr><tr><th>Wheelbase / track</th><td>1.90 m / 1.25 m</td></tr><tr><th>Mass</th><td>740 kg</td></tr><tr><th>Engine</th><td>0.66 L inline-3, mid</td></tr><tr><th>Power / torque</th><td>40 kW (54 hp) / 80 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>14.7 s / 110 km/h</td></tr><tr><th>Tyres</th><td>180 mm wide, 21 in overall</td></tr></table><p class="mono">mass 740 Â· halfTrack 0.624 Â· frontAxle 0.95 Â· rearAxle -0.95 Â· driveForce 4000 Â· topSpeed 30.6 Â· rearDriveShare 1.0 Â· frontGrip 1.0 Â· rearGrip 0.95 Â· wheelRadius 0.27 Â· springK 22200 Â· damper 2400</p></details></div></article><article class="card"><img src="renders/Ruta3_front.png" alt="Ruta 3 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#2A9D8F"></span>Ruta 3</h4>
+
+<p class="key">10 kW · 420 kg · RWD · 0–100 31.8 s · 65 km/h</p>
+
+<p>An island tuk-tuk (shown as a narrow four-wheeler). Slowest car in the game, star of the comedy events.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/Ruta3.svg" alt="Ruta 3 blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>Fun</td></tr><tr><th>Length × width × height</th><td>2.80 × 1.40 × 1.75 m</td></tr><tr><th>Wheelbase / track</th><td>1.95 m / 1.17 m</td></tr><tr><th>Mass</th><td>420 kg</td></tr><tr><th>Engine</th><td>0.2 L single-cylinder, rear</td></tr><tr><th>Power / torque</th><td>10 kW (13 hp) / 20 Nm</td></tr><tr><th>Drivetrain</th><td>RWD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>31.8 s / 65 km/h</td></tr><tr><th>Tyres</th><td>175 mm wide, 17 in overall</td></tr></table><p class="mono">mass 420 Â· halfTrack 0.587 Â· frontAxle 0.975 Â· rearAxle -0.975 Â· driveForce 3300 Â· topSpeed 18.1 Â· rearDriveShare 1.0 Â· frontGrip 1.0 Â· rearGrip 0.95 Â· wheelRadius 0.22 Â· springK 12600 Â· damper 1300</p></details></div></article><article class="card"><img src="renders/TowBoss_front.png" alt="Tow Boss 3D model" loading="lazy">
+
+<div class="cb"><h4><span class="dot sm" style="background:#F2C14E"></span>Tow Boss</h4>
+
+<p class="key">60 kW · 3,500 kg · 4WD · 0–100 43.7 s · 135 km/h</p>
+
+<p>An airport tug that can push a jumbo jet. Barely moves, but nothing can push it out of the way.</p>
+
+<details><summary>Blueprint and full specs</summary><img class="bp" src="blueprints/TowBoss.svg" alt="Tow Boss blueprint" loading="lazy">
+
+<table><tr><th>Class</th><td>Fun</td></tr><tr><th>Length × width × height</th><td>3.60 × 1.80 × 1.55 m</td></tr><tr><th>Wheelbase / track</th><td>2.10 m / 1.56 m</td></tr><tr><th>Mass</th><td>3,500 kg</td></tr><tr><th>Engine</th><td>2.5 L diesel, front</td></tr><tr><th>Power / torque</th><td>60 kW (80 hp) / 110 Nm</td></tr><tr><th>Drivetrain</th><td>4WD, 55/45 weight front/rear</td></tr><tr><th>Gearbox</th><td>6-speed</td></tr><tr><th>0–100 km/h / top speed</th><td>43.7 s / 135 km/h</td></tr><tr><th>Tyres</th><td>185 mm wide, 26 in overall</td></tr></table><p class="mono">mass 3500 Â· halfTrack 0.782 Â· frontAxle 1.05 Â· rearAxle -1.05 Â· driveForce 4600 Â· topSpeed 37.5 Â· rearDriveShare 0.5 Â· frontGrip 1.0 Â· rearGrip 0.95 Â· wheelRadius 0.33 Â· springK 105000 Â· damper 11200</p></details></div></article></div></div></section></main>
+
+<footer class="wrap">Size references: Wikipedia pages for typical cars of each class (hot hatch, sports coupe, 1960s muscle car, mid-engine supercar, hypercar, off-road truck, Group C and Le Mans Hypercar rules). Mobile budget: Android geometry guide (halve triangles at each LOD).
+
+Model files: Assets/Cars in the Unity project, made by CarDesign/make_cars.py.</footer>
+
+</body></html>
